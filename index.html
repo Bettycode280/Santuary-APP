@@ -96,7 +96,64 @@
         </section>
     </main>
 </div>
+<!-- PANEL 1: PRAYER REQUEST -->
+<section class="glass-panel sanctuary-panel" id="panel-prayer-request">
+  <div class="panel-header">
+    <h2>Prayer Request</h2>
+    <span class="badge-blue">Intercession</span>
+  </div>
+  <p class="panel-subtitle">Share your burden—stand in agreement with the Sanctuary community.</p>
+  
+  <form id="prayer-form" class="sanctuary-form">
+    <input type="text" id="prayer-name" placeholder="Your Name (or Anonymous)" required />
+    <textarea id="prayer-text" rows="3" placeholder="Write your prayer request..." required></textarea>
+    <button type="submit" class="btn-gold">Submit Prayer Request</button>
+  </form>
 
+  <div id="prayer-list" class="feed-list"></div>
+</section>
+
+<!-- PANEL 2: TESTIMONIES -->
+<section class="glass-panel sanctuary-panel" id="panel-testimonies">
+  <div class="panel-header">
+    <h2>Testimonies</h2>
+    <span class="badge-blue">Praise Reports</span>
+  </div>
+  <p class="panel-subtitle">Declare what the Lord has done to strengthen faith.</p>
+
+  <form id="testimony-form" class="sanctuary-form">
+    <input type="text" id="testimony-name" placeholder="Your Name" required />
+    <input type="text" id="testimony-title" placeholder="Title (e.g., Healed & Restored)" required />
+    <textarea id="testimony-text" rows="3" placeholder="Share your testimony..." required></textarea>
+    <button type="submit" class="btn-gold">Post Testimony</button>
+  </form>
+
+  <div id="testimony-list" class="feed-list"></div>
+</section>
+
+<!-- PANEL 3: DONATIONS FOR GLOBAL EVANGELISM -->
+<section class="glass-panel sanctuary-panel" id="panel-donations">
+  <div class="panel-header">
+    <h2>Global Evangelism</h2>
+    <span class="badge-blue">Missions & Outreach</span>
+  </div>
+  <p class="panel-subtitle">Partner with us to take the Gospel to unreached nations.</p>
+
+  <div class="donation-amounts" id="donation-presets">
+    <button type="button" class="amount-chip active" data-amount="25">$25</button>
+    <button type="button" class="amount-chip" data-amount="50">$50</button>
+    <button type="button" class="amount-chip" data-amount="100">$100</button>
+    <button type="button" class="amount-chip" data-amount="250">$250</button>
+  </div>
+
+  <div class="sanctuary-form">
+    <input type="number" id="custom-donation" placeholder="Or enter custom amount ($)" min="1" />
+    <!-- Replace the href below with your real Stripe, PayPal, Paystack, or Flutterwave payment link -->
+    <a id="donate-btn" href="https://donate.stripe.com/YOUR_PAYMENT_LINK" target="_blank" rel="noopener" class="btn-gold btn-donate">
+      Give $25 to Global Evangelism
+    </a>
+  </div>
+</section>
 <script src="app.js"></script>
 </body>
 </html>

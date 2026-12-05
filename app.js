@@ -368,5 +368,111 @@ async function initApp() {
     renderReflection();
     renderSongs();
 }
+document.addEventListener("DOMContentLoaded", () => {
+  // 1. PRAYER REQUEST PANEL
+  const prayerForm = document.getElementById("prayer-form");
+  const prayerList = document.getElementById("prayer-list");
+  let prayers = JSON.parse(localStorage.getItem("sanctuary_prayers")) || [
+    { id: 1, name: "Sarah M.", text: "Praying for peace, healing, and open doors for my family this month.", count: 12 }
+  ];
 
+  function renderPrayers() {
+    if (!prayerList) return;
+    prayerList.innerHTML = prayers.map((item, idx) => `
+      <div class="feed-card">
+        <div class="feed-card-header">
+          <strong>${item.name}</strong>
+          <span>Prayer Wall</span>
+        </div>
+        <p>${item.text}</p>
+        <button class="pray-count-btn" data-index="${idx}">🙏 Praying (${item.count})</button>
+      </div>
+    `).join("");
+
+    prayerList.querySelectorAll(".pray-count-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = btn.getAttribute("data-index");
+        prayers[i].count += 1;
+        localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
+        renderPrayers();
+      });
+    });
+  }
+
+  if (prayerForm) {
+    prayerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prayer-name").value.trim() || "Anonymous";
+      const text = document.getElementById("prayer-text").value.trim();
+      if (!text) return;
+      prayers.unshift({ id: Date.now(), name, text, count: 1 });
+      localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
+      prayerForm.reset();
+      renderPrayers();
+    });
+    renderPrayers();
+  }
+
+  // 2. TESTIMONIES PANEL
+  const testimonyForm = document.getElementById("testimony-form");
+  const testimonyList = document.getElementById("testimony-list");
+  let testimonies = JSON.parse(localStorage.getItem("sanctuary_testimonies")) || [
+    { name: "David K.", title: "Restored Health", text: "After weeks of prayer with believers, my medical report came back completely clear!" }
+  ];
+
+  function renderTestimonies() {
+    if (!testimonyList) return;
+    testimonyList.innerHTML = testimonies.map(item => `
+      <div class="feed-card">
+        <div class="feed-card-header">
+          <strong>${item.title}</strong>
+          <span>by ${item.name}</span>
+        </div>
+        <p>${item.text}</p>
+      </div>
+    `).join("");
+  }
+
+  if (testimonyForm) {
+    testimonyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("testimony-name").value.trim();
+      const title = document.getElementById("testimony-title").value.trim();
+      const text = document.getElementById("testimony-text").value.trim();
+      if (!text) return;
+      testimonies.unshift({ name, title, text });
+      localStorage.setItem("sanctuary_testimonies", JSON.stringify(testimonies));
+      testimonyForm.reset();
+      renderTestimonies();
+    });
+    renderTestimonies();
+  }
+
+  // 3. DONATIONS FOR GLOBAL EVANGELISM PANEL
+  const chips = document.querySelectorAll(".amount-chip");
+  const customInput = document.getElementById("custom-donation");
+  const donateBtn = document.getElementById("donate-btn");
+
+  function updateDonationAmount(amount) {
+    if (!donateBtn) return;
+    const cleanAmount = amount && Number(amount) > 0 ? Number(amount) : 25;
+    donateBtn.textContent = `Give $${cleanAmount} to Global Evangelism`;
+  }
+
+  chips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      chips.forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      if (customInput) customInput.value = "";
+      updateDonationAmount(chip.getAttribute("data-amount"));
+    });
+  });
+
+  if (customInput) {
+    customInput.addEventListener("input", () => {
+      chips.forEach(c => c.classList.remove("active"));
+      updateDonationAmount(customInput.value);
+    });
+  }
+});
 document.addEventListener("DOMContentLoaded", initApp);
