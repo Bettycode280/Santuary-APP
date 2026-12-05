@@ -674,3 +674,10 @@ body {
     border-color: #d4af37;
     color: #fff3bd;
 }
+.evangelism-view[hidden] {
+    display: none;
+}
+
+.evangelism-view.active {
+    display: block;
+}
