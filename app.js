@@ -112,6 +112,7 @@ function setMenuOpen(open) {
     menu.classList.toggle("open", open);
     btn.setAttribute("aria-expanded", String(open));
 }
+
 function selectMainPanel(panelId) {
     document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.panel === panelId);
@@ -322,31 +323,87 @@ async function initApp() {
 }
 
 function initSanctuaryPanels() {
-    // 1. PRAYER REQUEST PANEL
+    const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
+    const PUBLIC_TESTIMONY_KEY = "sanctuary_testimonies";
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&")
+            .replace(/</g, "<")
+            .replace(/>/g, ">")
+            .replace(/"/g, """);
+    }
+    // 1. PRIVATE PRAYER REQUEST PANEL (Hidden list under drawer button, scrollable)
     const prayerForm = document.getElementById("prayer-form");
     const prayerList = document.getElementById("prayer-list");
-    let prayers = JSON.parse(localStorage.getItem("sanctuary_prayers")) || [
-        { id: 1, name: "Sarah M.", text: "Praying for peace, healing, and open doors for my family this month.", count: 12 }
-    ];
+    const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
+    const prayerDrawer = document.getElementById("prayer-drawer");
+    const prayerCountBadge = document.getElementById("prayer-count-badge");
+
+    let prayers = JSON.parse(localStorage.getItem(PRIVATE_PRAYER_KEY));
+    if (!Array.isArray(prayers)) {
+        prayers = [
+            { id: 1, name: "Private Note", text: "Praying for peace, healing, and wisdom for my family.", count: 1 }
+        ];
+        localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
+    }
+
+    function setPrayerDrawerOpen(open) {
+        if (!prayerDrawer || !togglePrayersBtn) return;
+        prayerDrawer.hidden = !open;
+        togglePrayersBtn.setAttribute("aria-expanded", String(open));
+        const labelSpan = togglePrayersBtn.querySelector("span:first-child");
+        if (labelSpan) {
+            labelSpan.textContent = open ? "Hide Saved Prayers" : "View Saved Prayers";
+        }
+    }
+
+    if (togglePrayersBtn && prayerDrawer) {
+        togglePrayersBtn.addEventListener("click", () => {
+            const isOpen = !prayerDrawer.hidden;
+            setPrayerDrawerOpen(!isOpen);
+        });
+    }
 
     function renderPrayers() {
+        if (prayerCountBadge) {
+            prayerCountBadge.textContent = String(prayers.length);
+        }
         if (!prayerList) return;
+
+        if (!prayers.length) {
+            prayerList.innerHTML = `<p class="panel-subtitle" style="margin-bottom: 0;">No private prayer requests saved yet.</p>`;
+            return;
+        }
+
         prayerList.innerHTML = prayers.map((item, idx) => `
             <div class="feed-card">
                 <div class="feed-card-header">
-                    <strong>${item.name}</strong>
-                    <span>Prayer Wall</span>
+                    <strong>${escapeHtml(item.name || "Anonymous")}</strong>
+                    <span>Private</span>
                 </div>
-                <p>${item.text}</p>
-                <button type="button" class="pray-count-btn" data-index="${idx}">🙏 Praying (${item.count})</button>
+                <p class="feed-card-body">${escapeHtml(item.text)}</p>
+                <div class="card-actions">
+                    <button type="button" class="pray-count-btn" data-index="${idx}">🙏 Prayed (${item.count || 1})</button>
+                    <button type="button" class="remove-item-btn" data-remove-index="${idx}">Remove</button>
+                </div>
             </div>
         `).join("");
 
         prayerList.querySelectorAll(".pray-count-btn").forEach(btn => {
             btn.addEventListener("click", () => {
                 const i = Number(btn.getAttribute("data-index"));
-                prayers[i].count += 1;
-                localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
+                prayers[i].count = (prayers[i].count || 0) + 1;
+                localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
+                renderPrayers();
+            });
+        });
+
+        prayerList.querySelectorAll(".remove-item-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const i = Number(btn.getAttribute("data-remove-index"));
+                prayers.splice(i, 1);
+                localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
                 renderPrayers();
             });
         });
@@ -355,21 +412,22 @@ function initSanctuaryPanels() {
     if (prayerForm) {
         prayerForm.addEventListener("submit", (e) => {
             e.preventDefault();
-            const name = document.getElementById("prayer-name").value.trim() || "Anonymous";
-            const text = document.getElementById("prayer-text").value.trim();
+            const name = document.getElementById("prayer-name")?.value.trim() || "Anonymous";
+            const text = document.getElementById("prayer-text")?.value.trim();
             if (!text) return;
             prayers.unshift({ id: Date.now(), name, text, count: 1 });
-            localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
+            localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
             prayerForm.reset();
             renderPrayers();
+            setPrayerDrawerOpen(true);
         });
         renderPrayers();
     }
 
-    // 2. TESTIMONIES PANEL
+    // 2. TESTIMONIES PANEL (Public feed, scrollable)
     const testimonyForm = document.getElementById("testimony-form");
     const testimonyList = document.getElementById("testimony-list");
-    let testimonies = JSON.parse(localStorage.getItem("sanctuary_testimonies")) || [
+    let testimonies = JSON.parse(localStorage.getItem(PUBLIC_TESTIMONY_KEY)) || [
         { name: "David K.", title: "Restored Health", text: "After weeks of prayer with believers, my medical report came back completely clear!" }
     ];
 
@@ -378,10 +436,10 @@ function initSanctuaryPanels() {
         testimonyList.innerHTML = testimonies.map(item => `
             <div class="feed-card">
                 <div class="feed-card-header">
-                    <strong>${item.title}</strong>
-                    <span>by ${item.name}</span>
+                    <strong>${escapeHtml(item.title)}</strong>
+                    <span>by ${escapeHtml(item.name)}</span>
                 </div>
-                <p>${item.text}</p>
+                <p class="feed-card-body">${escapeHtml(item.text)}</p>
             </div>
         `).join("");
     }
@@ -389,42 +447,62 @@ function initSanctuaryPanels() {
     if (testimonyForm) {
         testimonyForm.addEventListener("submit", (e) => {
             e.preventDefault();
-            const name = document.getElementById("testimony-name").value.trim();
-            const title = document.getElementById("testimony-title").value.trim();
-            const text = document.getElementById("testimony-text").value.trim();
-            if (!text) return;
+            const name = document.getElementById("testimony-name")?.value.trim();
+            const title = document.getElementById("testimony-title")?.value.trim();
+            const text = document.getElementById("testimony-text")?.value.trim();
+            if (!name || !title || !text) return;
             testimonies.unshift({ name, title, text });
-            localStorage.setItem("sanctuary_testimonies", JSON.stringify(testimonies));
+            localStorage.setItem(PUBLIC_TESTIMONY_KEY, JSON.stringify(testimonies));
             testimonyForm.reset();
             renderTestimonies();
         });
         renderTestimonies();
     }
 
-    // 3. DONATIONS FOR GLOBAL EVANGELISM PANEL
-    const chips = document.querySelectorAll(".amount-chip");
+    // 3. GLOBAL EVANGELISM PANEL (Voluntary + Custom Input Only + Tab Nav)
+    const evTabs = document.querySelectorAll(".evangelism-tab[data-ev-tab]");
+    const evViews = document.querySelectorAll(".evangelism-view[id^='ev-']");
+    const evJumpBtns = document.querySelectorAll("[data-jump-tab]");
     const customInput = document.getElementById("custom-donation");
     const donateBtn = document.getElementById("donate-btn");
 
-    function updateDonationAmount(amount) {
-        if (!donateBtn) return;
-        const cleanAmount = amount && Number(amount) > 0 ? Number(amount) : 25;
-        donateBtn.textContent = `Give $${cleanAmount} to Global Evangelism`;
+    function activateEvangelismTab(tabId) {
+        evTabs.forEach(tab => {
+            const isSelected = tab.getAttribute("data-ev-tab") === tabId;
+            tab.classList.toggle("active", isSelected);
+            tab.setAttribute("aria-selected", String(isSelected));
+        });
+
+        evViews.forEach(view => {
+            const isMatch = view.id === tabId;
+            view.classList.toggle("active", isMatch);
+            view.hidden = !isMatch;
+        });
     }
 
-    chips.forEach(chip => {
-        chip.addEventListener("click", () => {
-            chips.forEach(c => c.classList.remove("active"));
-            chip.classList.add("active");
-            if (customInput) customInput.value = "";
-            updateDonationAmount(chip.getAttribute("data-amount"));
+    evTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            const targetId = tab.getAttribute("data-ev-tab");
+            if (targetId) activateEvangelismTab(targetId);
         });
     });
 
-    if (customInput) {
+    evJumpBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-jump-tab");
+            if (targetId) activateEvangelismTab(targetId);
+        });
+    });
+
+    if (customInput && donateBtn) {
         customInput.addEventListener("input", () => {
-            chips.forEach(c => c.classList.remove("active"));
-            updateDonationAmount(customInput.value);
+            const raw = customInput.value.trim();
+            const numeric = Number(raw);
+            if (raw && !Number.isNaN(numeric) && numeric > 0) {
+                donateBtn.textContent = `Give ${raw} (Voluntary)`;
+            } else {
+                donateBtn.textContent = "Submit Voluntary Donation";
+            }
         });
     }
 }

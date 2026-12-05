@@ -88,30 +88,39 @@
             </div>
         </section>
 
-        <!-- PANEL 1: PRAYER REQUEST -->
+        <!-- PANEL 1: PRIVATE PRAYER REQUEST (Hidden list until clicked, scrollable) -->
         <section class="glass-panel sanctuary-panel" id="panel-prayer-request">
             <div class="panel-header">
                 <h2>Prayer Request</h2>
-                <span class="badge-blue">Intercession</span>
+                <span class="badge-blue">Private · This Device</span>
             </div>
-            <p class="panel-subtitle">Share your burden—stand in agreement with the Sanctuary community.</p>
+            <p class="panel-subtitle">Saved privately on your device. Tap below to view or hide your requests.</p>
 
             <form id="prayer-form" class="sanctuary-form">
-                <input type="text" id="prayer-name" placeholder="Your Name (or Anonymous)" required />
-                <textarea id="prayer-text" rows="3" placeholder="Write your prayer request..." required></textarea>
-                <button type="submit" class="btn-gold">Submit Prayer Request</button>
+                <input type="text" id="prayer-name" placeholder="Your Name (or Anonymous)" />
+                <textarea id="prayer-text" rows="3" placeholder="Write your private prayer request..." required></textarea>
+                <button type="submit" class="btn-gold">Save Private Prayer</button>
             </form>
 
-            <div id="prayer-list" class="feed-list"></div>
+            <div class="panel-drawer-bar">
+                <button type="button" id="toggle-prayers-btn" class="drawer-toggle-btn" aria-expanded="false" aria-controls="prayer-drawer">
+                    <span>View Saved Prayers</span>
+                    <span id="prayer-count-badge" class="drawer-count">0</span>
+                </button>
+            </div>
+
+            <div id="prayer-drawer" class="collapsible-drawer" hidden>
+                <div id="prayer-list" class="feed-list scrollable-feed" aria-label="Your saved prayer requests"></div>
+            </div>
         </section>
 
-        <!-- PANEL 2: TESTIMONIES -->
+        <!-- PANEL 2: TESTIMONIES (Public feed, scrollable) -->
         <section class="glass-panel sanctuary-panel" id="panel-testimonies">
             <div class="panel-header">
                 <h2>Testimonies</h2>
-                <span class="badge-blue">Praise Reports</span>
+                <span class="badge-blue">Public Praise Reports</span>
             </div>
-            <p class="panel-subtitle">Declare what the Lord has done to strengthen faith.</p>
+            <p class="panel-subtitle">Share what the Lord has done to encourage the community.</p>
 
             <form id="testimony-form" class="sanctuary-form">
                 <input type="text" id="testimony-name" placeholder="Your Name" required />
@@ -120,30 +129,83 @@
                 <button type="submit" class="btn-gold">Post Testimony</button>
             </form>
 
-            <div id="testimony-list" class="feed-list"></div>
+            <div id="testimony-list" class="feed-list scrollable-feed" aria-label="Public testimonies feed"></div>
         </section>
 
-        <!-- PANEL 3: DONATIONS FOR GLOBAL EVANGELISM -->
-        <section class="glass-panel sanctuary-panel" id="panel-donations">
+        <!-- PANEL 3: GLOBAL EVANGELISM (Completely Voluntary + Enter Amount Only + Tab Navigation) -->
+        <section class="glass-panel sanctuary-panel" id="panel-donations" aria-label="Global Evangelism">
             <div class="panel-header">
                 <h2>Global Evangelism</h2>
-                <span class="badge-blue">Missions & Outreach</span>
-            </div>
-            <p class="panel-subtitle">Partner with us to take the Gospel to unreached nations.</p>
-
-            <div class="donation-amounts" id="donation-presets">
-                <button type="button" class="amount-chip active" data-amount="25">$25</button>
-                <button type="button" class="amount-chip" data-amount="50">$50</button>
-                <button type="button" class="amount-chip" data-amount="100">$100</button>
-                <button type="button" class="amount-chip" data-amount="250">$250</button>
+                <span class="badge-blue">Completely Voluntary</span>
             </div>
 
-            <div class="sanctuary-form">
-                <input type="number" id="custom-donation" placeholder="Or enter custom amount ($)" min="1" />
-                <!-- Replace the href below with your real Stripe, PayPal, Paystack, or Flutterwave payment link -->
-                <a id="donate-btn" href="https://donate.stripe.com/YOUR_PAYMENT_LINK" target="_blank" rel="noopener" class="btn-gold btn-donate">
-                    Give $25 to Global Evangelism
-                </a>
+            <blockquote class="evangelism-verse">
+                <p>“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p>
+                <cite>2 Corinthians 9:7 (KJV)</cite>
+            </blockquote>
+
+            <!-- In-Panel Navigation -->
+            <div class="evangelism-nav" role="tablist" aria-label="Global Evangelism Navigation">
+                <button type="button" class="evangelism-tab active" role="tab" aria-selected="true" data-ev-tab="ev-overview">
+                    Overview
+                </button>
+                <button type="button" class="evangelism-tab" role="tab" aria-selected="false" data-ev-tab="ev-causes">
+                    Where It Goes
+                </button>
+                <button type="button" class="evangelism-tab" role="tab" aria-selected="false" data-ev-tab="ev-give">
+                    Enter Amount
+                </button>
+            </div>
+
+            <!-- Tab 1: Overview -->
+            <div id="ev-overview" class="evangelism-view active" role="tabpanel">
+                <p class="panel-subtitle" style="margin-bottom: 0.5rem;">
+                    Giving is completely voluntary. Navigate through the tabs above to see where donations go or enter an amount.
+                </p>
+                <button type="button" class="evangelism-next-btn" data-jump-tab="ev-causes">
+                    View Where Donations Go →
+                </button>
+            </div>
+
+            <!-- Tab 2: Where It Goes -->
+            <div id="ev-causes" class="evangelism-view" role="tabpanel" hidden>
+                <ul class="evangelism-focus-list">
+                    <li><strong>Missions and Outreach</strong></li>
+                    <li><strong>Orphans</strong></li>
+                    <li><strong>Widows and Less Privileged</strong></li>
+                    <li><strong>Food</strong></li>
+                    <li><strong>Accommodation</strong></li>
+                    <li><strong>Support Missionaries</strong></li>
+                </ul>
+                <button type="button" class="evangelism-next-btn" data-jump-tab="ev-give">
+                    Go to Enter Amount →
+                </button>
+            </div>
+
+            <!-- Tab 3: Space to Type Amount Only -->
+            <div id="ev-give" class="evangelism-view" role="tabpanel" hidden>
+                <p class="panel-subtitle">Completely voluntary—type any amount you wish to give below.</p>
+                <div class="sanctuary-form">
+                    <label for="custom-donation" class="ev-input-label">Enter Amount</label>
+                    <input
+                        type="number"
+                        id="custom-donation"
+                        placeholder="Type amount"
+                        min="1"
+                        step="any"
+                        inputmode="decimal"
+                    />
+                    <!-- Replace the href below with your real payment/giving link -->
+                    <a
+                        id="donate-btn"
+                        href="https://donate.stripe.com/YOUR_PAYMENT_LINK"
+                        target="_blank"
+                        rel="noopener"
+                        class="btn-gold btn-donate"
+                    >
+                        Submit Voluntary Donation
+                    </a>
+                </div>
             </div>
         </section>
     </main>

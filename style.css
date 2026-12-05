@@ -425,12 +425,77 @@ body {
     transform: scale(0.98);
 }
 
-/* Feed Cards (Prayer & Testimonies) */
+/* Collapsible Drawer Navigation Inside Panels */
+.panel-drawer-bar {
+    margin-top: 0.85rem;
+}
+
+.drawer-toggle-btn {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(21, 66, 145, 0.28);
+    border: 1px solid rgba(59, 130, 246, 0.6);
+    color: #f8f5ec;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.drawer-toggle-btn:hover {
+    background: rgba(21, 66, 145, 0.45);
+    border-color: #d4af37;
+}
+
+.drawer-count {
+    background: rgba(212, 175, 55, 0.2);
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    color: #f3d27a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+}
+
+.collapsible-drawer {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+/* Feed Cards & Scrollable Containers (Prayer & Testimonies) */
 .feed-list {
     margin-top: 1rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+}
+
+.scrollable-feed {
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 6px;
+    margin-top: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.65) rgba(12, 11, 9, 0.35);
+}
+
+.scrollable-feed::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollable-feed::-webkit-scrollbar-track {
+    background: rgba(12, 11, 9, 0.35);
+    border-radius: 999px;
+}
+
+.scrollable-feed::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.65);
+    border-radius: 999px;
 }
 
 .feed-card {
@@ -448,15 +513,29 @@ body {
     margin-bottom: 0.3rem;
 }
 
-.feed-card p {
+.feed-card p,
+.feed-card-body {
     margin: 0;
     font-size: 0.9rem;
     line-height: 1.45;
     color: #f3efe6;
+    max-height: 110px;
+    overflow-y: auto;
+    padding-right: 4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0.55rem;
+    flex-wrap: wrap;
 }
 
 .pray-count-btn {
-    margin-top: 0.5rem;
+    margin-top: 0;
     background: rgba(37, 99, 235, 0.2);
     border: 1px solid rgba(59, 130, 246, 0.5);
     color: #dbeafe;
@@ -466,26 +545,132 @@ body {
     cursor: pointer;
 }
 
-/* Donation Amount Chips */
-.donation-amounts {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-}
-
-.amount-chip {
-    background: rgba(12, 11, 9, 0.65);
-    border: 1px solid rgba(37, 99, 235, 0.5);
-    color: #f8f5ec;
-    padding: 0.65rem 0;
-    border-radius: 10px;
-    font-weight: 600;
+.remove-item-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    color: rgba(248, 245, 236, 0.8);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
     cursor: pointer;
 }
 
-.amount-chip.active {
-    background: rgba(212, 175, 55, 0.22);
-    border-color: #d4af37;
+.remove-item-btn:hover {
+    border-color: #f3d27a;
     color: #f3d27a;
+}
+
+/* Global Evangelism Tabbed Interface */
+.evangelism-verse {
+    margin: 0 0 1rem 0;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(21, 66, 145, 0.18);
+    border-left: 3px solid #d4af37;
+}
+
+.evangelism-verse p {
+    margin: 0 0 0.35rem 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    line-height: 1.45;
+    color: #fff6d6;
+}
+
+.evangelism-verse cite {
+    display: block;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-style: normal;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #e6c15a;
+}
+
+.evangelism-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+    padding: 0.3rem;
+    border-radius: 14px;
+    background: rgba(12, 11, 9, 0.55);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    margin-bottom: 0.9rem;
+}
+
+.evangelism-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(248, 245, 236, 0.8);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.55rem 0.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.evangelism-tab:hover {
+    color: #fff;
+    background: rgba(37, 99, 235, 0.2);
+}
+
+.evangelism-tab.active {
+    background: linear-gradient(135deg, rgba(230, 193, 90, 0.24), rgba(37, 99, 235, 0.35));
+    border-color: rgba(212, 175, 55, 0.7);
+    color: #f9df8c;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.evangelism-view {
+    display: none;
+}
+
+.evangelism-view.active {
+    display: block;
+}
+
+.evangelism-focus-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.5rem;
+    margin: 0 0 0.85rem 0;
+    padding: 0;
+}
+
+.evangelism-focus-list li {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-left: 3px solid #d4af37;
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.88rem;
+    color: #f8f5ec;
+}
+
+.ev-input-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #e6c15a;
+}
+
+.evangelism-next-btn {
+    margin-top: 0.5rem;
+    background: rgba(37, 99, 235, 0.22);
+    border: 1px solid rgba(59, 130, 246, 0.6);
+    color: #dbeafe;
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.evangelism-next-btn:hover {
+    background: rgba(37, 99, 235, 0.38);
+    border-color: #d4af37;
+    color: #fff3bd;
 }
