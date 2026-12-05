@@ -567,6 +567,177 @@ function initSanctuaryPanels() {
         });
     }
 }
+const SERMONS = [
+    {
+        id: "jesus-son-of-god",
+        title: "Jesus Is the Son of God",
+        date: "November 15, 2026",
+        speaker: "Sanctuary Pulpit",
+        scriptures: ["Matthew 16:13–17", "John 1:1–14", "John 20:30–31", "Colossians 1:15–20", "Hebrews 1:1–3"],
+        sections: [
+            {
+                heading: "1. Eternal Deity Revealed, Not Merely Perceived",
+                ref: "John 1:1–14 & Matthew 16:16–17",
+                summary: "Scripture presents Jesus not as a late arrival or a mere teacher among prophets, but as the eternal Word through whom all things were made. Recognizing His true identity as the Messiah and Son of the living God comes by divine revelation rather than human guessing."
+            },
+            {
+                heading: "2. The Express Image of the Father's Glory",
+                ref: "Hebrews 1:1–3 & Colossians 1:15–20",
+                summary: "In Christ we see the exact character of God—full of truth, grace, authority, and reconciling power. Everything in creation holds together in Him, and His supremacy calls our allegiance away from lesser loyalties."
+            },
+            {
+                heading: "3. Living Faith That Bears Fruit",
+                ref: "John 20:30–31",
+                summary: "The Gospel records are written so that believing Jesus is the Christ, the Son of God, brings true life in His name. Confessing His lordship is not just an intellectual label; it anchors our hope, obedience, and witness."
+            }
+        ],
+        closing: "Prayer & Call to Response: Lord Jesus, Son of the living God, open our eyes to behold Your glory, anchor our faith in Your Word, and lead us to walk in the life You give. Amen."
+    },
+    {
+        id: "word-that-heals-restores",
+        title: "The Word That Heals and Restores",
+        date: "November 22, 2026",
+        speaker: "Sanctuary Pulpit",
+        scriptures: ["Psalm 107:20", "Isaiah 53:4–5", "Matthew 8:8–13", "Romans 10:17", "3 John 1:2"],
+        sections: [
+            {
+                heading: "1. God Sends His Word Into Broken Places",
+                ref: "Psalm 107:20",
+                summary: "When distress, weariness, or spiritual heaviness sets in, God's Word acts as living rescue—bringing clarity, healing, and deliverance out of ruin."
+            },
+            {
+                heading: "2. Faith That Trusts the Authority of Christ's Word",
+                ref: "Matthew 8:8–10 & Romans 10:17",
+                summary: "The centurion understood spiritual authority: a single spoken word from Jesus is enough. Hearing and receiving Scripture builds steady faith even when circumstances look daunting."
+            },
+            {
+                heading: "3. Wholeness of Spirit, Soul, and Body",
+                ref: "Isaiah 53:4–5 & 3 John 1:2",
+                summary: "Scripture points us to Christ's redeeming work and invites us to bring our whole life—inner wounds, anxious thoughts, and physical needs—before a compassionate Father."
+            }
+        ],
+        closing: "Prayer & Call to Response: Father, send Your healing Word into every hurting and weary place today, and steady our hearts in unshakeable trust. Amen."
+    },
+    {
+        id: "walking-in-unshakeable-peace",
+        title: "Walking in Unshakeable Peace",
+        date: "November 29, 2026",
+        speaker: "Sanctuary Pulpit",
+        scriptures: ["John 14:27", "Philippians 4:6–7", "Isaiah 26:3", "Colossians 3:15", "1 Peter 5:7"],
+        sections: [
+            {
+                heading: "1. A Peace the World Cannot Manufacture",
+                ref: "John 14:27",
+                summary: "Human calm often depends on everything going smoothly, but Christ gives a deep inner peace that external storms cannot take away."
+            },
+            {
+                heading: "2. Trading Anxiety for Supplication and Gratitude",
+                ref: "Philippians 4:6–7 & 1 Peter 5:7",
+                summary: "Instead of carrying heavy cares alone, believers are invited to bring every request to God with thanksgiving, allowing His peace to guard mind and heart like a watchman."
+            },
+            {
+                heading: "3. Keeping the Mind Fixed on God",
+                ref: "Isaiah 26:3 & Colossians 3:15",
+                summary: "Perfect peace grows when our thoughts stay anchored in God's faithfulness and when His peace rules as umpire in our relationships and decisions."
+            }
+        ],
+        closing: "Prayer & Call to Response: Prince of Peace, quiet every anxious thought within us and guard our hearts and minds in Your care today. Amen."
+    },
+    {
+        id: "light-to-the-nations",
+        title: "A Light to the Nations: Living on Mission",
+        date: "December 6, 2026",
+        speaker: "Sanctuary Pulpit",
+        scriptures: ["Matthew 28:18–20", "Acts 1:8", "Isaiah 49:6", "Matthew 5:14–16", "2 Corinthians 5:18–20"],
+        sections: [
+            {
+                heading: "1. Sent Under Christ's Sovereign Authority",
+                ref: "Matthew 28:18–20",
+                summary: "The call to make disciples across nations rests on the risen Christ's complete authority and His promise to remain with His people always."
+            },
+            {
+                heading: "2. Empowered as Witnesses Across Boundaries",
+                ref: "Acts 1:8 & Isaiah 49:6",
+                summary: "God's redemptive purpose reaches far beyond one neighborhood or culture; the Holy Spirit equips believers to bear witness with boldness, love, and humility."
+            },
+            {
+                heading: "3. Generous Hands and Shining Lives",
+                ref: "Matthew 5:14–16 & 2 Corinthians 5:18–20",
+                summary: "As ambassadors of reconciliation, we shine Christ's light through faithful living, shared Scripture, and voluntary generosity that serves communities in need."
+            }
+        ],
+        closing: "Prayer & Call to Response: Lord, make us faithful witnesses and generous instruments of Your grace so Your light reaches every nation. Amen."
+    }
+];
 
+function initSermonsPanel() {
+    const listEl = document.getElementById("sermon-list");
+    const stageEl = document.getElementById("sermon-stage");
+    if (!listEl || !stageEl) return;
+
+    let activeSermonId = SERMONS[0]?.id || "";
+
+    function renderSermonStage() {
+        const sermon = SERMONS.find(s => s.id === activeSermonId) || SERMONS[0];
+        if (!sermon) return;
+
+        const scriptureChips = (sermon.scriptures || [])
+            .map(ref => `<span class="scripture-chip">${escapeHtml(ref)}</span>`)
+            .join("");
+
+        const sectionsHtml = (sermon.sections || [])
+            .map(sec => `
+                <div class="sermon-point-card">
+                    <h4>${escapeHtml(sec.heading)}</h4>
+                    <span class="sermon-point-ref">Scripture Focus: ${escapeHtml(sec.ref)}</span>
+                    <p>${escapeHtml(sec.summary)}</p>
+                </div>
+            `)
+            .join("");
+
+        stageEl.innerHTML = `
+            <div class="sermon-meta-bar">
+                <span class="sermon-date-pill">📅 ${escapeHtml(sermon.date)}</span>
+                <span class="sermon-speaker">🕊️ ${escapeHtml(sermon.speaker || "Sanctuary Message")}</span>
+            </div>
+            <h3 class="sermon-heading">${escapeHtml(sermon.title)}</h3>
+            <div class="sermon-scripture-strip">${scriptureChips}</div>
+            <div class="sermon-body">
+                ${sectionsHtml}
+                <div class="sermon-closing">${escapeHtml(sermon.closing)}</div>
+            </div>
+        `;
+        stageEl.scrollTop = 0;
+    }
+
+    function renderSermonList() {
+        listEl.innerHTML = SERMONS.map(sermon => {
+            const isActive = sermon.id === activeSermonId;
+            return `
+                <button
+                    type="button"
+                    class="sermon-nav-card ${isActive ? "active" : ""}"
+                    data-sermon-id="${escapeHtml(sermon.id)}"
+                    aria-pressed="${String(isActive)}"
+                >
+                    <span class="sermon-nav-date">${escapeHtml(sermon.date)}</span>
+                    <span class="sermon-nav-title">${escapeHtml(sermon.title)}</span>
+                </button>
+            `;
+        }).join("");
+
+        listEl.querySelectorAll(".sermon-nav-card").forEach(btn => {
+            btn.addEventListener("click", () => {
+                activeSermonId = btn.getAttribute("data-sermon-id") || SERMONS[0].id;
+                renderSermonList();
+                renderSermonStage();
+            });
+        });
+    }
+
+    renderSermonList();
+    renderSermonStage();
+}
 initApp();
 initSanctuaryPanels();
+initSermonsPanel();
