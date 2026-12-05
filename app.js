@@ -90,6 +90,14 @@ const FALLBACK_REFLECTIONS = [
     }
 ];
 
+const PANEL_TITLES = {
+    wordsPanel: "Word",
+    sermonsPanel: "Sermons",
+    prayerPanel: "Prayer",
+    testimonyPanel: "Testimonies",
+    evangelismPanel: "Global Evangelism"
+};
+
 const WORD_TAB_ORDER = ["bible", "message", "prayer"];
 let appData = { reflections: [], songs: [] };
 let currentIndex = 0;
@@ -102,6 +110,33 @@ function escapeHtml(str) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
 }
+
+function getCurrentDateTimeStamp() {
+    const now = new Date();
+    const date = now.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
+    const time = now.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+    return { date, time };
+}
+
+function syncPanelGoldTitles() {
+    Object.entries(PANEL_TITLES).forEach(([panelId, title]) => {
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+        const heading = panel.querySelector(".panel-header h2") || panel.querySelector("h2");
+        if (heading) {
+            heading.textContent = title;
+            heading.classList.add("glitter-gold-title");
+        }
+    });
+}
+
 function getMergedContent() {
     let customReflections = [];
     let customSongs = [];
@@ -299,6 +334,8 @@ function initBibleReader() {
 }
 
 async function initApp() {
+    syncPanelGoldTitles();
+
     const wordsPanel = document.getElementById("wordsPanel");
     if (wordsPanel) wordsPanel.classList.add("active");
 
@@ -346,7 +383,7 @@ async function initApp() {
             appData = await res.json();
         }
     } catch {
-        // Fallback reflections are used automatically
+        // Fallback reflections used automatically
     }
 
     renderReflection();
@@ -354,7 +391,7 @@ async function initApp() {
 
 function initSanctuaryPanels() {
     const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
-    const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies";
+    const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
 
     const prayerForm = document.getElementById("prayer-form");
     const prayerList = document.getElementById("prayer-list");
@@ -463,16 +500,29 @@ function initSanctuaryPanels() {
 
     const testimonyForm = document.getElementById("testimony-form");
     const testimonyList = document.getElementById("testimony-list");
+    const testimonyCountBadge = document.getElementById("testimony-count-badge");
+
     const starterTestimonies = [
         {
-            name: "David K.",
-            title: "Restored Health",
-            text: "After weeks of prayer and holding onto Scripture, my medical report came back completely clear!"
+            name: "David O.",
+            title: "Restored Health & Strength",
+            date: "Dec 5, 2026",
+            time: "9:42 AM",
+            text: "After weeks of steadfast prayer and standing on Psalm 107:20, my medical report came back completely clear. Thank You Jesus for total restoration!"
         },
         {
             name: "Grace O.",
-            title: "Peace in Transition",
-            text: "God provided shelter and peace right when our family needed a new start."
+            title: "Peace & Provision in Transition",
+            date: "Dec 2, 2026",
+            time: "4:15 PM",
+            text: "God provided safe shelter, peace of mind, and timely help right when our household needed a fresh start."
+        },
+        {
+            name: "Samuel M.",
+            title: "Answered Prayer for Family",
+            date: "Nov 28, 2026",
+            time: "7:20 PM",
+            text: "What seemed impossible for months turned around in a single week as we trusted the Word of God together."
         }
     ];
 
@@ -484,16 +534,24 @@ function initSanctuaryPanels() {
         testimonies = starterTestimonies;
     }
 
-   function renderTestimonies() {
+    function renderTestimonies() {
+        if (testimonyCountBadge) {
+            testimonyCountBadge.textContent = String(testimonies.length);
+        }
         if (!testimonyList) return;
+
         testimonyList.innerHTML = testimonies.map(item => `
-            <div class="feed-card">
-                <div class="feed-card-header">
-                    <strong>${escapeHtml(item.title)}</strong>
-                    <span>Public · by ${escapeHtml(item.name)}</span>
+            <article class="testimony-glass-card">
+                <div class="testimony-card-top">
+                    <h3 class="testimony-card-title">${escapeHtml(item.title)}</h3>
                 </div>
-                <p class="feed-card-body">${escapeHtml(item.text)}</p>
-            </div>
+                <div class="testimony-meta-row">
+                    <span class="meta-pill">👤 ${escapeHtml(item.name)}</span>
+                    <span class="meta-pill meta-pill-blue">📅 ${escapeHtml(item.date || "Dec 5, 2026")}</span>
+                    <span class="meta-pill meta-pill-blue">⏰ ${escapeHtml(item.time || "12:00 PM")}</span>
+                </div>
+                <div class="testimony-glass-scroll">${escapeHtml(item.text)}</div>
+            </article>
         `).join("");
     }
 
@@ -505,9 +563,11 @@ function initSanctuaryPanels() {
             const text = document.getElementById("testimony-text")?.value.trim() || "";
             if (!name || !title || !text) return;
 
-            testimonies.unshift({ name, title, text });
+            const { date, time } = getCurrentDateTimeStamp();
+            testimonies.unshift({ name, title, date, time, text });
             localStorage.setItem(PUBLIC_TESTIMONY_KEY, JSON.stringify(testimonies));
             testimonyForm.reset();
+            testimonyForm.scrollTop = 0;
             renderTestimonies();
             testimonyList?.scrollTo({ top: 0, behavior: "smooth" });
         });
@@ -517,8 +577,11 @@ function initSanctuaryPanels() {
     const evTabs = document.querySelectorAll(".evangelism-tab[data-ev-tab]");
     const evViews = document.querySelectorAll(".evangelism-view[id^='ev-']");
     const evJumpBtns = document.querySelectorAll("[data-jump-tab]");
+    const evGiveForm = document.getElementById("evangelism-give-form");
+    const evCauseSelect = document.getElementById("ev-cause-select");
     const customInput = document.getElementById("custom-donation");
     const donateBtn = document.getElementById("donate-btn");
+    const donationFeedback = document.getElementById("donation-feedback");
 
     function activateEvangelismTab(tabId) {
         if (!tabId) return;
@@ -566,7 +629,22 @@ function initSanctuaryPanels() {
             }
         });
     }
+
+    if (evGiveForm && customInput && donationFeedback) {
+        evGiveForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const amount = customInput.value.trim();
+            const cause = evCauseSelect?.value || "Global Evangelism";
+            if (!amount || Number(amount) <= 0) return;
+
+            donationFeedback.hidden = false;
+            donationFeedback.textContent = `Thank you! Your voluntary pledge of ${amount} toward "${cause}" has been recorded.`;
+            evGiveForm.reset();
+            if (donateBtn) donateBtn.textContent = "Submit Voluntary Donation";
+        });
+    }
 }
+
 const SERMONS = [
     {
         id: "jesus-son-of-god",
@@ -738,6 +816,7 @@ function initSermonsPanel() {
     renderSermonList();
     renderSermonStage();
 }
+
 initApp();
 initSanctuaryPanels();
 initSermonsPanel();
