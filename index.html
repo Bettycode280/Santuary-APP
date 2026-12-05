@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanctuary - Multilingual Scripture &amp; Healing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Sleek Header with Navigation Button + Three-Line / Dots Main Menu -->
+    <header class="top-nav">
+        <div class="brand-wrap">
+            <h1 class="brand">Sanctuary</h1>
+            <p class="subtitle">Daily Scripture, Healing &amp; Worship</p>
+        </div>
+
+        <div class="nav-controls">
+            <button type="button" id="prevNavBtn" class="nav-icon-btn" aria-label="Previous View">‹</button>
+            <button type="button" id="nextNavBtn" class="nav-icon-btn" aria-label="Next View">›</button>
+
+            <div class="menu-anchor">
+                <button type="button" id="mainMenuBtn" class="menu-trigger" aria-expanded="false" aria-controls="mainNavMenu" aria-label="Open Main Navigation">
+                    <span class="three-lines" aria-hidden="true">☰</span>
+                    <span class="dots-badge" aria-hidden="true">⋮</span>
+                </button>
+
+                <nav id="mainNavMenu" class="dropdown-menu" aria-label="Main Navigation Menu">
+                    <div class="menu-section-title">Panels</div>
+                    <button type="button" class="menu-choice active" data-panel="wordsPanel">Words &amp; Bible</button>
+                    <button type="button" class="menu-choice" data-panel="songsPanel">Songs</button>
+
+                    <div class="menu-section-title">Global Language</div>
+                    <select id="langSelect" class="menu-select" aria-label="Global Language">
+                        <option value="en">English (KJV)</option>
+                        <option value="es">Español (RVR1909)</option>
+                        <option value="fr">Français (LSG)</option>
+                    </select>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Panels -->
+    <main class="panels-layout">
+        <!-- WORDS PANEL: Bible (with inline language selector), Encouragement & Prayer -->
+        <section id="wordsPanel" class="glass-panel active">
+            <div class="panel-header">
+                <h2>Words of Healing &amp; Scripture</h2>
+                <div class="sub-tabs" role="tablist">
+                    <button type="button" class="sub-tab active" data-word-tab="bible">Bible</button>
+                    <button type="button" class="sub-tab" data-word-tab="message">Encouragement</button>
+                    <button type="button" class="sub-tab" data-word-tab="prayer">Prayer</button>
+                </div>
+            </div>
+
+            <!-- Single Bible View: Featured Verse + Book/Chapter + Language in Same Panel -->
+            <div id="bible" class="word-view active">
+                <div class="verse-box">
+                    <span id="verseText"></span>
+                    <span id="verseRef" class="reference"></span>
+                </div>
+
+                <div class="bible-toolbar">
+                    <select id="bookSelect" class="glass-select" aria-label="Select Bible Book"></select>
+                    <select id="chapterSelect" class="glass-select" aria-label="Select Chapter"></select>
+                    <select id="bibleLangSelect" class="glass-select" aria-label="Bible Language">
+                        <option value="en">Bible: English (KJV)</option>
+                        <option value="es">Bible: Español (RVR1909)</option>
+                        <option value="fr">Bible: Français (LSG)</option>
+                    </select>
+                </div>
+
+                <div id="chapterContent" class="body-copy chapter-scroll"></div>
+            </div>
+
+            <div id="message" class="word-view">
+                <h3>Word of Encouragement</h3>
+                <p id="messageText" class="body-copy"></p>
+            </div>
+
+            <div id="prayer" class="word-view">
+                <h3>Guided Prayer</h3>
+                <p id="prayerText" class="body-copy italic"></p>
+            </div>
+        </section>
+
+        <!-- SONGS HORIZONTAL PANEL -->
+        <section id="songsPanel" class="glass-panel active">
+            <div class="panel-header">
+                <h2>Healing Songs</h2>
+                <span class="panel-hint">Horizontal Worship Panel</span>
+            </div>
+            <div id="songList" class="songs-horizontal"></div>
+        </section>
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

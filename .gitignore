@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanctuary Admin - Add Content</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 5px; }
+        .form-group input, .form-group textarea { width: 100%; box-sizing: border-box; }
+        pre { background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Sanctuary Admin</h1>
+        <p class="subtitle">Add Healing Verses, Messages, Prayers & Songs</p>
+        <a href="index.html" class="admin-link">← Back to App</a>
+    </header>
+
+    <h3>Add New Reflection (English / Español / Français)</h3>
+    <form id="reflectionForm">
+        <div class="form-group">
+            <label>Bible Verse (English)</label>
+            <textarea id="enVerse" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+            <label>Reference (English)</label>
+            <input type="text" id="enRef" placeholder="e.g. Jeremiah 30:17 (KJV)" required>
+        </div>
+        <div class="form-group">
+            <label>Healing Message (English)</label>
+            <textarea id="enMessage" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+            <label>Prayer (English)</label>
+            <textarea id="enPrayer" rows="2" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Bible Verse (Español - Optional)</label>
+            <textarea id="esVerse" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Reference (Español - Optional)</label>
+            <input type="text" id="esRef" placeholder="e.g. Jeremías 30:17">
+        </div>
+
+        <div class="form-group">
+            <label>Bible Verse (Français - Optional)</label>
+            <textarea id="frVerse" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Reference (Français - Optional)</label>
+            <input type="text" id="frRef" placeholder="e.g. Jérémie 30:17">
+        </div>
+
+        <button type="submit">Save to App & Generate JSON</button>
+    </form>
+
+    <hr style="margin: 25px 0;">
+
+    <h3>Add Healing Song</h3>
+    <form id="songForm">
+        <div class="form-group">
+            <label>Song Title</label>
+            <input type="text" id="songTitle" required>
+        </div>
+        <div class="form-group">
+            <label>Artist / Choir</label>
+            <input type="text" id="songArtist" required>
+        </div>
+        <div class="form-group">
+            <label>Audio File Path</label>
+            <input type="text" id="songSrc" placeholder="audio/my-song.mp3" required>
+        </div>
+        <button type="submit">Add Song</button>
+    </form>
+
+    <h3>Generated JSON (Copy into data.json to keep permanently)</h3>
+    <pre id="jsonOutput">{}</pre>
+</div>
+
+<script>
+    document.getElementById("reflectionForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const enObj = {
+            verse: document.getElementById("enVerse").value,
+            ref: document.getElementById("enRef").value,
+            message: document.getElementById("enMessage").value,
+            prayer: document.getElementById("enPrayer").value
+        };
+
+        const newEntry = {
+            en: enObj,
+            es: {
+                verse: document.getElementById("esVerse").value || enObj.verse,
+                ref: document.getElementById("esRef").value || enObj.ref,
+                message: enObj.message,
+                prayer: enObj.prayer
+            },
+            fr: {
+                verse: document.getElementById("frVerse").value || enObj.verse,
+                ref: document.getElementById("frRef").value || enObj.ref,
+                message: enObj.message,
+                prayer: enObj.prayer
+            }
+        };
+
+        const existing = JSON.parse(localStorage.getItem("sanctuary_extra_reflections") || "[]");
+        existing.push(newEntry);
+        localStorage.setItem("sanctuary_extra_reflections", JSON.stringify(existing));
+
+        document.getElementById("jsonOutput").innerText = JSON.stringify(newEntry, null, 2);
+        e.target.reset();
+        alert("Reflection saved! Open index.html to see it, or copy the JSON below into data.json.");
+    });
+
+    document.getElementById("songForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newSong = {
+            title: document.getElementById("songTitle").value,
+            artist: document.getElementById("songArtist").value,
+            src: document.getElementById("songSrc").value
+        };
+
+        const songs = JSON.parse(localStorage.getItem("sanctuary_extra_songs") || "[]");
+        songs.push(newSong);
+        localStorage.setItem("sanctuary_extra_songs", JSON.stringify(songs));
+
+        document.getElementById("jsonOutput").innerText = JSON.stringify(newSong, null, 2);
+        e.target.reset();
+        alert("Song saved!");
+    });
+</script>
+
+</body>
+</html>

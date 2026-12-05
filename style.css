@@ -1,0 +1,380 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --blue-deep: #091e47;
+    --blue-royal: #154291;
+    --blue-edge: #1e59c2;
+    --blue-muted: #1d3666;
+    --gold-light: #fff3bd;
+    --glass-clear: rgba(255, 251, 234, 0.14);
+    --glass-card: rgba(255, 253, 244, 0.22);
+    --glass-menu: rgba(255, 249, 224, 0.88);
+    --glass-shine: rgba(255, 255, 255, 0.8);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: var(--blue-deep);
+    background:
+        radial-gradient(circle at 15% 15%, rgba(255, 250, 214, 0.85) 0%, transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(255, 243, 184, 0.72) 0%, transparent 40%),
+        linear-gradient(135deg, #f8e38c 0%, #e5b93c 38%, #c99420 72%, #f4d878 100%);
+    background-attachment: fixed;
+    padding: 24px 16px;
+}
+
+.app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Top Bar with Nav Buttons + Three-Line / Dots Main Navigation */
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    background: var(--glass-clear);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1.5px solid var(--blue-edge);
+    border-radius: 20px;
+    padding: 16px 22px;
+    box-shadow:
+        0 14px 32px rgba(9, 30, 71, 0.14),
+        inset 0 1px 1px var(--glass-shine);
+    position: relative;
+    z-index: 30;
+}
+
+.brand {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--blue-deep);
+}
+
+.subtitle {
+    font-size: 0.85rem;
+    color: var(--blue-muted);
+    margin-top: 3px;
+    font-weight: 500;
+}
+
+.nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-icon-btn,
+.menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--blue-deep);
+    background: var(--glass-card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid var(--blue-edge);
+    box-shadow: inset 0 1px 0 var(--glass-shine);
+    transition: all 0.2s ease;
+}
+
+.nav-icon-btn {
+    width: 40px;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.menu-trigger {
+    padding: 0 14px;
+    gap: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.dots-badge {
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.nav-icon-btn:hover,
+.menu-trigger:hover {
+    background: var(--blue-royal);
+    color: var(--gold-light);
+    transform: translateY(-1px);
+}
+
+.menu-anchor {
+    position: relative;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 48px;
+    width: 240px;
+    background: var(--glass-menu);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1.5px solid var(--blue-edge);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow:
+        0 18px 36px rgba(9, 30, 71, 0.24),
+        inset 0 1px 0 var(--glass-shine);
+    z-index: 40;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dropdown-menu.open {
+    display: flex;
+}
+
+.menu-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--blue-royal);
+    padding: 6px 8px 2px;
+}
+
+.menu-choice {
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--blue-deep);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.menu-choice:hover {
+    background: rgba(30, 89, 194, 0.14);
+}
+
+.menu-choice.active {
+    background: var(--blue-royal);
+    color: var(--gold-light);
+}
+
+.menu-select,
+.glass-select {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--blue-deep);
+    background: var(--glass-card);
+    border: 1.5px solid var(--blue-edge);
+    cursor: pointer;
+}
+
+.menu-select {
+    width: 100%;
+    margin-top: 2px;
+}
+
+.menu-select option,
+.glass-select option {
+    background: #f7e396;
+    color: var(--blue-deep);
+}
+
+/* Panels */
+.panels-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.glass-panel {
+    display: none;
+    background: var(--glass-clear);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1.5px solid var(--blue-edge);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow:
+        0 18px 40px rgba(9, 30, 71, 0.16),
+        inset 0 1px 1px var(--glass-shine);
+}
+
+.glass-panel.active {
+    display: block;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1.5px solid rgba(30, 89, 194, 0.35);
+}
+
+.panel-header h2,
+.word-view h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--blue-deep);
+}
+
+.panel-hint {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--blue-royal);
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(30, 89, 194, 0.45);
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.sub-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sub-tab {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--blue-deep);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--blue-edge);
+    transition: all 0.2s ease;
+}
+
+.sub-tab.active {
+    background: var(--blue-royal);
+    color: var(--gold-light);
+}
+
+.word-view {
+    display: none;
+}
+
+.word-view.active {
+    display: block;
+}
+
+.verse-box {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--blue-deep);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(30, 89, 194, 0.3);
+}
+
+.reference {
+    display: block;
+    margin-top: 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--blue-royal);
+}
+
+.bible-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.chapter-scroll {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(30, 89, 194, 0.35);
+}
+
+.body-copy {
+    font-size: 1.02rem;
+    line-height: 1.72;
+    color: var(--blue-deep);
+}
+
+.italic {
+    font-style: italic;
+}
+
+/* HORIZONTAL SONGS PANEL */
+.songs-horizontal {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scroll-snap-type: x mandatory;
+}
+
+.song-item {
+    flex: 0 0 340px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--glass-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--blue-edge);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+.song-item strong {
+    color: var(--blue-deep);
+    font-size: 0.98rem;
+}
+
+.song-item small {
+    color: var(--blue-muted) !important;
+}
+
+.song-item iframe {
+    width: 100%;
+    height: 190px;
+    border-radius: 12px;
+    border: 1.5px solid var(--blue-edge);
+}
