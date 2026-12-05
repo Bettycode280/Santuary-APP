@@ -484,7 +484,7 @@ function initSanctuaryPanels() {
         testimonies = starterTestimonies;
     }
 
-    function renderTestimonies() {
+   function renderTestimonies() {
         if (!testimonyList) return;
         testimonyList.innerHTML = testimonies.map(item => `
             <div class="feed-card">
