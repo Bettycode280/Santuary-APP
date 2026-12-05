@@ -475,26 +475,30 @@ body {
     gap: 0.75rem;
 }
 
+#testimony-list,
 .scrollable-feed {
-    max-height: 280px;
+    max-height: 300px;
     overflow-y: auto;
     padding-right: 6px;
-    margin-top: 0.5rem;
+    margin-top: 0.85rem;
     scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.65) rgba(12, 11, 9, 0.35);
+    scrollbar-color: rgba(212, 175, 55, 0.7) rgba(12, 11, 9, 0.35);
 }
 
+#testimony-list::-webkit-scrollbar,
 .scrollable-feed::-webkit-scrollbar {
     width: 6px;
 }
 
+#testimony-list::-webkit-scrollbar-track,
 .scrollable-feed::-webkit-scrollbar-track {
     background: rgba(12, 11, 9, 0.35);
     border-radius: 999px;
 }
 
+#testimony-list::-webkit-scrollbar-thumb,
 .scrollable-feed::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.65);
+    background: rgba(212, 175, 55, 0.7);
     border-radius: 999px;
 }
 
@@ -503,6 +507,7 @@ body {
     border-left: 3px solid #2563eb;
     border-radius: 10px;
     padding: 0.75rem 0.9rem;
+    flex-shrink: 0;
 }
 
 .feed-card-header {
@@ -627,6 +632,10 @@ body {
     display: none;
 }
 
+.evangelism-view[hidden] {
+    display: none;
+}
+
 .evangelism-view.active {
     display: block;
 }
@@ -673,11 +682,4 @@ body {
     background: rgba(37, 99, 235, 0.38);
     border-color: #d4af37;
     color: #fff3bd;
-}
-.evangelism-view[hidden] {
-    display: none;
-}
-
-.evangelism-view.active {
-    display: block;
 }
