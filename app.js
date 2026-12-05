@@ -112,17 +112,13 @@ function setMenuOpen(open) {
     menu.classList.toggle("open", open);
     btn.setAttribute("aria-expanded", String(open));
 }
-
 function selectMainPanel(panelId) {
     document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.panel === panelId);
     });
 
-    if (panelId === "songsPanel") {
-        document.getElementById("songsPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    } else {
-        document.getElementById("wordsPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    const target = document.getElementById(panelId) || document.getElementById("wordsPanel");
+    target?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     setMenuOpen(false);
 }
 
@@ -166,49 +162,6 @@ function renderReflection() {
     if (verseRef) verseRef.textContent = entry.ref || "";
     if (messageText) messageText.textContent = entry.message || "";
     if (prayerText) prayerText.textContent = entry.prayer || "";
-}
-
-function renderSongs() {
-    const { songs } = getMergedContent();
-    const songList = document.getElementById("songList");
-    if (!songList) return;
-
-    if (!songs.length) {
-        songList.innerHTML = "<p>No worship songs added yet.</p>";
-        return;
-    }
-
-    songList.innerHTML = songs.map(song => {
-        const videoId = extractYouTubeId(song.youtubeId || song.url || "");
-        const title = song.title || "Worship Song";
-        const artist = song.artist || "";
-
-        if (!videoId) {
-            return `
-                <div class="song-item">
-                    <strong>${title}</strong>
-                    <small>${artist}</small>
-                    <small>Invalid or missing YouTube Video ID.</small>
-                </div>
-            `;
-        }
-
-        return `
-            <div class="song-item">
-                <div>
-                    <strong>${title}</strong>
-                    ${artist ? `<br><small>${artist}</small>` : ""}
-                </div>
-                <iframe
-                    src="https://www.youtube.com/embed/${videoId}"
-                    title="${title}"
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen>
-                </iframe>
-            </div>
-        `;
-    }).join("");
 }
 
 function getBibleVersionCode() {
@@ -366,113 +319,115 @@ async function initApp() {
     }
 
     renderReflection();
-    renderSongs();
 }
-document.addEventListener("DOMContentLoaded", () => {
-  // 1. PRAYER REQUEST PANEL
-  const prayerForm = document.getElementById("prayer-form");
-  const prayerList = document.getElementById("prayer-list");
-  let prayers = JSON.parse(localStorage.getItem("sanctuary_prayers")) || [
-    { id: 1, name: "Sarah M.", text: "Praying for peace, healing, and open doors for my family this month.", count: 12 }
-  ];
 
-  function renderPrayers() {
-    if (!prayerList) return;
-    prayerList.innerHTML = prayers.map((item, idx) => `
-      <div class="feed-card">
-        <div class="feed-card-header">
-          <strong>${item.name}</strong>
-          <span>Prayer Wall</span>
-        </div>
-        <p>${item.text}</p>
-        <button class="pray-count-btn" data-index="${idx}">🙏 Praying (${item.count})</button>
-      </div>
-    `).join("");
+function initSanctuaryPanels() {
+    // 1. PRAYER REQUEST PANEL
+    const prayerForm = document.getElementById("prayer-form");
+    const prayerList = document.getElementById("prayer-list");
+    let prayers = JSON.parse(localStorage.getItem("sanctuary_prayers")) || [
+        { id: 1, name: "Sarah M.", text: "Praying for peace, healing, and open doors for my family this month.", count: 12 }
+    ];
 
-    prayerList.querySelectorAll(".pray-count-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const i = btn.getAttribute("data-index");
-        prayers[i].count += 1;
-        localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
+    function renderPrayers() {
+        if (!prayerList) return;
+        prayerList.innerHTML = prayers.map((item, idx) => `
+            <div class="feed-card">
+                <div class="feed-card-header">
+                    <strong>${item.name}</strong>
+                    <span>Prayer Wall</span>
+                </div>
+                <p>${item.text}</p>
+                <button type="button" class="pray-count-btn" data-index="${idx}">🙏 Praying (${item.count})</button>
+            </div>
+        `).join("");
+
+        prayerList.querySelectorAll(".pray-count-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const i = Number(btn.getAttribute("data-index"));
+                prayers[i].count += 1;
+                localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
+                renderPrayers();
+            });
+        });
+    }
+
+    if (prayerForm) {
+        prayerForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("prayer-name").value.trim() || "Anonymous";
+            const text = document.getElementById("prayer-text").value.trim();
+            if (!text) return;
+            prayers.unshift({ id: Date.now(), name, text, count: 1 });
+            localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
+            prayerForm.reset();
+            renderPrayers();
+        });
         renderPrayers();
-      });
+    }
+
+    // 2. TESTIMONIES PANEL
+    const testimonyForm = document.getElementById("testimony-form");
+    const testimonyList = document.getElementById("testimony-list");
+    let testimonies = JSON.parse(localStorage.getItem("sanctuary_testimonies")) || [
+        { name: "David K.", title: "Restored Health", text: "After weeks of prayer with believers, my medical report came back completely clear!" }
+    ];
+
+    function renderTestimonies() {
+        if (!testimonyList) return;
+        testimonyList.innerHTML = testimonies.map(item => `
+            <div class="feed-card">
+                <div class="feed-card-header">
+                    <strong>${item.title}</strong>
+                    <span>by ${item.name}</span>
+                </div>
+                <p>${item.text}</p>
+            </div>
+        `).join("");
+    }
+
+    if (testimonyForm) {
+        testimonyForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("testimony-name").value.trim();
+            const title = document.getElementById("testimony-title").value.trim();
+            const text = document.getElementById("testimony-text").value.trim();
+            if (!text) return;
+            testimonies.unshift({ name, title, text });
+            localStorage.setItem("sanctuary_testimonies", JSON.stringify(testimonies));
+            testimonyForm.reset();
+            renderTestimonies();
+        });
+        renderTestimonies();
+    }
+
+    // 3. DONATIONS FOR GLOBAL EVANGELISM PANEL
+    const chips = document.querySelectorAll(".amount-chip");
+    const customInput = document.getElementById("custom-donation");
+    const donateBtn = document.getElementById("donate-btn");
+
+    function updateDonationAmount(amount) {
+        if (!donateBtn) return;
+        const cleanAmount = amount && Number(amount) > 0 ? Number(amount) : 25;
+        donateBtn.textContent = `Give $${cleanAmount} to Global Evangelism`;
+    }
+
+    chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            chips.forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            if (customInput) customInput.value = "";
+            updateDonationAmount(chip.getAttribute("data-amount"));
+        });
     });
-  }
 
-  if (prayerForm) {
-    prayerForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("prayer-name").value.trim() || "Anonymous";
-      const text = document.getElementById("prayer-text").value.trim();
-      if (!text) return;
-      prayers.unshift({ id: Date.now(), name, text, count: 1 });
-      localStorage.setItem("sanctuary_prayers", JSON.stringify(prayers));
-      prayerForm.reset();
-      renderPrayers();
-    });
-    renderPrayers();
-  }
+    if (customInput) {
+        customInput.addEventListener("input", () => {
+            chips.forEach(c => c.classList.remove("active"));
+            updateDonationAmount(customInput.value);
+        });
+    }
+}
 
-  // 2. TESTIMONIES PANEL
-  const testimonyForm = document.getElementById("testimony-form");
-  const testimonyList = document.getElementById("testimony-list");
-  let testimonies = JSON.parse(localStorage.getItem("sanctuary_testimonies")) || [
-    { name: "David K.", title: "Restored Health", text: "After weeks of prayer with believers, my medical report came back completely clear!" }
-  ];
-
-  function renderTestimonies() {
-    if (!testimonyList) return;
-    testimonyList.innerHTML = testimonies.map(item => `
-      <div class="feed-card">
-        <div class="feed-card-header">
-          <strong>${item.title}</strong>
-          <span>by ${item.name}</span>
-        </div>
-        <p>${item.text}</p>
-      </div>
-    `).join("");
-  }
-
-  if (testimonyForm) {
-    testimonyForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("testimony-name").value.trim();
-      const title = document.getElementById("testimony-title").value.trim();
-      const text = document.getElementById("testimony-text").value.trim();
-      if (!text) return;
-      testimonies.unshift({ name, title, text });
-      localStorage.setItem("sanctuary_testimonies", JSON.stringify(testimonies));
-      testimonyForm.reset();
-      renderTestimonies();
-    });
-    renderTestimonies();
-  }
-
-  // 3. DONATIONS FOR GLOBAL EVANGELISM PANEL
-  const chips = document.querySelectorAll(".amount-chip");
-  const customInput = document.getElementById("custom-donation");
-  const donateBtn = document.getElementById("donate-btn");
-
-  function updateDonationAmount(amount) {
-    if (!donateBtn) return;
-    const cleanAmount = amount && Number(amount) > 0 ? Number(amount) : 25;
-    donateBtn.textContent = `Give $${cleanAmount} to Global Evangelism`;
-  }
-
-  chips.forEach(chip => {
-    chip.addEventListener("click", () => {
-      chips.forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      if (customInput) customInput.value = "";
-      updateDonationAmount(chip.getAttribute("data-amount"));
-    });
-  });
-
-  if (customInput) {
-    customInput.addEventListener("input", () => {
-      chips.forEach(c => c.classList.remove("active"));
-      updateDonationAmount(customInput.value);
-    });
-  }
-});
-document.addEventListener("DOMContentLoaded", initApp);
+initApp();
+initSanctuaryPanels();

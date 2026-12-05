@@ -12,7 +12,9 @@
     --glass-shine: rgba(255, 255, 255, 0.8);
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -228,7 +230,7 @@ body {
     display: block;
 }
 
-.panel-header {
+#wordsPanel .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -239,22 +241,12 @@ body {
     border-bottom: 1.5px solid rgba(30, 89, 194, 0.35);
 }
 
-.panel-header h2,
+#wordsPanel .panel-header h2,
 .word-view h3 {
     font-family: 'Cormorant Garamond', Georgia, serif;
     font-size: 1.55rem;
     font-weight: 700;
     color: var(--blue-deep);
-}
-
-.panel-hint {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--blue-royal);
-    background: rgba(255, 255, 255, 0.3);
-    border: 1px solid rgba(30, 89, 194, 0.45);
-    padding: 5px 12px;
-    border-radius: 999px;
 }
 
 .sub-tabs {
@@ -338,196 +330,162 @@ body {
     font-style: italic;
 }
 
-/* HORIZONTAL SONGS PANEL */
-.songs-horizontal {
-    display: flex;
-    flex-direction: row;
-    gap: 16px;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    scroll-snap-type: x mandatory;
-}
-
-.song-item {
-    flex: 0 0 340px;
-    scroll-snap-align: start;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: var(--glass-card);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1.5px solid var(--blue-edge);
-    border-radius: 16px;
-    padding: 14px;
-    box-shadow: inset 0 1px 0 var(--glass-shine);
-}
-
-.song-item strong {
-    color: var(--blue-deep);
-    font-size: 0.98rem;
-}
-
-.song-item small {
-    color: var(--blue-muted) !important;
-}
-
-.song-item iframe {
-    width: 100%;
-    height: 190px;
-    border-radius: 12px;
-    border: 1.5px solid var(--blue-edge);
-}
 /* Smoked Gold Glass Panel + Royal Blue Hairline */
+.glass-panel.sanctuary-panel,
 .sanctuary-panel {
-  background: linear-gradient(145deg, rgba(32, 26, 16, 0.78), rgba(16, 14, 10, 0.88));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(37, 99, 235, 0.55); /* Royal blue hairline */
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212, 175, 55, 0.25);
-  border-radius: 18px;
-  padding: 1.25rem;
-  margin-bottom: 1.25rem;
-  color: #f8f5ec;
+    display: block;
+    background: linear-gradient(145deg, rgba(32, 26, 16, 0.78), rgba(16, 14, 10, 0.88));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(37, 99, 235, 0.55);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212, 175, 55, 0.25);
+    border-radius: 18px;
+    padding: 1.25rem;
+    margin-bottom: 0.25rem;
+    color: #f8f5ec;
 }
 
-.panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.35rem;
+.sanctuary-panel .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.35rem;
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
-.panel-header h2 {
-  font-size: 1.2rem;
-  background: linear-gradient(90deg, #f3d27a, #d4af37);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin: 0;
+.sanctuary-panel .panel-header h2 {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #f3d27a, #d4af37);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
 }
 
 .badge-blue {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(30, 64, 175, 0.35);
-  border: 1px solid rgba(59, 130, 246, 0.65);
-  color: #bfdbfe;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(30, 64, 175, 0.35);
+    border: 1px solid rgba(59, 130, 246, 0.65);
+    color: #bfdbfe;
 }
 
 .panel-subtitle {
-  font-size: 0.88rem;
-  color: rgba(248, 245, 236, 0.75);
-  margin: 0 0 1rem 0;
+    font-size: 0.88rem;
+    color: rgba(248, 245, 236, 0.75);
+    margin: 0 0 1rem 0;
 }
 
 .sanctuary-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
 }
 
 .sanctuary-form input,
 .sanctuary-form textarea {
-  width: 100%;
-  box-sizing: border-box;
-  background: rgba(12, 11, 9, 0.65);
-  border: 1px solid rgba(37, 99, 235, 0.45);
-  border-radius: 12px;
-  padding: 0.75rem 0.9rem;
-  color: #fff;
-  font-family: inherit;
-  font-size: 0.95rem;
+    width: 100%;
+    background: rgba(12, 11, 9, 0.65);
+    border: 1px solid rgba(37, 99, 235, 0.45);
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
 }
 
 .sanctuary-form input:focus,
 .sanctuary-form textarea:focus {
-  outline: none;
-  border-color: #d4af37;
+    outline: none;
+    border-color: #d4af37;
 }
 
 .btn-gold {
-  display: inline-block;
-  text-align: center;
-  text-decoration: none;
-  background: linear-gradient(135deg, #e6c15a, #b88924);
-  color: #120e07;
-  font-weight: 700;
-  font-size: 0.95rem;
-  padding: 0.8rem 1rem;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    background: linear-gradient(135deg, #e6c15a, #b88924);
+    color: #120e07;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.8rem 1rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .btn-gold:active {
-  transform: scale(0.98);
+    transform: scale(0.98);
 }
 
 /* Feed Cards (Prayer & Testimonies) */
 .feed-list {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
 }
 
 .feed-card {
-  background: rgba(255, 255, 255, 0.04);
-  border-left: 3px solid #2563eb;
-  border-radius: 10px;
-  padding: 0.75rem 0.9rem;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid #2563eb;
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
 }
 
 .feed-card-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  color: #e6c15a;
-  margin-bottom: 0.3rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #e6c15a;
+    margin-bottom: 0.3rem;
 }
 
 .feed-card p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: #f3efe6;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #f3efe6;
 }
 
 .pray-count-btn {
-  margin-top: 0.5rem;
-  background: rgba(37, 99, 235, 0.2);
-  border: 1px solid rgba(59, 130, 246, 0.5);
-  color: #dbeafe;
-  font-size: 0.78rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 8px;
-  cursor: pointer;
+    margin-top: 0.5rem;
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(59, 130, 246, 0.5);
+    color: #dbeafe;
+    font-size: 0.78rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    cursor: pointer;
 }
 
 /* Donation Amount Chips */
 .donation-amounts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
 .amount-chip {
-  background: rgba(12, 11, 9, 0.65);
-  border: 1px solid rgba(37, 99, 235, 0.5);
-  color: #f8f5ec;
-  padding: 0.65rem 0;
-  border-radius: 10px;
-  font-weight: 600;
-  cursor: pointer;
+    background: rgba(12, 11, 9, 0.65);
+    border: 1px solid rgba(37, 99, 235, 0.5);
+    color: #f8f5ec;
+    padding: 0.65rem 0;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .amount-chip.active {
-  background: rgba(212, 175, 55, 0.22);
-  border-color: #d4af37;
-  color: #f3d27a;
+    background: rgba(212, 175, 55, 0.22);
+    border-color: #d4af37;
+    color: #f3d27a;
 }
