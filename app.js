@@ -96,12 +96,12 @@ let currentIndex = 0;
 
 function escapeHtml(str) {
     return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
-
 function getMergedContent() {
     let customReflections = [];
     let customSongs = [];
@@ -356,7 +356,6 @@ function initSanctuaryPanels() {
     const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
     const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies";
 
-    // 1. PRIVATE PRAYER REQUEST PANEL (Saved privately on this device, revealed in drawer)
     const prayerForm = document.getElementById("prayer-form");
     const prayerList = document.getElementById("prayer-list");
     const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
@@ -462,7 +461,6 @@ function initSanctuaryPanels() {
         renderPrayers();
     }
 
-    // 2. PUBLIC TESTIMONIES PANEL (Scrollable community praise reports)
     const testimonyForm = document.getElementById("testimony-form");
     const testimonyList = document.getElementById("testimony-list");
     const starterTestimonies = [
@@ -516,7 +514,6 @@ function initSanctuaryPanels() {
         renderTestimonies();
     }
 
-    // 3. GLOBAL EVANGELISM PANEL (Tab navigation + Voluntary amount input only)
     const evTabs = document.querySelectorAll(".evangelism-tab[data-ev-tab]");
     const evViews = document.querySelectorAll(".evangelism-view[id^='ev-']");
     const evJumpBtns = document.querySelectorAll("[data-jump-tab]");
