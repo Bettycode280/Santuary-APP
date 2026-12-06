@@ -263,34 +263,34 @@ body {
     gap: 0.45rem;
 }
 
-.panel-title-sole {
+.panel-title-sole,
+.glitter-gold-title {
     display: block;
     width: 100%;
-    margin: 0;
-}
-
-.glitter-gold-title {
     font-family: 'Cormorant Garamond', Georgia, serif !important;
-    font-size: 1.75rem !important;
+    font-size: 1.85rem !important;
     font-weight: 700 !important;
     line-height: 1.15;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.015em;
+    color: var(--blue-deep) !important;
     background: linear-gradient(
-        115deg,
-        #9e7012 0%,
-        #fff4b8 22%,
-        #d4af37 45%,
-        #ffffff 52%,
-        #e6c15a 72%,
-        #8a5d0c 100%
+        135deg,
+        rgba(21, 66, 145, 0.22),
+        rgba(219, 234, 254, 0.58)
     ) !important;
-    background-size: 220% auto !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    -webkit-text-fill-color: transparent !important;
-    filter: drop-shadow(0 2px 8px rgba(9, 30, 71, 0.24));
+    -webkit-text-fill-color: var(--blue-deep) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-left: 3px solid var(--blue-royal);
+    border-radius: 12px;
+    padding: 0.24rem 0.75rem;
+    margin: 0;
+    box-shadow:
+        0 4px 14px rgba(9, 30, 71, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    filter: none !important;
 }
-
 #wordsPanel .panel-header {
     padding-bottom: 14px;
     margin-bottom: 18px;
