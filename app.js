@@ -176,8 +176,10 @@ function selectMainPanel(panelId) {
         panel.classList.toggle("active", isMatch);
         if (isMatch) {
             panel.removeAttribute("hidden");
+            panel.hidden = false;
         } else {
             panel.setAttribute("hidden", "");
+            panel.hidden = true;
         }
     });
 
@@ -202,7 +204,13 @@ function selectWordTab(tabName) {
     document.querySelectorAll(".word-view").forEach(view => {
         const isMatch = view.id === tabName;
         view.classList.toggle("active", isMatch);
-        view.hidden = !isMatch;
+        if (isMatch) {
+            view.removeAttribute("hidden");
+            view.hidden = false;
+        } else {
+            view.setAttribute("hidden", "");
+            view.hidden = true;
+        }
     });
 }
 
@@ -344,9 +352,6 @@ function initBibleReader() {
 
 async function initApp() {
     syncPanelGoldTitles();
-
-    const wordsPanel = document.getElementById("wordsPanel");
-    if (wordsPanel) wordsPanel.classList.add("active");
 
     const mainMenuBtn = document.getElementById("mainMenuBtn");
     const mainNavMenu = document.getElementById("mainNavMenu");
@@ -608,6 +613,7 @@ function initSanctuaryPanels() {
                 view.removeAttribute("hidden");
                 view.hidden = false;
             } else {
+                view.setAttribute("hidden", "");
                 view.hidden = true;
             }
         });
@@ -649,8 +655,10 @@ function initSanctuaryPanels() {
         const willOpen = kidsDrawer.hasAttribute("hidden");
         if (willOpen) {
             kidsDrawer.removeAttribute("hidden");
+            kidsDrawer.hidden = false;
         } else {
             kidsDrawer.setAttribute("hidden", "");
+            kidsDrawer.hidden = true;
         }
 
         toggleKidsBtn.setAttribute("aria-expanded", String(willOpen));
@@ -859,45 +867,50 @@ function initSermonsPanel() {
     renderStage(SERMONS[0]);
 }
 
-function initWelcomeGate() {
+function setGlorywheelPage(page) {
     const welcomeGate = document.getElementById("welcomeGate");
     const appShell = document.getElementById("appShell");
+    const showMain = page === "main";
 
-    function openMainApp() {
-        if (welcomeGate) {
-            welcomeGate.hidden = true;
+    if (welcomeGate) {
+        welcomeGate.hidden = showMain;
+        if (showMain) {
             welcomeGate.setAttribute("hidden", "");
             welcomeGate.style.display = "none";
-        }
-        if (appShell) {
-            appShell.hidden = false;
-            appShell.removeAttribute("hidden");
-            appShell.style.display = "block";
-        }
-        selectMainPanel("wordsPanel");
-    }
-
-    function openWelcomeScreen() {
-        if (appShell) {
-            appShell.hidden = true;
-            appShell.setAttribute("hidden", "");
-            appShell.style.display = "none";
-        }
-        if (welcomeGate) {
-            welcomeGate.hidden = false;
+        } else {
             welcomeGate.removeAttribute("hidden");
             welcomeGate.style.display = "flex";
         }
+    }
+
+    if (appShell) {
+        appShell.hidden = !showMain;
+        if (showMain) {
+            appShell.removeAttribute("hidden");
+            appShell.style.display = "block";
+        } else {
+            appShell.setAttribute("hidden", "");
+            appShell.style.display = "none";
+        }
+    }
+
+    if (showMain) {
+        selectMainPanel("wordsPanel");
+    } else {
         setMenuOpen(false);
     }
 
+    window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function initWelcomeGate() {
     document.addEventListener("click", (event) => {
         if (event.target.closest("#enterAppBtn")) {
             event.preventDefault();
-            openMainApp();
+            setGlorywheelPage("main");
         } else if (event.target.closest("#backToWelcomeBtn")) {
             event.preventDefault();
-            openWelcomeScreen();
+            setGlorywheelPage("welcome");
         }
     });
 }
