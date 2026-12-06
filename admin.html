@@ -1,361 +1,316 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  onSnapshot,
-  query,
-  orderBy,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-// Replace with your exact Sanctuary-App Web config from Firebase Console
-const firebaseConfig = {
-  apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
-  authDomain: "santuary-app.firebaseapp.com",
-  projectId: "santuary-app",
-  storageBucket: "santuary-app.firebasestorage.app",
-  messagingSenderId: "237324961926",
-  appId: "1:237324961926:web:e842c4d073d5b682722907",
-  measurementId: "G-HR49HZJH4P"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-};
-
-// DOM elements
-const loginBox = document.getElementById("mc-login-box");
-const dashboardBox = document.getElementById("mc-dashboard");
-const loginForm = document.getElementById("mc-login-form");
-const authStatus = document.getElementById("mc-auth-status");
-const logoutBtn = document.getElementById("mc-logout-btn");
-const submitBtn = loginForm?.querySelector('button[type="submit"]');
-
-const prayerFeedEl = document.getElementById("mc-prayer-feed");
-const appointmentsListEl = document.getElementById("mc-appointments-list");
-const membersListEl = document.getElementById("mc-members-list");
-const memberSearchEl = document.getElementById("mc-member-search");
-const addMemberForm = document.getElementById("mc-add-member-form");
-
-let unsubscribers = [];
-let allMembers = [];
-
-function withTimeout(promise, ms = 12000) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Sign-in timed out. Check network or Firebase settings.")), ms)
-    )
-  ]);
-}
-
-function unsubscribeAllFeeds() {
-  unsubscribers.forEach((unsub) => {
-    try {
-      unsub();
-    } catch (_) {
-      // Ignore cleanup errors on already-closed listeners
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glorywheel · Pastor Mission Control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b10;
+      --panel: rgba(255, 255, 255, 0.04);
+      --panel-strong: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.11);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --text: #f5f7fa;
+      --muted: rgba(245, 247, 250, 0.68);
     }
-  });
-  unsubscribers = [];
-  allMembers = [];
-}
-
-function showLoginScreen(message = "") {
-  if (dashboardBox) dashboardBox.hidden = true;
-  if (loginBox) loginBox.hidden = false;
-  if (authStatus && message) authStatus.textContent = message;
-}
-
-function showDashboard(email = "") {
-  if (loginBox) loginBox.hidden = true;
-  if (dashboardBox) dashboardBox.hidden = false;
-  if (authStatus) authStatus.textContent = email ? `Signed in as ${email}` : "";
-}
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&")
-    .replaceAll("<", "<")
-    .replaceAll(">", ">")
-    .replaceAll('"', """)
-    .replaceAll("'", "'");
-}
-
-// Sign-in handler with timeout and double-submit guard
-loginForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const email = document.getElementById("mc-email")?.value.trim() || "";
-  const password = document.getElementById("mc-password")?.value || "";
-  if (!email || !password) return;
-
-  if (submitBtn) submitBtn.disabled = true;
-  if (authStatus) authStatus.textContent = "Signing in...";
-
-  try {
-    await withTimeout(signInWithEmailAndPassword(auth, email, password));
-  } catch (err) {
-    console.error("Sign-in error:", err);
-    if (authStatus) {
-      authStatus.textContent =
-        err.code === "auth/quota-exceeded"
-          ? "Too many sign-in attempts right now. Wait a few minutes and try again."
-          : err.message || "Sign-in failed.";
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      padding: 24px 16px 56px;
     }
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
-  }
-});
-
-logoutBtn?.addEventListener("click", async () => {
-  unsubscribeAllFeeds();
-  await signOut(auth);
-});
-
-// Gate dashboard and Firestore listeners on auth + users/<uid>.role === "admin"
-onAuthStateChanged(auth, async (user) => {
-  unsubscribeAllFeeds();
-
-  if (!user) {
-    showLoginScreen("Sign in with your pastor account.");
-    return;
-  }
-
-  if (authStatus) authStatus.textContent = "Verifying pastor role...";
-
-  try {
-    const userDocRef = doc(db, "users", user.uid);
-    const userSnap = await getDoc(userDocRef);
-
-    if (!userSnap.exists() || userSnap.data()?.role !== "admin") {
-      await signOut(auth);
-      showLoginScreen("Access denied: this account does not have admin role.");
-      return;
+    .mc-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
     }
-
-    showDashboard(user.email || "");
-    startAllFeeds();
-  } catch (err) {
-    console.error("Admin role verification error:", err);
-    showLoginScreen("Could not verify admin role. Check Firestore rules and users document.");
-  }
-});
-
-function startAllFeeds() {
-  startPrayerFeed();
-  startAppointmentsFeed();
-  startMembersFeed();
-}
-
-// Live prayer requests feed
-function startPrayerFeed() {
-  if (!prayerFeedEl) return;
-  const q = query(collection(db, "prayerRequests"), orderBy("createdAt", "desc"));
-
-  const unsub = onSnapshot(
-    q,
-    (snapshot) => {
-      if (snapshot.empty) {
-        prayerFeedEl.innerHTML = `<p>No prayer requests yet.</p>`;
-        return;
-      }
-
-      prayerFeedEl.innerHTML = snapshot.docs
-        .map((d) => {
-          const item = d.data();
-          return `
-            <article class="mc-card">
-              <strong>${escapeHtml(item.name || "Anonymous")}</strong>
-              <p>${escapeHtml(item.request || item.message || "")}</p>
-            </article>
-          `;
-        })
-        .join("");
-    },
-    (err) => {
-      console.error("Prayer feed error:", err);
+    .mc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
     }
-  );
-
-  unsubscribers.push(unsub);
-}
-
-// Live appointments feed & triage actions
-function startAppointmentsFeed() {
-  if (!appointmentsListEl) return;
-  const q = query(collection(db, "appointments"), orderBy("requestedStart", "asc"));
-
-  const unsub = onSnapshot(
-    q,
-    (snapshot) => {
-      if (snapshot.empty) {
-        appointmentsListEl.innerHTML = `<p>No appointment requests.</p>`;
-        return;
-      }
-
-      appointmentsListEl.innerHTML = snapshot.docs
-        .map((d) => {
-          const appt = d.data();
-          const status = appt.status || "pending";
-          return `
-            <article class="mc-card" data-appt-id="${escapeHtml(d.id)}">
-              <div><strong>${escapeHtml(appt.requesterName || "Requester")}</strong> (${escapeHtml(status)})</div>
-              <div>${escapeHtml(appt.requesterEmail || "")}</div>
-              <div>Requested: ${escapeHtml(appt.requestedStart || "")} (${escapeHtml(appt.timeZone || "")})</div>
-              <div class="mc-actions">
-                <button type="button" data-action="received" data-id="${escapeHtml(d.id)}">Receive</button>
-                <button type="button" data-action="rescheduled" data-id="${escapeHtml(d.id)}">Reschedule</button>
-                <button type="button" data-action="rejected" data-id="${escapeHtml(d.id)}">Reject</button>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-    },
-    (err) => {
-      console.error("Appointments feed error:", err);
+    .mc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold);
+      margin-bottom: 6px;
     }
-  );
-
-  unsubscribers.push(unsub);
-}
-
-appointmentsListEl?.addEventListener("click", async (e) => {
-  const btn = e.target.closest("button[data-action][data-id]");
-  if (!btn) return;
-
-  const id = btn.getAttribute("data-id");
-  const action = btn.getAttribute("data-action");
-  if (!id || !action) return;
-
-  const apptRef = doc(db, "appointments", id);
-  try {
-    if (action === "rescheduled") {
-      const nextStart = window.prompt("Enter new requested start date/time (ISO or readable date):");
-      if (!nextStart) return;
-      await updateDoc(apptRef, {
-        status: "rescheduled",
-        requestedStart: nextStart.trim(),
-        updatedAt: serverTimestamp()
-      });
-    } else {
-      await updateDoc(apptRef, {
-        status: action,
-        updatedAt: serverTimestamp()
-      });
+    .mc-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
-  } catch (err) {
-    console.error("Appointment update failed:", err);
-  }
-});
-
-// Live members feed, add, search, outreach, and delete
-function startMembersFeed() {
-  if (!membersListEl) return;
-  const q = query(collection(db, "members"), orderBy("name", "asc"));
-
-  const unsub = onSnapshot(
-    q,
-    (snapshot) => {
-      allMembers = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderMembers(memberSearchEl?.value || "");
-    },
-    (err) => {
-      console.error("Members feed error:", err);
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
     }
-  );
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .mc-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .mc-grid { grid-template-columns: 1fr; }
+    }
+    .mc-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title { margin: 0; font-size: 1.05rem; }
+    .alert-banner {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .feed-item, .appt-item, .member-item {
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-top: 10px;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .pill-new { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); }
+    .pill-ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+    .pill-no { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.1); }
+    .slot-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .slot-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .slot-chip.active {
+      background: var(--gold);
+      color: #120f05;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button, a.btn-link {
+      font: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    button.primary {
+      background: var(--gold);
+      color: #141106;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+    button.danger {
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+    }
+    .field-stack { display: grid; gap: 9px; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search-row input { flex: 1; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <main class="mc-wrap">
+    <header class="mc-header">
+      <div>
+        <div class="mc-badge">Pastor Mission Control</div>
+        <h1 style="margin: 0; font-size: 1.45rem;">Glorywheel Command Center</h1>
+        <p class="muted" style="margin: 4px 0 0;">Live prayer &amp; appointment alerts, scheduling, and member care</p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <a class="btn-link" href="index.html">Public App</a>
+        <button id="mc-refresh-btn" type="button">Refresh</button>
+        <button id="mc-sign-out-btn" type="button" hidden>Sign Out</button>
+      </div>
+    </header>
 
-  unsubscribers.push(unsub);
-}
+    <!-- Pastor Auth Gate -->
+    <section id="mc-login-box" class="mc-card" style="max-width: 440px;">
+      <h2 class="card-title">Pastor Sign In</h2>
+      <p class="muted" style="margin: 6px 0 12px;">Sign in with your verified pastor/admin account to unlock Mission Control.</p>
+      <form id="mc-login-form" class="field-stack">
+        <input id="mc-email" type="email" placeholder="Pastor email" required />
+        <input id="mc-password" type="password" placeholder="Password" required />
+        <button class="primary" type="submit">Unlock Mission Control</button>
+      </form>
+      <p id="mc-auth-status" class="muted" role="status" aria-live="polite" style="margin-top: 10px;"></p>
+    </section>
 
-function renderMembers(filterText = "") {
-  if (!membersListEl) return;
-  const needle = filterText.trim().toLowerCase();
+    <!-- Unlocked Mission Control -->
+    <div id="mc-dashboard" hidden>
+      <section class="mc-stats">
+        <div class="stat-card">
+          <div class="stat-label">Appointment Alerts</div>
+          <div id="stat-appts" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Prayer Requests</div>
+          <div id="stat-prayers" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Members</div>
+          <div id="stat-members" class="stat-value">0</div>
+        </div>
+      </section>
 
-  const filtered = allMembers.filter((m) => {
-    if (!needle) return true;
-    return (
-      (m.name || "").toLowerCase().includes(needle) ||
-      (m.email || "").toLowerCase().includes(needle) ||
-      (m.phone || "").toLowerCase().includes(needle)
-    );
-  });
+      <div id="mc-alert-banner" class="alert-banner" role="status" aria-live="polite" hidden></div>
 
-  if (filtered.length === 0) {
-    membersListEl.innerHTML = `<p>No matching members found.</p>`;
-    return;
-  }
+      <div class="mc-grid">
+        <!-- Left Column: Live Feed + Appointment Triage -->
+        <div>
+          <section class="mc-card">
+            <div class="card-head">
+              <h2 class="card-title">Live Feed (Appointments &amp; Prayers)</h2>
+              <span class="muted">Real-time</span>
+            </div>
+            <div id="mc-live-feed"></div>
+          </section>
 
-  membersListEl.innerHTML = filtered
-    .map((m) => {
-      const cleanPhone = String(m.phone || "").replace(/[^\d]/g, "");
-      const waHref = cleanPhone ? `https://wa.me/${cleanPhone}` : "";
-      const mailHref = m.email ? `mailto:${encodeURIComponent(m.email)}` : "";
+          <section class="mc-card">
+            <div class="card-head">
+              <h2 class="card-title">Appointment Alerts &amp; Rescheduling</h2>
+              <span class="muted">Receive · Reject · Reschedule</span>
+            </div>
 
-      return `
-        <article class="mc-card">
-          <div><strong>${escapeHtml(m.name || "Member")}</strong></div>
-          <div>${escapeHtml(m.email || "")} ${m.phone ? `• ${escapeHtml(m.phone)}` : ""}</div>
-          <div class="mc-actions">
-            ${mailHref ? `<a href="${mailHref}">Email</a>` : ""}
-            ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
-            <button type="button" data-delete-member="${escapeHtml(m.id)}">Remove</button>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-}
+            <div class="muted" style="margin-bottom: 6px;">Quick Sleek Days &amp; Times</div>
+            <div id="mc-quick-slots" class="slot-row">
+              <button type="button" class="slot-chip" data-slot="Tue · 10:00 AM">Tue · 10:00 AM</button>
+              <button type="button" class="slot-chip" data-slot="Tue · 2:30 PM">Tue · 2:30 PM</button>
+              <button type="button" class="slot-chip" data-slot="Thu · 11:00 AM">Thu · 11:00 AM</button>
+              <button type="button" class="slot-chip" data-slot="Thu · 4:00 PM">Thu · 4:00 PM</button>
+              <button type="button" class="slot-chip" data-slot="Sat · 9:30 AM">Sat · 9:30 AM</button>
+            </div>
+            <div class="slot-row" style="margin-top: 8px;">
+              <input id="mc-custom-day" type="date" style="max-width: 190px;" />
+              <input id="mc-custom-time" type="time" value="10:00" style="max-width: 140px;" />
+              <span id="mc-selected-slot-label" class="muted" style="align-self: center;">Selected: Tue · 10:00 AM</span>
+            </div>
 
-memberSearchEl?.addEventListener("input", (e) => {
-  renderMembers(e.target.value);
-});
+            <div id="mc-appointment-list"></div>
+          </section>
+        </div>
 
-addMemberForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const nameInput = document.getElementById("mc-member-name");
-  const emailInput = document.getElementById("mc-member-email");
-  const phoneInput = document.getElementById("mc-member-phone");
+        <!-- Right Column: Add New Member + Member Communication -->
+        <div>
+          <section class="mc-card">
+            <div class="card-head">
+              <h2 class="card-title">Add New Member</h2>
+            </div>
+            <form id="mc-member-form" class="field-stack">
+              <input id="member-name" type="text" placeholder="Full name" required />
+              <input id="member-phone" type="tel" placeholder="Phone number (e.g. +420601123456)" required />
+              <input id="member-email" type="email" placeholder="Email address" required />
+              <input id="member-tiktok" type="text" placeholder="TikTok handle (optional, e.g. @gracehouse)" />
+              <input id="member-facebook" type="text" placeholder="Facebook profile or link (optional)" />
+              <button class="primary" type="submit">Save Member</button>
+            </form>
+            <p id="mc-member-status" class="muted" role="status" aria-live="polite" style="margin-top: 8px;"></p>
+          </section>
 
-  const name = nameInput?.value.trim() || "";
-  const email = emailInput?.value.trim() || "";
-  const phone = phoneInput?.value.trim() || "";
-  if (!name) return;
+          <section class="mc-card">
+            <div class="card-head">
+              <h2 class="card-title">Member Communication</h2>
+            </div>
 
-  try {
-    await addDoc(collection(db, "members"), {
-      name,
-      email,
-      phone,
-      createdAt: serverTimestamp()
-    });
-    addMemberForm.reset();
-  } catch (err) {
-    console.error("Add member failed:", err);
-  }
-});
+            <div class="search-row">
+              <input id="mc-member-search" type="search" placeholder="Search name, phone, or email..." />
+              <button id="mc-member-search-btn" type="button">Search</button>
+            </div>
 
-membersListEl?.addEventListener("click", async (e) => {
-  const btn = e.target.closest("button[data-delete-member]");
-  if (!btn) return;
-  const memberId = btn.getAttribute("data-delete-member");
-  if (!memberId) return;
+            <div class="field-stack" style="margin-bottom: 10px;">
+              <textarea id="mc-message-box" rows="2" placeholder="Type message to send to a member via WhatsApp or Email..."></textarea>
+            </div>
 
-  try {
-    await deleteDoc(doc(db, "members", memberId));
-  } catch (err) {
-    console.error("Delete member failed:", err);
-  }
-});
+            <div id="mc-member-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
