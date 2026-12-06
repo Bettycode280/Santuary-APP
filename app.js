@@ -631,28 +631,56 @@ function initSanctuaryPanels() {
         });
     }
 }
-// 3B. KIDS CORNER TOGGLE DRAWER
-    const toggleKidsBtn = document.getElementById("toggle-kids-dramas-btn");
-    const kidsDrawer = document.getElementById("kids-dramas-drawer");
-    const kidsStatus = document.getElementById("kids-drawer-status");
+// 3B. KIDS CORNER TOGGLE DRAWER & MOBILE YOUTUBE HANDLER
+    function toggleKidsDrawer() {
+        const toggleKidsBtn = document.getElementById("toggle-kids-dramas-btn");
+        const kidsDrawer = document.getElementById("kids-dramas-drawer");
+        const kidsStatus = document.getElementById("kids-drawer-status");
+        if (!toggleKidsBtn || !kidsDrawer) return;
 
-    if (toggleKidsBtn && kidsDrawer) {
-        toggleKidsBtn.addEventListener("click", () => {
-            const willOpen = kidsDrawer.hidden;
-            kidsDrawer.hidden = !willOpen;
-            toggleKidsBtn.setAttribute("aria-expanded", String(willOpen));
-            const labelSpan = toggleKidsBtn.querySelector("span:first-child");
-            if (labelSpan) {
-                labelSpan.textContent = willOpen ? "▼ Hide Kids Bible Dramas" : "▶ Watch Free Kids Bible Dramas";
-            }
-            if (kidsStatus) {
-                kidsStatus.textContent = willOpen ? "Open" : "4 Shows";
-            }
-            if (willOpen) {
-                kidsDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            }
-        });
+        const willOpen = kidsDrawer.hasAttribute("hidden");
+        if (willOpen) {
+            kidsDrawer.removeAttribute("hidden");
+        } else {
+            kidsDrawer.setAttribute("hidden", "");
+        }
+
+        toggleKidsBtn.setAttribute("aria-expanded", String(willOpen));
+        const labelSpan = toggleKidsBtn.querySelector("span:first-child");
+        if (labelSpan) {
+            labelSpan.textContent = willOpen ? "▼ Hide Kids Bible Dramas" : "▶ Watch Free Kids Bible Dramas";
+        }
+        if (kidsStatus) {
+            kidsStatus.textContent = willOpen ? "Open" : "3 Shows";
+        }
+        if (willOpen) {
+            kidsDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
     }
+
+    document.addEventListener("click", (e) => {
+        const kidsBtn = e.target.closest("#toggle-kids-dramas-btn");
+        if (kidsBtn) {
+            e.preventDefault();
+            toggleKidsDrawer();
+            return;
+        }
+
+        const ytLink = e.target.closest(".kids-link-chip");
+        if (ytLink) {
+            const url = ytLink.getAttribute("href");
+            if (url) {
+                e.preventDefault();
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                if (isMobile) {
+                    window.location.href = url;
+                } else {
+                    const popup = window.open(url, "_blank", "noopener,noreferrer");
+                    if (!popup) window.location.href = url;
+                }
+            }
+        }
+    });
 // 4. PREACHED SERMONS
 const SERMONS = [
     {

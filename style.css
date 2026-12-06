@@ -1173,4 +1173,44 @@ body {
 .kids-link-chip:hover {
     background: linear-gradient(135deg, #e6c15a, #b88924);
     color: #120e07;
+}/* Mobile Touch & Hit-Testing Fix for Safari / Chrome / WebView */
+.top-nav {
+    position: relative;
+    z-index: 100;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+
+.dropdown-menu {
+    z-index: 200;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+
+.nav-icon-btn,
+.menu-trigger,
+.menu-choice,
+.sub-tab,
+.btn-gold,
+.drawer-toggle-btn,
+.sermon-nav-card,
+.evangelism-tab,
+.evangelism-next-btn,
+.kids-launch-btn,
+.kids-link-chip,
+.pray-count-btn,
+.remove-item-btn {
+    position: relative;
+    z-index: 10;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(212, 175, 55, 0.35);
+    cursor: pointer;
+}
+
+.kids-drawer[hidden],
+.collapsible-drawer[hidden],
+.evangelism-view[hidden] {
+    display: none !important;
 }
