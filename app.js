@@ -297,19 +297,20 @@ function renderVersesList(container, verses, noteText = "") {
         `<p style="margin-bottom: 10px;"><strong>${escapeHtml(v.verse)}.</strong> ${escapeHtml(v.text)}</p>`
     ).join("");
 }
-
 function updateBibleGatewayLink() {
     const bookSelect = document.getElementById("bookSelect");
     const chapterSelect = document.getElementById("chapterSelect");
+    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
     const linkEl = document.getElementById("bibleGatewayLink");
     if (!bookSelect || !chapterSelect || !linkEl) return;
 
     const bookName = bookSelect.selectedOptions[0]?.dataset.name || "Genesis";
     const chapter = chapterSelect.value || "1";
-    const versionCode = getBibleVersionCode().split("-")[1] || "kjv";
+    const fallbackVersion = (getBibleVersionCode().split("-")[1] || "kjv").toUpperCase();
+    const versionCode = (gatewayVersionSelect?.value || fallbackVersion).toUpperCase();
 
-    linkEl.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${bookName} ${chapter}`)}&version=${encodeURIComponent(versionCode.toUpperCase())}`;
-    linkEl.textContent = `Read ${bookName} ${chapter} (${versionCode.toUpperCase()}) on Bible Gateway ↗`;
+    linkEl.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${bookName} ${chapter}`)}&version=${encodeURIComponent(versionCode)}`;
+    linkEl.textContent = "Read on Bible Gateway ↗";
 }
 
 async function translateTextWithAI(text, targetLang, endpointUrl = "/api/translate") {
@@ -334,12 +335,15 @@ function initBibleReader() {
     const bookSelect = document.getElementById("bookSelect");
     const chapterSelect = document.getElementById("chapterSelect");
     const bibleLangSelect = document.getElementById("bibleLangSelect");
+    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
     const chapterContent = document.getElementById("chapterContent");
     if (!bookSelect || !chapterSelect || !chapterContent) return;
 
     bookSelect.innerHTML = BIBLE_BOOKS.map(b =>
         `<option value="${b.id}" data-name="${b.name}" data-chapters="${b.chapters}">${b.name}</option>`
     ).join("");
+
+    gatewayVersionSelect?.addEventListener("change", updateBibleGatewayLink);
 
     function populateChapters() {
         const count = Number(bookSelect.selectedOptions[0]?.dataset.chapters || 1);
@@ -349,6 +353,23 @@ function initBibleReader() {
         updateBibleGatewayLink();
         loadChapter();
     }
+    bookSelect.addEventListener("change", () => {
+        populateChapters();
+    });
+
+    chapterSelect.addEventListener("change", () => {
+        loadChapter();
+        updateBibleGatewayLink();
+    });
+
+    bibleLangSelect?.addEventListener("change", () => {
+        loadChapter();
+        updateBibleGatewayLink();
+    });
+
+    gatewayVersionSelect?.addEventListener("change", () => {
+        updateBibleGatewayLink();
+    });
     async function loadChapter() {
         const preferredVersion = getBibleVersionCode();
         const book = bookSelect.value;
