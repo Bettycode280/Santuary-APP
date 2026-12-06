@@ -157,6 +157,39 @@ function getMergedContent() {
         songs: [...(appData.songs || []), ...customSongs]
     };
 }
+
+function setMenuOpen(open) {
+    const menu = document.getElementById("mainNavMenu");
+    const btn = document.getElementById("mainMenuBtn");
+    if (!menu || !btn) return;
+    menu.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+}
+
+function selectMainPanel(panelId) {
+    document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.panel === panelId);
+    });
+
+    document.querySelectorAll(".panels-layout > .glass-panel").forEach(panel => {
+        const isMatch = panel.id === panelId;
+        panel.classList.toggle("active", isMatch);
+        if (isMatch) {
+            panel.removeAttribute("hidden");
+        } else {
+            panel.setAttribute("hidden", "");
+        }
+    });
+
+    const indicator = document.getElementById("activePanelIndicator");
+    if (indicator && PANEL_TITLES[panelId]) {
+        indicator.textContent = PANEL_TITLES[panelId];
+    }
+
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function selectWordTab(tabName) {
     selectMainPanel("wordsPanel");
 
@@ -172,6 +205,7 @@ function selectWordTab(tabName) {
         view.hidden = !isMatch;
     });
 }
+
 function stepWordTab(delta) {
     const activeBtn = document.querySelector(".sub-tab.active");
     const currentTab = activeBtn?.dataset.wordTab || "bible";
@@ -604,8 +638,8 @@ function initSanctuaryPanels() {
             }
         });
     }
-}
-// 3B. KIDS CORNER TOGGLE DRAWER & MOBILE YOUTUBE HANDLER
+
+    // 3B. KIDS CORNER TOGGLE DRAWER & MOBILE YOUTUBE HANDLER
     function toggleKidsDrawer() {
         const toggleKidsBtn = document.getElementById("toggle-kids-dramas-btn");
         const kidsDrawer = document.getElementById("kids-dramas-drawer");
@@ -655,6 +689,8 @@ function initSanctuaryPanels() {
             }
         }
     });
+}
+
 // 4. PREACHED SERMONS
 const SERMONS = [
     {
@@ -747,152 +783,133 @@ const SERMONS = [
             {
                 heading: "2. Empowered as Witnesses Across Boundaries",
                 ref: "Acts 1:8 & Isaiah 49:6",
-                summary: "God's redemptive purpose reaches far beyond one neighborhood or culture; the Holy Spirit equips believers to bear witness with boldness, love, and humility."
+                summary: "God's redemptive purpose reaches beyond one local circle to the ends of the earth, carried by believers strengthened by the Holy Spirit."
             },
             {
-                heading: "3. Generous Hands and Shining Lives",
+                heading: "3. Everyday Witness in Word and Compassion",
                 ref: "Matthew 5:14–16 & 2 Corinthians 5:18–20",
-                summary: "As ambassadors of reconciliation, we shine Christ's light through faithful living, shared Scripture, and voluntary generosity that serves communities in need."
+                summary: "Faithful ministry shines through truthful proclamation and tangible care for others—reflecting Christ's reconciling grace in daily life."
             }
         ],
-        closing: "Prayer & Call to Response: Lord, make us faithful witnesses and generous instruments of Your grace so Your light reaches every nation. Amen."
+        closing: "Prayer & Call to Response: Lord of the harvest, make us faithful witnesses of Your grace in our homes, our city, and the nations. Amen."
     }
 ];
 
 function initSermonsPanel() {
     const listEl = document.getElementById("sermon-list");
     const stageEl = document.getElementById("sermon-stage");
-    if (!listEl || !stageEl) return;
+    if (!listEl || !stageEl || !SERMONS.length) return;
 
-    let activeSermonId = SERMONS[0]?.id || "";
+    let activeId = SERMONS[0].id;
 
-    function renderSermonStage() {
-        const sermon = SERMONS.find(s => s.id === activeSermonId) || SERMONS[0];
-        if (!sermon) return;
-
-        const scriptureChips = (sermon.scriptures || [])
-            .map(ref => `<span class="scripture-chip">${escapeHtml(ref)}</span>`)
-            .join("");
-
-        const sectionsHtml = (sermon.sections || [])
-            .map(sec => `
-                <div class="sermon-point-card">
-                    <h4>${escapeHtml(sec.heading)}</h4>
-                    <span class="sermon-point-ref">Scripture Focus: ${escapeHtml(sec.ref)}</span>
-                    <p>${escapeHtml(sec.summary)}</p>
-                </div>
-            `)
-            .join("");
-
+    function renderStage(sermon) {
         stageEl.innerHTML = `
-            <div class="sermon-meta-bar">
-                <span class="sermon-date-pill">📅 ${escapeHtml(sermon.date)}</span>
-                <span class="sermon-speaker">🕊️ ${escapeHtml(sermon.speaker || "Sanctuary Message")}</span>
+            <div class="sermon-stage-head">
+                <span class="sermon-date-pill">${escapeHtml(sermon.date)}</span>
+                <span class="sermon-speaker-pill">${escapeHtml(sermon.speaker)}</span>
             </div>
-            <h3 class="sermon-heading">${escapeHtml(sermon.title)}</h3>
-            <div class="sermon-scripture-strip">${scriptureChips}</div>
-            <div class="sermon-body">
-                ${sectionsHtml}
-                <div class="sermon-closing">${escapeHtml(sermon.closing)}</div>
+            <h3 class="sermon-stage-title">${escapeHtml(sermon.title)}</h3>
+            <div class="sermon-scriptures">
+                ${sermon.scriptures.map(ref => `<span class="scripture-chip">${escapeHtml(ref)}</span>`).join("")}
             </div>
+            <div class="sermon-sections">
+                ${sermon.sections.map(sec => `
+                    <section class="sermon-point">
+                        <h4>${escapeHtml(sec.heading)}</h4>
+                        <div class="sermon-point-ref">${escapeHtml(sec.ref)}</div>
+                        <p>${escapeHtml(sec.summary)}</p>
+                    </section>
+                `).join("")}
+            </div>
+            <div class="sermon-closing">${escapeHtml(sermon.closing)}</div>
         `;
         stageEl.scrollTop = 0;
     }
 
-    function renderSermonList() {
+    function renderList() {
         listEl.innerHTML = SERMONS.map(sermon => {
-            const isActive = sermon.id === activeSermonId;
+            const isSelected = sermon.id === activeId;
             return `
                 <button
                     type="button"
-                    class="sermon-nav-card ${isActive ? "active" : ""}"
+                    class="sermon-nav-card ${isSelected ? "active" : ""}"
                     data-sermon-id="${escapeHtml(sermon.id)}"
-                    aria-pressed="${String(isActive)}"
+                    aria-pressed="${isSelected}"
                 >
                     <span class="sermon-nav-date">${escapeHtml(sermon.date)}</span>
-                    <span class="sermon-nav-title">${escapeHtml(sermon.title)}</span>
+                    <strong class="sermon-nav-title">${escapeHtml(sermon.title)}</strong>
+                    <span class="sermon-nav-refs">${escapeHtml(sermon.scriptures.slice(0, 2).join(" · "))}</span>
                 </button>
             `;
         }).join("");
 
         listEl.querySelectorAll(".sermon-nav-card").forEach(btn => {
             btn.addEventListener("click", () => {
-                activeSermonId = btn.getAttribute("data-sermon-id") || SERMONS[0].id;
-                renderSermonList();
-                renderSermonStage();
+                const chosenId = btn.getAttribute("data-sermon-id");
+                const found = SERMONS.find(s => s.id === chosenId);
+                if (!found) return;
+                activeId = found.id;
+                renderList();
+                renderStage(found);
             });
         });
     }
 
-    renderSermonList();
-    renderSermonStage();
+    renderList();
+    renderStage(SERMONS[0]);
 }
 
-initApp();
-initSanctuaryPanels();
-initSermonsPanel();
 function initWelcomeGate() {
     const welcomeGate = document.getElementById("welcomeGate");
     const appShell = document.getElementById("appShell");
-    const enterAppBtn = document.getElementById("enterAppBtn");
-    const backToWelcomeBtn = document.getElementById("backToWelcomeBtn");
 
-    function enterGlorywheel() {
-        if (welcomeGate) welcomeGate.setAttribute("hidden", "");
-        if (appShell) appShell.removeAttribute("hidden");
+    function openMainApp() {
+        if (welcomeGate) {
+            welcomeGate.hidden = true;
+            welcomeGate.setAttribute("hidden", "");
+            welcomeGate.style.display = "none";
+        }
+        if (appShell) {
+            appShell.hidden = false;
+            appShell.removeAttribute("hidden");
+            appShell.style.display = "block";
+        }
         selectMainPanel("wordsPanel");
     }
 
-    function showWelcomeGate() {
-        if (appShell) appShell.setAttribute("hidden", "");
-        if (welcomeGate) welcomeGate.removeAttribute("hidden");
+    function openWelcomeScreen() {
+        if (appShell) {
+            appShell.hidden = true;
+            appShell.setAttribute("hidden", "");
+            appShell.style.display = "none";
+        }
+        if (welcomeGate) {
+            welcomeGate.hidden = false;
+            welcomeGate.removeAttribute("hidden");
+            welcomeGate.style.display = "flex";
+        }
         setMenuOpen(false);
     }
 
-    enterAppBtn?.addEventListener("click", enterGlorywheel);
-    backToWelcomeBtn?.addEventListener("click", showWelcomeGate);
+    document.addEventListener("click", (event) => {
+        if (event.target.closest("#enterAppBtn")) {
+            event.preventDefault();
+            openMainApp();
+        } else if (event.target.closest("#backToWelcomeBtn")) {
+            event.preventDefault();
+            openWelcomeScreen();
+        }
+    });
 }
 
 initWelcomeGate();
+
+try { initApp(); } catch (err) { console.error("initApp error:", err); }
+try { initSanctuaryPanels(); } catch (err) { console.error("initSanctuaryPanels error:", err); }
+try { initSermonsPanel(); } catch (err) { console.error("initSermonsPanel error:", err); }
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
-}const CACHE_NAME = "glorywheel-v1";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./style.css?v=5",
-  "./app.js?v=5",
-  "./manifest.json"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-        return res;
-      })
-      .catch(() => caches.match(event.request))
-  );
-});
+}
