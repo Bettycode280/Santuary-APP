@@ -2,6 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebas
 import {
   getAuth,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -12,152 +13,79 @@ import {
   getDoc,
   getDocs,
   addDoc,
-  updateDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
-  authDomain: "santuary-app.firebaseapp.com",
-  projectId: "santuary-app",
-  storageBucket: "santuary-app.firebasestorage.app",
-  messagingSenderId: "237324961926",
-  appId: "1:237324961926:web:e842c4d073d5b682722907",
-  measurementId: "G-HR49HZJH4P"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const prayerForm = document.getElementById("prayer-form");
-const prayerText = document.getElementById("prayer-text");
-const prayerPrivate = document.getElementById("prayer-private");
-const prayerStatus = document.getElementById("prayer-status");
+// 1. Wire Prayer Request form (#prayer-form in index.html)
+const fbPrayerForm = document.getElementById("prayer-form");
+const fbPrayerName = document.getElementById("prayer-name");
+const fbPrayerText = document.getElementById("prayer-text");
 
-const appointmentForm = document.getElementById("appointment-form");
-const apptName = document.getElementById("appt-name");
-const apptEmail = document.getElementById("appt-email");
-const apptStart = document.getElementById("appt-start");
-const apptTz = document.getElementById("appt-tz");
-const appointmentStatus = document.getElementById("appointment-status");
-
-const loginForm = document.getElementById("login-form");
-const leaderEmail = document.getElementById("leader-email");
-const leaderPassword = document.getElementById("leader-password");
-const logoutBtn = document.getElementById("logout-btn");
-const leaderDashboard = document.getElementById("leader-dashboard");
-const leaderStatus = document.getElementById("leader-status");
-const prayerList = document.getElementById("prayer-list");
-const appointmentList = document.getElementById("appointment-list");
-
-prayerForm?.addEventListener("submit", async (e) => {
+fbPrayerForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  prayerStatus.textContent = "Submitting...";
+  const text = fbPrayerText?.value.trim();
+  if (!text) return;
   try {
     await addDoc(collection(db, "prayerRequests"), {
-      requestText: prayerText.value.trim(),
-      isPrivate: Boolean(prayerPrivate.checked),
+      requesterName: fbPrayerName?.value.trim() || "Anonymous",
+      requestText: text,
+      isPrivate: true,
       status: "new",
       createdAt: serverTimestamp()
     });
-    prayerForm.reset();
-    prayerStatus.textContent = "Prayer request received.";
   } catch (err) {
-    prayerStatus.textContent = `Could not submit request: ${err.message}`;
+    console.error("Firestore prayer save error:", err);
   }
 });
 
-appointmentForm?.addEventListener("submit", async (e) => {
+// 2. Wire Account Modal (#authForm in index.html) safely
+const fbAuthForm = document.getElementById("authForm");
+const fbAuthEmail = document.getElementById("authEmailInput");
+const fbAuthPassword = document.getElementById("authPasswordInput");
+const fbAuthFeedback = document.getElementById("authFeedback");
+const fbOpenAuthBtn = document.getElementById("openAuthMenuBtn");
+
+fbAuthForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  appointmentStatus.textContent = "Booking...";
+  const email = fbAuthEmail?.value.trim();
+  const password = fbAuthPassword?.value || "";
+  const isSignup = document.getElementById("tabSignupBtn")?.classList.contains("active");
+
+  if (fbAuthFeedback) {
+    fbAuthFeedback.hidden = false;
+    fbAuthFeedback.textContent = isSignup ? "Creating account..." : "Signing in...";
+  }
+
   try {
-    await addDoc(collection(db, "appointments"), {
-      requesterName: apptName.value.trim(),
-      requesterEmail: apptEmail.value.trim(),
-      requestedStart: apptStart.value,
-      timeZone: apptTz.value.trim() || "UTC",
-      status: "pending",
-      createdAt: serverTimestamp()
-    });
-    appointmentForm.reset();
-    appointmentStatus.textContent = "Appointment request sent.";
+    if (isSignup) {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    if (fbAuthFeedback) fbAuthFeedback.textContent = "Signed in!";
   } catch (err) {
-    appointmentStatus.textContent = `Could not book appointment: ${err.message}`;
+    if (fbAuthFeedback) fbAuthFeedback.textContent = err.message;
   }
 });
 
-loginForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  leaderStatus.textContent = "Signing in...";
-  try {
-    await signInWithEmailAndPassword(auth, leaderEmail.value.trim(), leaderPassword.value);
-    loginForm.reset();
-  } catch (err) {
-    leaderStatus.textContent = `Sign-in failed: ${err.message}`;
+onAuthStateChanged(auth, (user) => {
+  if (fbOpenAuthBtn) {
+    fbOpenAuthBtn.textContent = user ? `Signed In (${user.email})` : "Log In / Create Account";
   }
 });
-
-logoutBtn?.addEventListener("click", async () => {
-  await signOut(auth);
-});
-
-async function checkIsAdmin(uid) {
-  const snap = await getDoc(doc(db, "users", uid));
-  return snap.exists() && snap.data().role === "admin";
-}
-
-async function loadLeaderQueues() {
-  prayerList.innerHTML = "";
-  appointmentList.innerHTML = "";
-
-  const prayersSnap = await getDocs(collection(db, "prayerRequests"));
-  prayersSnap.forEach((docSnap) => {
-    const data = docSnap.data();
-    const li = document.createElement("li");
-    li.textContent = `[${data.status}] ${data.requestText}${data.isPrivate ? " (Private)" : ""}`;
-    prayerList.appendChild(li);
-  });
-
-  const apptsSnap = await getDocs(collection(db, "appointments"));
-  apptsSnap.forEach((docSnap) => {
-    const data = docSnap.data();
-    const li = document.createElement("li");
-    li.textContent = `${data.requesterName} (${data.requesterEmail}) — ${data.requestedStart} [${data.status}] `;
-
-    const approveBtn = document.createElement("button");
-    approveBtn.textContent = "Confirm";
-    approveBtn.addEventListener("click", async () => {
-      await updateDoc(doc(db, "appointments", docSnap.id), { status: "confirmed" });
-      await loadLeaderQueues();
-    });
-
-    li.appendChild(approveBtn);
-    appointmentList.appendChild(li);
-  });
-}
-
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    leaderDashboard.hidden = true;
-    loginForm.hidden = false;
-    leaderStatus.textContent = "Signed out.";
-    return;
-  }
-
-  const admin = await checkIsAdmin(user.uid);
-  if (!admin) {
-    leaderDashboard.hidden = true;
-    loginForm.hidden = false;
-    leaderStatus.textContent = "Signed in, but this account does not have admin role in Firestore.";
-    return;
-  }
-
-  loginForm.hidden = true;
-  leaderDashboard.hidden = false;
-  leaderStatus.textContent = `Signed in as leader (${user.email}).`;
-  await loadLeaderQueues();
-});
-
 const BIBLE_BOOKS = [
     { id: "genesis", name: "Genesis", chapters: 50 },
     { id: "exodus", name: "Exodus", chapters: 40 },
