@@ -86,6 +86,7 @@ onAuthStateChanged(auth, (user) => {
     fbOpenAuthBtn.textContent = user ? `Signed In (${user.email})` : "Log In / Create Account";
   }
 });
+
 const BIBLE_BOOKS = [
     { id: "genesis", name: "Genesis", chapters: 50 },
     { id: "exodus", name: "Exodus", chapters: 40 },
@@ -340,7 +341,9 @@ function getBibleVersionCode() {
     if (lang === "es") return "es-rvr1909";
     if (lang === "fr") return "fr-lsg";
     return "en-kjv";
-}const GATEWAY_LANG_DEFAULTS = {
+}
+
+const GATEWAY_LANG_DEFAULTS = {
     en: "KJV",
     es: "RVR1909",
     fr: "LSG",
@@ -364,24 +367,6 @@ function syncGatewayVersionWithLang() {
     if (mappedVersion) {
         gatewayVersionSelect.value = mappedVersion;
     }
-}
-
-function updateBibleGatewayLink() {
-    const bookSelect = document.getElementById("bookSelect");
-    const chapterSelect = document.getElementById("chapterSelect");
-    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
-    const linkEl = document.getElementById("bibleGatewayLink");
-    if (!bookSelect || !chapterSelect || !linkEl) return;
-
-    const bookName = bookSelect.selectedOptions[0]?.dataset.name || "Genesis";
-    const chapter = chapterSelect.value || "1";
-    const fallbackVersion = (typeof getBibleVersionCode === "function"
-        ? getBibleVersionCode().split("-")[1]
-        : "kjv") || "kjv";
-    const versionCode = (gatewayVersionSelect?.value || fallbackVersion).toUpperCase();
-
-    linkEl.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${bookName} ${chapter}`)}&version=${encodeURIComponent(versionCode)}`;
-    linkEl.textContent = "Read on Bible Gateway ↗";
 }
 
 function normalizeVerses(data) {
@@ -421,12 +406,14 @@ async function fetchFromBibleApiCom(bookName, chapter, translation = "kjv") {
     if (!res.ok) return [];
     return normalizeVerses(await res.json());
 }
+
 function renderVersesList(container, verses, noteText = "") {
     const note = noteText ? `<p style="margin-bottom: 12px;"><small>${escapeHtml(noteText)}</small></p>` : "";
     container.innerHTML = note + verses.map(v =>
         `<p style="margin-bottom: 10px;"><strong>${escapeHtml(v.verse)}.</strong> ${escapeHtml(v.text)}</p>`
     ).join("");
 }
+
 function updateBibleGatewayLink() {
     const bookSelect = document.getElementById("bookSelect");
     const chapterSelect = document.getElementById("chapterSelect");
@@ -473,33 +460,6 @@ function initBibleReader() {
         `<option value="${b.id}" data-name="${b.name}" data-chapters="${b.chapters}">${b.name}</option>`
     ).join("");
 
-    gatewayVersionSelect?.addEventListener("change", updateBibleGatewayLink);
-
-    function populateChapters() {
-        const count = Number(bookSelect.selectedOptions[0]?.dataset.chapters || 1);
-        chapterSelect.innerHTML = Array.from({ length: count }, (_, i) =>
-            `<option value="${i + 1}">Chapter ${i + 1}</option>`
-        ).join("");
-        updateBibleGatewayLink();
-        loadChapter();
-    }
-    bookSelect.addEventListener("change", () => {
-        populateChapters();
-    });
-
-    chapterSelect.addEventListener("change", () => {
-        loadChapter();
-        updateBibleGatewayLink();
-    });
-
-    bibleLangSelect?.addEventListener("change", () => {
-        loadChapter();
-        updateBibleGatewayLink();
-    });
-
-    gatewayVersionSelect?.addEventListener("change", () => {
-        updateBibleGatewayLink();
-    });
     async function loadChapter() {
         const preferredVersion = getBibleVersionCode();
         const book = bookSelect.value;
@@ -526,76 +486,34 @@ function initBibleReader() {
         }
     }
 
+    function populateChapters() {
+        const count = Number(bookSelect.selectedOptions[0]?.dataset.chapters || 1);
+        chapterSelect.innerHTML = Array.from({ length: count }, (_, i) =>
+            `<option value="${i + 1}">Chapter ${i + 1}</option>`
+        ).join("");
+        updateBibleGatewayLink();
+        loadChapter();
+    }
+
     bookSelect.addEventListener("change", populateChapters);
-    chapterSelect.addEventListener("change", loadChapter);
-    bibleLangSelect?.addEventListener("change", loadChapter);
+    chapterSelect.addEventListener("change", () => {
+        loadChapter();
+        updateBibleGatewayLink();
+    });
+    bibleLangSelect?.addEventListener("change", () => {
+        syncGatewayVersionWithLang();
+        loadChapter();
+        updateBibleGatewayLink();
+    });
+    gatewayVersionSelect?.addEventListener("change", updateBibleGatewayLink);
+
     populateChapters();
-}
-
-async function initApp() {
-    syncPanelGoldTitles();
-
-    const wordsPanel = document.getElementById("wordsPanel");
-    if (wordsPanel) {
-        wordsPanel.classList.add("active");
-        wordsPanel.removeAttribute("hidden");
-    }
-
-    const mainMenuBtn = document.getElementById("mainMenuBtn");
-    const mainNavMenu = document.getElementById("mainNavMenu");
-
-    mainMenuBtn?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isOpen = mainNavMenu?.classList.contains("open");
-        setMenuOpen(!isOpen);
-    });
-
-    document.addEventListener("click", (e) => {
-        if (!e.target.closest(".menu-anchor")) {
-            setMenuOpen(false);
-        }
-    });
-
-    document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
-        btn.addEventListener("click", () => selectMainPanel(btn.dataset.panel));
-    });
-
-    document.querySelectorAll(".sub-tab[data-word-tab]").forEach(btn => {
-        btn.addEventListener("click", () => selectWordTab(btn.dataset.wordTab));
-    });
-
-    document.getElementById("prevNavBtn")?.addEventListener("click", () => stepWordTab(-1));
-    document.getElementById("nextNavBtn")?.addEventListener("click", () => stepWordTab(1));
-
-    document.getElementById("langSelect")?.addEventListener("change", () => {
-        renderReflection();
-        const bibleLang = document.getElementById("bibleLangSelect");
-        const globalLang = document.getElementById("langSelect");
-        if (bibleLang && globalLang) {
-            bibleLang.value = globalLang.value;
-            bibleLang.dispatchEvent(new Event("change"));
-        }
-    });
-
-    initBibleReader();
-
-    try {
-        const res = await fetch("data.json");
-        if (res.ok) {
-            appData = await res.json();
-        }
-    } catch {
-        // Fallback reflections used automatically
-    }
-
-    renderReflection();
 }
 
 function initSanctuaryPanels() {
     const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
     const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
 
-    // 1. PRIVATE PRAYER REQUESTS
     const prayerForm = document.getElementById("prayer-form");
     const prayerList = document.getElementById("prayer-list");
     const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
@@ -701,7 +619,6 @@ function initSanctuaryPanels() {
         renderPrayers();
     }
 
-    // 2. PUBLIC TESTIMONIES
     const testimonyForm = document.getElementById("testimony-form");
     const testimonyList = document.getElementById("testimony-list");
     const testimonyCountBadge = document.getElementById("testimony-count-badge");
@@ -759,6 +676,88 @@ function initSanctuaryPanels() {
         `).join("");
     }
 
+    if (testimonyForm) {
+        testimonyForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById("testimony-name");
+            const titleInput = document.getElementById("testimony-title");
+            const textInput = document.getElementById("testimony-text");
+            const name = nameInput?.value.trim() || "";
+            const title = titleInput?.value.trim() || "";
+            const text = textInput?.value.trim() || "";
+            if (!name || !title || !text) return;
+
+            const { date, time } = getCurrentDateTimeStamp();
+            testimonies.unshift({ name, title, date, time, text });
+            localStorage.setItem(PUBLIC_TESTIMONY_KEY, JSON.stringify(testimonies));
+            testimonyForm.reset();
+            renderTestimonies();
+        });
+        renderTestimonies();
+    }
+}
+
+async function initApp() {
+    syncPanelGoldTitles();
+
+    const wordsPanel = document.getElementById("wordsPanel");
+    if (wordsPanel) {
+        wordsPanel.classList.add("active");
+        wordsPanel.removeAttribute("hidden");
+    }
+
+    const mainMenuBtn = document.getElementById("mainMenuBtn");
+    const mainNavMenu = document.getElementById("mainNavMenu");
+
+    mainMenuBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = mainNavMenu?.classList.contains("open");
+        setMenuOpen(!isOpen);
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".menu-anchor")) {
+            setMenuOpen(false);
+        }
+    });
+
+    document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
+        btn.addEventListener("click", () => selectMainPanel(btn.dataset.panel));
+    });
+
+    document.querySelectorAll(".sub-tab[data-word-tab]").forEach(btn => {
+        btn.addEventListener("click", () => selectWordTab(btn.dataset.wordTab));
+    });
+
+    document.getElementById("prevNavBtn")?.addEventListener("click", () => stepWordTab(-1));
+    document.getElementById("nextNavBtn")?.addEventListener("click", () => stepWordTab(1));
+
+    document.getElementById("langSelect")?.addEventListener("change", () => {
+        renderReflection();
+        const bibleLang = document.getElementById("bibleLangSelect");
+        const globalLang = document.getElementById("langSelect");
+        if (bibleLang && globalLang) {
+            bibleLang.value = globalLang.value;
+            bibleLang.dispatchEvent(new Event("change"));
+        }
+    });
+
+    initBibleReader();
+    initSanctuaryPanels();
+
+    try {
+        const res = await fetch("data.json");
+        if (res.ok) {
+            appData = await res.json();
+        }
+    } catch {
+        // Fallback reflections used automatically
+    }
+
+    renderReflection();
+}
+
+initApp();
     if (testimonyForm) {
         testimonyForm.addEventListener("submit", (e) => {
             e.preventDefault();
@@ -885,8 +884,6 @@ function initSanctuaryPanels() {
             }
         }
     });
-}
-
 // 4. PREACHED SERMONS
 const SERMONS = [
     {
