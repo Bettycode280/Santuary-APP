@@ -157,33 +157,8 @@ function getMergedContent() {
         songs: [...(appData.songs || []), ...customSongs]
     };
 }
-
-function setMenuOpen(open) {
-    const menu = document.getElementById("mainNavMenu");
-    const btn = document.getElementById("mainMenuBtn");
-    if (!menu || !btn) return;
-    menu.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", String(open));
-}
-
-function selectMainPanel(panelId) {
-    document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.panel === panelId);
-    });
-
-    const wordsPanel = document.getElementById("wordsPanel");
-    if (wordsPanel) {
-        wordsPanel.classList.add("active");
-    }
-
-    const target = document.getElementById(panelId) || wordsPanel;
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setMenuOpen(false);
-}
-
 function selectWordTab(tabName) {
-    const wordsPanel = document.getElementById("wordsPanel");
-    if (wordsPanel) wordsPanel.classList.add("active");
+    selectMainPanel("wordsPanel");
 
     document.querySelectorAll(".sub-tab").forEach(btn => {
         const active = btn.dataset.wordTab === tabName;
@@ -197,7 +172,6 @@ function selectWordTab(tabName) {
         view.hidden = !isMatch;
     });
 }
-
 function stepWordTab(delta) {
     const activeBtn = document.querySelector(".sub-tab.active");
     const currentTab = activeBtn?.dataset.wordTab || "bible";
@@ -857,3 +831,68 @@ function initSermonsPanel() {
 initApp();
 initSanctuaryPanels();
 initSermonsPanel();
+function initWelcomeGate() {
+    const welcomeGate = document.getElementById("welcomeGate");
+    const appShell = document.getElementById("appShell");
+    const enterAppBtn = document.getElementById("enterAppBtn");
+    const backToWelcomeBtn = document.getElementById("backToWelcomeBtn");
+
+    function enterGlorywheel() {
+        if (welcomeGate) welcomeGate.setAttribute("hidden", "");
+        if (appShell) appShell.removeAttribute("hidden");
+        selectMainPanel("wordsPanel");
+    }
+
+    function showWelcomeGate() {
+        if (appShell) appShell.setAttribute("hidden", "");
+        if (welcomeGate) welcomeGate.removeAttribute("hidden");
+        setMenuOpen(false);
+    }
+
+    enterAppBtn?.addEventListener("click", enterGlorywheel);
+    backToWelcomeBtn?.addEventListener("click", showWelcomeGate);
+}
+
+initWelcomeGate();
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+}const CACHE_NAME = "glorywheel-v1";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./style.css?v=5",
+  "./app.js?v=5",
+  "./manifest.json"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});

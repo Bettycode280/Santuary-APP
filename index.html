@@ -3,17 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sanctuary - Multilingual Scripture & Healing</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#154291">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Glorywheel">
+    <title>Glorywheel — Word, Prayer, Sermons & Global Mission</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
-<div class="app-shell">
-    <!-- Sleek Header with Navigation Button + Three-Line / Dots Main Menu -->
+<!-- WELCOME GATE: Shown First When Launching / Installing Glorywheel -->
+<section id="welcomeGate" class="welcome-gate" aria-label="Welcome to Glorywheel">
+    <div class="welcome-card">
+        <span class="welcome-badge">Scripture · Prayer · Global Mission</span>
+        <h1 class="welcome-title glitter-gold-title">Welcome to Glorywheel</h1>
+        <p class="welcome-copy">
+            Your unified sanctuary for multilingual Scripture, daily encouragement, preached sermons, private prayer, testimonies, global evangelism, and Kids Corner.
+        </p>
+        <button type="button" id="enterAppBtn" class="btn-gold welcome-enter-btn">
+            <span>Enter Glorywheel</span>
+            <span aria-hidden="true">→</span>
+        </button>
+    </div>
+</section>
+
+<!-- MAIN APP SHELL: Wrapped Under One Hidden Navigation -->
+<div id="appShell" class="app-shell" hidden>
     <header class="top-nav">
         <div class="brand-wrap">
-            <h1 class="brand">Sanctuary</h1>
-            <p class="subtitle">Daily Scripture, Prayer, Sermons & Evangelism</p>
+            <h1 class="brand">Glorywheel</h1>
+            <p id="activePanelIndicator" class="subtitle">Words & Bible</p>
         </div>
 
         <div class="nav-controls">
@@ -21,18 +41,26 @@
             <button type="button" id="nextNavBtn" class="nav-icon-btn" aria-label="Next View">›</button>
 
             <div class="menu-anchor">
-                <button type="button" id="mainMenuBtn" class="menu-trigger" aria-expanded="false" aria-controls="mainNavMenu" aria-label="Open Main Navigation">
+                <button
+                    type="button"
+                    id="mainMenuBtn"
+                    class="menu-trigger"
+                    aria-expanded="false"
+                    aria-controls="mainNavMenu"
+                    aria-label="Open Navigation"
+                >
                     <span class="three-lines" aria-hidden="true">☰</span>
                     <span class="dots-badge" aria-hidden="true">⋮</span>
                 </button>
 
-                <nav id="mainNavMenu" class="dropdown-menu" aria-label="Main Navigation Menu">
+                <nav id="mainNavMenu" class="dropdown-menu" aria-label="Glorywheel Navigation">
                     <div class="menu-section-title">Panels</div>
                     <button type="button" class="menu-choice active" data-panel="wordsPanel">Words & Bible</button>
                     <button type="button" class="menu-choice" data-panel="panel-prayer-request">Prayer Request</button>
                     <button type="button" class="menu-choice" data-panel="sermonsPanel">Sermons</button>
                     <button type="button" class="menu-choice" data-panel="panel-testimonies">Testimonies</button>
                     <button type="button" class="menu-choice" data-panel="panel-donations">Global Evangelism</button>
+                    <button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
 
                     <div class="menu-section-title">Global Language</div>
                     <select id="langSelect" class="menu-select" aria-label="Global Language">
@@ -40,14 +68,18 @@
                         <option value="es">Español (RVR1909)</option>
                         <option value="fr">Français (LSG)</option>
                     </select>
+
+                    <button type="button" id="backToWelcomeBtn" class="menu-choice menu-welcome-link">
+                        ← Welcome Screen
+                    </button>
                 </nav>
             </div>
         </div>
     </header>
 
-    <!-- Main Panels -->
+    <!-- Main Panels (One Active Panel at a Time for Sleek Mobile Experience) -->
     <main class="panels-layout">
-        <!-- WORDS PANEL: Bible (with inline language selector), Encouragement & Prayer -->
+        <!-- 1. WORDS & BIBLE -->
         <section id="wordsPanel" class="glass-panel active">
             <div class="panel-header panel-header-stacked">
                 <h2 class="panel-title-sole glitter-gold-title">Words & Bible</h2>
@@ -58,7 +90,6 @@
                 </div>
             </div>
 
-            <!-- Single Bible View: Featured Verse + Book/Chapter + Language in Same Panel -->
             <div id="bible" class="word-view active">
                 <div class="verse-box">
                     <span id="verseText"></span>
@@ -89,8 +120,8 @@
             </div>
         </section>
 
-        <!-- PANEL 1: PRIVATE PRAYER REQUEST (Hidden list until clicked, scrollable) -->
-        <section class="glass-panel sanctuary-panel" id="panel-prayer-request">
+        <!-- 2. PRAYER REQUEST -->
+        <section class="glass-panel sanctuary-panel" id="panel-prayer-request" hidden>
             <div class="panel-header panel-header-stacked">
                 <h2 class="panel-title-sole glitter-gold-title">Prayer Request</h2>
                 <span class="badge-blue">Private · This Device</span>
@@ -115,8 +146,8 @@
             </div>
         </section>
 
-        <!-- PANEL 2: SERMONS -->
-        <section id="sermonsPanel" class="glass-panel sanctuary-panel sermons-panel" aria-label="Sermons">
+        <!-- 3. SERMONS -->
+        <section id="sermonsPanel" class="glass-panel sanctuary-panel sermons-panel" aria-label="Sermons" hidden>
             <div class="panel-header panel-header-stacked">
                 <h2 class="panel-title-sole glitter-gold-title">Sermons</h2>
                 <span class="badge-blue">4 Messages · Scrollable</span>
@@ -129,13 +160,12 @@
                 <aside class="sermon-rail" aria-label="Sermon list">
                     <div id="sermon-list" class="sermon-list-scroll"></div>
                 </aside>
-
                 <article id="sermon-stage" class="sermon-stage" aria-live="polite"></article>
             </div>
         </section>
 
-        <!-- PANEL 3: TESTIMONIES (Arranged 2-column grid + scrollable glass cards with date & time) -->
-        <section class="glass-panel sanctuary-panel" id="panel-testimonies">
+        <!-- 4. TESTIMONIES -->
+        <section class="glass-panel sanctuary-panel" id="panel-testimonies" hidden>
             <div class="panel-header panel-header-stacked">
                 <h2 class="panel-title-sole glitter-gold-title">Testimonies</h2>
                 <span class="badge-blue">Public Praise Reports</span>
@@ -159,8 +189,104 @@
                 </div>
             </div>
         </section>
-        <!-- PANEL 5: KIDS CORNER (10-Star Click-to-Open Free Kids Bible YouTube Dramas) -->
-        <section class="glass-panel sanctuary-panel kids-corner-panel" id="panel-kids-corner" aria-label="Kids Corner">
+
+        <!-- 5. GLOBAL EVANGELISM -->
+        <section class="glass-panel sanctuary-panel" id="panel-donations" aria-label="Global Evangelism" hidden>
+            <div class="panel-header panel-header-stacked">
+                <h2 class="panel-title-sole glitter-gold-title">Global Evangelism</h2>
+                <span class="badge-blue">Completely Voluntary</span>
+            </div>
+
+            <blockquote class="evangelism-verse">
+                <p>“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p>
+                <cite>2 Corinthians 9:7 (KJV)</cite>
+            </blockquote>
+
+            <div class="evangelism-nav" role="tablist" aria-label="Global Evangelism Navigation">
+                <button type="button" class="evangelism-tab active" role="tab" aria-selected="true" data-ev-tab="ev-overview">
+                    Overview
+                </button>
+                <button type="button" class="evangelism-tab" role="tab" aria-selected="false" data-ev-tab="ev-causes">
+                    Where It Goes
+                </button>
+                <button type="button" class="evangelism-tab" role="tab" aria-selected="false" data-ev-tab="ev-give">
+                    Enter Amount
+                </button>
+            </div>
+
+            <div id="ev-overview" class="evangelism-view active" role="tabpanel">
+                <div class="ev-card-grid">
+                    <div class="ev-glass-card">
+                        <span class="ev-card-tag">Compassion Outreach</span>
+                        <h3>Food & Accommodation to the Less Privileged</h3>
+                        <p>
+                            Providing daily meals, safe shelter, and practical care to orphans, widows, and the less privileged—showing the love of Christ in action.
+                        </p>
+                    </div>
+
+                    <div class="ev-glass-card">
+                        <span class="ev-card-tag">Proposed Initiative</span>
+                        <h3>Free Educational Bible Institute</h3>
+                        <p>
+                            Establishing a tuition-free Bible institute dedicated to sound Scripture training, discipleship, and ministry preparation open to believers everywhere.
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button" class="evangelism-next-btn" data-jump-tab="ev-causes">
+                    View Where Donations Go →
+                </button>
+            </div>
+
+            <div id="ev-causes" class="evangelism-view" role="tabpanel" hidden>
+                <ul class="evangelism-focus-list">
+                    <li>
+                        <strong>Food & Accommodation to the Less Privileged</strong>
+                        <span>Warm meals, clean shelter, and direct relief for vulnerable families, orphans, and widows.</span>
+                    </li>
+                    <li>
+                        <strong>Proposed Free Educational Bible Institute</strong>
+                        <span>Zero-tuition biblical studies, doctrine courses, and servant-leader training.</span>
+                    </li>
+                    <li>
+                        <strong>Missions and Outreach</strong>
+                        <span>Taking the Gospel of Jesus Christ to unreached neighborhoods and nations.</span>
+                    </li>
+                    <li>
+                        <strong>Support Missionaries</strong>
+                        <span>Strengthening field workers laboring to plant and nurture local fellowships.</span>
+                    </li>
+                </ul>
+                <button type="button" class="evangelism-next-btn" data-jump-tab="ev-give">
+                    Go to Enter Amount →
+                </button>
+            </div>
+
+            <div id="ev-give" class="evangelism-view" role="tabpanel" hidden>
+                <p class="panel-subtitle">Completely voluntary—type any amount you wish to give below.</p>
+                <div class="sanctuary-form">
+                    <label for="custom-donation" class="ev-input-label">Enter Amount</label>
+                    <input
+                        type="number"
+                        id="custom-donation"
+                        placeholder="Type amount"
+                        min="1"
+                        step="any"
+                        inputmode="decimal"
+                    />
+                    <a
+                        id="donate-btn"
+                        href="https://donate.stripe.com/YOUR_PAYMENT_LINK"
+                        class="btn-gold btn-donate"
+                    >
+                        Submit Voluntary Donation
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. KIDS CORNER -->
+        <section class="glass-panel sanctuary-panel kids-corner-panel" id="panel-kids-corner" aria-label="Kids Corner" hidden>
             <div class="panel-header panel-header-stacked">
                 <h2 class="panel-title-sole glitter-gold-title">Kids Corner</h2>
                 <span class="badge-blue">Free Bible Dramas · Tap to Open</span>
@@ -179,7 +305,7 @@
                 aria-controls="kids-dramas-drawer"
             >
                 <span>▶ Watch Free Kids Bible Dramas</span>
-                <span id="kids-drawer-status" class="kids-status-pill">4 Shows</span>
+                <span id="kids-drawer-status" class="kids-status-pill">3 Shows</span>
             </button>
 
             <div id="kids-dramas-drawer" class="kids-drawer" hidden>
@@ -218,110 +344,10 @@
                     </article>
                 </div>
             </div>
-        <!-- PANEL 4: GLOBAL EVANGELISM (Completely Voluntary + Enter Amount Only + Tab Navigation) -->
-        <section class="glass-panel sanctuary-panel" id="panel-donations" aria-label="Global Evangelism">
-            <div class="panel-header panel-header-stacked">
-                <h2 class="panel-title-sole glitter-gold-title">Global Evangelism</h2>
-                <span class="badge-blue">Completely Voluntary</span>
-            </div>
-<button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
-            <blockquote class="evangelism-verse">
-                <p>“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p>
-                <cite>2 Corinthians 9:7 (KJV)</cite>
-            </blockquote>
-
-            <!-- In-Panel Navigation -->
-            <div class="evangelism-nav" role="tablist" aria-label="Global Evangelism Navigation">
-                <button type="button" class="evangelism-tab active" role="tab" aria-selected="true" data-ev-tab="ev-overview">
-                    Overview
-                </button>
-                <button type="button" class="evangelism-tab" role="tab" aria-selected="false" data-ev-tab="ev-causes">
-                    Where It Goes
-                </button>
-                <button type="button" class="evangelism-tab" role="tab" aria-selected="false" data-ev-tab="ev-give">
-                    Enter Amount
-                </button>
-            </div>
-
-            <!-- Tab 1: Overview -->
-            <div id="ev-overview" class="evangelism-view active" role="tabpanel">
-                <div class="ev-card-grid">
-                    <div class="ev-glass-card">
-                        <span class="ev-card-tag">Compassion Outreach</span>
-                        <h3>Food & Accommodation to the Less Privileged</h3>
-                        <p>
-                            Providing daily meals, safe shelter, and practical care to orphans, widows, and the less privileged—showing the love of Christ in action.
-                        </p>
-                    </div>
-
-                    <div class="ev-glass-card">
-                        <span class="ev-card-tag">Proposed Initiative</span>
-                        <h3>Free Educational Bible Institute</h3>
-                        <p>
-                            Establishing a tuition-free Bible institute dedicated to sound Scripture training, discipleship, and ministry preparation open to believers everywhere.
-                        </p>
-                    </div>
-                </div>
-
-                <button type="button" class="evangelism-next-btn" data-jump-tab="ev-causes">
-                    View Where Donations Go →
-                </button>
-            </div>
-
-            <!-- Tab 2: Where It Goes -->
-            <div id="ev-causes" class="evangelism-view" role="tabpanel" hidden>
-                <ul class="evangelism-focus-list">
-                    <li>
-                        <strong>Food & Accommodation to the Less Privileged</strong>
-                        <span>Warm meals, clean shelter, and direct relief for vulnerable families, orphans, and widows.</span>
-                    </li>
-                    <li>
-                        <strong>Proposed Free Educational Bible Institute</strong>
-                        <span>Zero-tuition biblical studies, doctrine courses, and servant-leader training.</span>
-                    </li>
-                    <li>
-                        <strong>Missions and Outreach</strong>
-                        <span>Taking the Gospel of Jesus Christ to unreached neighborhoods and nations.</span>
-                    </li>
-                    <li>
-                        <strong>Support Missionaries</strong>
-                        <span>Strengthening field workers laboring to plant and nurture local fellowships.</span>
-                    </li>
-                </ul>
-                <button type="button" class="evangelism-next-btn" data-jump-tab="ev-give">
-                    Go to Enter Amount →
-                </button>
-            </div>
-
-            <!-- Tab 3: Space to Type Amount Only -->
-            <div id="ev-give" class="evangelism-view" role="tabpanel" hidden>
-                <p class="panel-subtitle">Completely voluntary—type any amount you wish to give below.</p>
-                <div class="sanctuary-form">
-                    <label for="custom-donation" class="ev-input-label">Enter Amount</label>
-                    <input
-                        type="number"
-                        id="custom-donation"
-                        placeholder="Type amount"
-                        min="1"
-                        step="any"
-                        inputmode="decimal"
-                    />
-                    <!-- Replace the href below with your real payment/giving link -->
-                    <a
-                        id="donate-btn"
-                        href="https://donate.stripe.com/YOUR_PAYMENT_LINK"
-                        target="_blank"
-                        rel="noopener"
-                        class="btn-gold btn-donate"
-                    >
-                        Submit Voluntary Donation
-                    </a>
-                </div>
-            </div>
         </section>
     </main>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
