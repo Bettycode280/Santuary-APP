@@ -1,0 +1,10 @@
+{
+  "name": "Glorywheel",
+  "short_name": "Glorywheel",
+  "description": "Word, Prayer, Sermons, Testimonies, Global Evangelism & Kids Corner",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0e0c09",
+  "theme_color": "#154291",
+  "orientation": "portrait-primary"
+}
