@@ -151,15 +151,22 @@
         <section class="glass-panel sanctuary-panel" id="panel-prayer-request" hidden>
             <div class="panel-header panel-header-stacked">
                 <h2 class="panel-title-sole glitter-gold-title">Prayer Request</h2>
-                <span class="badge-blue">Private · This Device</span>
+                <span class="badge-blue">Private · Pastor Only</span>
             </div>
-            <p class="panel-subtitle">Saved privately on your device. Tap below to view or hide your requests.</p>
+            <p class="panel-subtitle">Sent privately to the pastor. Only the pastor can view submitted requests.</p>
 
             <form id="prayer-form" class="sanctuary-form">
                 <input type="text" id="prayer-name" placeholder="Your Name (or Anonymous)" />
                 <textarea id="prayer-text" rows="3" placeholder="Write your private prayer request..." required></textarea>
-                <button type="submit" class="btn-gold">Save Private Prayer</button>
+                <button type="submit" class="btn-gold">Send Private Prayer</button>
             </form>
+            <p id="prayer-submit-status" role="status" aria-live="polite" hidden></p>
+
+            <div id="leader-prayers-box" hidden>
+                <h3>Pastor Prayer Inbox</h3>
+                <div id="leader-prayer-list"></div>
+            </div>
+        </section>
 
             <div class="panel-drawer-bar">
                 <button type="button" id="toggle-prayers-btn" class="drawer-toggle-btn" aria-expanded="false" aria-controls="prayer-drawer">

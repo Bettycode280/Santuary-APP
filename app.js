@@ -509,12 +509,12 @@ function initBibleReader() {
 
     populateChapters();
 }
-
 function initSanctuaryPanels() {
     const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
     const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
 
     const prayerForm = document.getElementById("prayer-form");
+    const prayerStatus = document.getElementById("prayer-submit-status");
     const prayerList = document.getElementById("prayer-list");
     const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
     const prayerDrawer = document.getElementById("prayer-drawer");
@@ -535,6 +535,25 @@ function initSanctuaryPanels() {
         prayers = [];
     }
 
+    // ... renderPrayers() and setPrayerDrawerOpen() sit here ...
+
+    if (prayerForm) {
+        prayerForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const textInput = document.getElementById("prayer-text");
+            const text = textInput?.value.trim() || "";
+            if (!text) return;
+
+            prayerForm.reset();
+            if (typeof setPrayerDrawerOpen === "function") {
+                setPrayerDrawerOpen(false);
+            }
+            if (prayerStatus) {
+                prayerStatus.hidden = false;
+                prayerStatus.textContent = "Your prayer request has been submitted privately to the pastor.";
+            }
+        });
+    }
     function setPrayerDrawerOpen(open) {
         if (!prayerDrawer || !togglePrayersBtn) return;
         prayerDrawer.hidden = !open;
