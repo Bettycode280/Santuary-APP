@@ -17,14 +17,14 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
+  authDomain: "santuary-app.firebaseapp.com",
+  projectId: "santuary-app",
+  storageBucket: "santuary-app.firebasestorage.app",
+  messagingSenderId: "237324961926",
+  appId: "1:237324961926:web:e842c4d073d5b682722907",
+  measurementId: "G-HR49HZJH4P"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
