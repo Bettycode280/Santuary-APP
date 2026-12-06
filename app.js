@@ -291,12 +291,43 @@ async function fetchFromBibleApiCom(bookName, chapter, translation = "kjv") {
     if (!res.ok) return [];
     return normalizeVerses(await res.json());
 }
-
 function renderVersesList(container, verses, noteText = "") {
     const note = noteText ? `<p style="margin-bottom: 12px;"><small>${escapeHtml(noteText)}</small></p>` : "";
     container.innerHTML = note + verses.map(v =>
         `<p style="margin-bottom: 10px;"><strong>${escapeHtml(v.verse)}.</strong> ${escapeHtml(v.text)}</p>`
     ).join("");
+}
+
+function updateBibleGatewayLink() {
+    const bookSelect = document.getElementById("bookSelect");
+    const chapterSelect = document.getElementById("chapterSelect");
+    const linkEl = document.getElementById("bibleGatewayLink");
+    if (!bookSelect || !chapterSelect || !linkEl) return;
+
+    const bookName = bookSelect.selectedOptions[0]?.dataset.name || "Genesis";
+    const chapter = chapterSelect.value || "1";
+    const versionCode = getBibleVersionCode().split("-")[1] || "kjv";
+
+    linkEl.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${bookName} ${chapter}`)}&version=${encodeURIComponent(versionCode.toUpperCase())}`;
+    linkEl.textContent = `Read ${bookName} ${chapter} (${versionCode.toUpperCase()}) on Bible Gateway ↗`;
+}
+
+async function translateTextWithAI(text, targetLang, endpointUrl = "/api/translate") {
+    const clean = String(text || "").trim();
+    if (!clean || !targetLang || targetLang === "en") return clean;
+
+    try {
+        const res = await fetch(endpointUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: clean, targetLang })
+        });
+        if (!res.ok) throw new Error("Translation request failed");
+        const data = await res.json();
+        return data.translatedText || clean;
+    } catch {
+        return clean;
+    }
 }
 
 function initBibleReader() {
@@ -315,9 +346,9 @@ function initBibleReader() {
         chapterSelect.innerHTML = Array.from({ length: count }, (_, i) =>
             `<option value="${i + 1}">Chapter ${i + 1}</option>`
         ).join("");
+        updateBibleGatewayLink();
         loadChapter();
     }
-
     async function loadChapter() {
         const preferredVersion = getBibleVersionCode();
         const book = bookSelect.value;
