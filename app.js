@@ -105,11 +105,11 @@ let currentIndex = 0;
 
 function escapeHtml(str) {
     return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 function getCurrentDateTimeStamp() {
@@ -631,7 +631,28 @@ function initSanctuaryPanels() {
         });
     }
 }
+// 3B. KIDS CORNER TOGGLE DRAWER
+    const toggleKidsBtn = document.getElementById("toggle-kids-dramas-btn");
+    const kidsDrawer = document.getElementById("kids-dramas-drawer");
+    const kidsStatus = document.getElementById("kids-drawer-status");
 
+    if (toggleKidsBtn && kidsDrawer) {
+        toggleKidsBtn.addEventListener("click", () => {
+            const willOpen = kidsDrawer.hidden;
+            kidsDrawer.hidden = !willOpen;
+            toggleKidsBtn.setAttribute("aria-expanded", String(willOpen));
+            const labelSpan = toggleKidsBtn.querySelector("span:first-child");
+            if (labelSpan) {
+                labelSpan.textContent = willOpen ? "▼ Hide Kids Bible Dramas" : "▶ Watch Free Kids Bible Dramas";
+            }
+            if (kidsStatus) {
+                kidsStatus.textContent = willOpen ? "Open" : "4 Shows";
+            }
+            if (willOpen) {
+                kidsDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        });
+    }
 // 4. PREACHED SERMONS
 const SERMONS = [
     {

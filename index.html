@@ -159,85 +159,83 @@
                 </div>
             </div>
         </section>
-<!-- PANEL 5: KIDS CORNER (Free Kids Bible YouTube Dramas & Stories) -->
-        <section class="glass-panel sanctuary-panel" id="panel-kids-corner" aria-label="Kids Corner">
+        <!-- PANEL 5: KIDS CORNER (10-Star Click-to-Open Free Kids Bible YouTube Dramas) -->
+        <section class="glass-panel sanctuary-panel kids-corner-panel" id="panel-kids-corner" aria-label="Kids Corner">
             <div class="panel-header panel-header-stacked">
                 <h2 class="panel-title-sole glitter-gold-title">Kids Corner</h2>
-                <span class="badge-blue">Free Bible Dramas · Family Friendly</span>
+                <span class="badge-blue">Free Bible Dramas · Tap to Open</span>
             </div>
-            <p class="panel-subtitle">
-                Inspiring, free animated Bible dramas and Scripture stories on YouTube for children and families.
-            </p>
 
             <blockquote class="evangelism-verse">
                 <p>“Train up a child in the way he should go: and when he is old, he will not depart from it.”</p>
                 <cite>Proverbs 22:6 (KJV)</cite>
             </blockquote>
 
-            <div class="kids-grid">
-                <article class="kids-card">
-                    <span class="ev-card-tag">Animated Series · Official YouTube</span>
-                    <h3>Superbook — Full Episodes & Bible Adventures</h3>
-                    <p>
-                        Classic time-traveling Bible dramas bringing stories like David & Goliath, Daniel, and the Miracles of Jesus to life for kids.
-                    </p>
-                    <a
-                        href="https://www.youtube.com/@SuperbookTV"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn-gold kids-watch-btn"
-                    >
-                        ▶ Watch Free on YouTube
-                    </a>
-                </article>
+            <button
+                type="button"
+                id="toggle-kids-dramas-btn"
+                class="btn-gold kids-launch-btn"
+                aria-expanded="false"
+                aria-controls="kids-dramas-drawer"
+            >
+                <span>▶ Watch Free Kids Bible Dramas</span>
+                <span id="kids-drawer-status" class="kids-status-pill">4 Shows</span>
+            </button>
 
-                <article class="kids-card">
-                    <span class="ev-card-tag">Visual Storytelling · Official YouTube</span>
-                    <h3>The Bible Project — Kids & Animated Overviews</h3>
-                    <p>
-                        Colorful, easy-to-follow visual animations explaining the big story of Scripture from Creation to Jesus.
-                    </p>
-                    <a
-                        href="https://www.youtube.com/@bibleproject"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn-gold kids-watch-btn"
-                    >
-                        ▶ Watch Free on YouTube
-                    </a>
-                </article>
+            <div id="kids-dramas-drawer" class="kids-drawer" hidden>
+                <div class="kids-grid">
+                    <article class="kids-card">
+                        <span class="ev-card-tag">Animated Series</span>
+                        <h3>Superbook Episodes</h3>
+                        <a
+                            href="https://www.youtube.com/@SuperbookTV"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="kids-link-chip"
+                        >
+                            Open on YouTube ↗
+                        </a>
+                    </article>
 
-                <article class="kids-card">
-                    <span class="ev-card-tag">Interactive Kids Ministry · YouTube</span>
-                    <h3>Saddleback Kids — Animated Bible Stories</h3>
-                    <p>
-                        Short, engaging animated dramas of Old and New Testament heroes designed for young learners.
-                    </p>
-                    <a
-                        href="https://www.youtube.com/@SaddlebackKids"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn-gold kids-watch-btn"
-                    >
-                        ▶ Watch Free on YouTube
-                    </a>
-                </article>
+                    <article class="kids-card">
+                        <span class="ev-card-tag">Visual Scripture</span>
+                        <h3>The Bible Project</h3>
+                        <a
+                            href="https://www.youtube.com/@bibleproject"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="kids-link-chip"
+                        >
+                            Open on YouTube ↗
+                        </a>
+                    </article>
 
-                <article class="kids-card">
-                    <span class="ev-card-tag">Curated Search · Free Kids Bible Dramas</span>
-                    <h3>More Free Kids Bible Drama Episodes</h3>
-                    <p>
-                        Browse additional free full-length animated Bible stories, parables, and dramatized Scripture videos on YouTube.
-                    </p>
-                    <a
-                        href="https://www.youtube.com/results?search_query=free+kids+bible+story+drama+animation+full+episode"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn-gold kids-watch-btn"
-                    >
-                        ▶ Explore Kids Bible Dramas
-                    </a>
-                </article>
+                    <article class="kids-card">
+                        <span class="ev-card-tag">Kids Stories</span>
+                        <h3>Saddleback Kids</h3>
+                        <a
+                            href="https://www.youtube.com/@SaddlebackKids"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="kids-link-chip"
+                        >
+                            Open on YouTube ↗
+                        </a>
+                    </article>
+
+                    <article class="kids-card">
+                        <span class="ev-card-tag">Drama Library</span>
+                        <h3>More Bible Dramas</h3>
+                        <a
+                            href="https://www.youtube.com/results?search_query=free+kids+bible+story+drama+animation+full+episode"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="kids-link-chip"
+                        >
+                            Browse on YouTube ↗
+                        </a>
+                    </article>
+                </div>
             </div>
         </section>
         <!-- PANEL 4: GLOBAL EVANGELISM (Completely Voluntary + Enter Amount Only + Tab Navigation) -->
