@@ -1079,3 +1079,43 @@ body {
         max-height: 360px;
     }
 }
+/* Kids Corner Panel */
+.kids-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.kids-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.65rem;
+    background: linear-gradient(145deg, rgba(255, 248, 220, 0.08), rgba(21, 66, 145, 0.18));
+    border: 1px solid rgba(59, 130, 246, 0.52);
+    border-top: 2px solid #d4af37;
+    border-radius: 14px;
+    padding: 1rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+}
+
+.kids-card h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #fff6d6;
+    line-height: 1.35;
+}
+
+.kids-card p {
+    font-size: 0.87rem;
+    line-height: 1.52;
+    color: rgba(248, 245, 236, 0.86);
+    flex-grow: 1;
+}
+
+.kids-watch-btn {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.86rem;
+    margin-top: 0.2rem;
+}

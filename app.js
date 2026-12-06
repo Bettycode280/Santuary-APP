@@ -91,11 +91,12 @@ const FALLBACK_REFLECTIONS = [
 ];
 
 const PANEL_TITLES = {
-    wordsPanel: "Word",
+    wordsPanel: "Words & Bible",
+    "panel-prayer-request": "Prayer Request",
     sermonsPanel: "Sermons",
-    prayerPanel: "Prayer",
-    testimonyPanel: "Testimonies",
-    evangelismPanel: "Global Evangelism"
+    "panel-testimonies": "Testimonies",
+    "panel-donations": "Global Evangelism",
+    "panel-kids-corner": "Kids Corner"
 };
 
 const WORD_TAB_ORDER = ["bible", "message", "prayer"];
@@ -104,11 +105,11 @@ let currentIndex = 0;
 
 function escapeHtml(str) {
     return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
 }
 
 function getCurrentDateTimeStamp() {
@@ -132,7 +133,7 @@ function syncPanelGoldTitles() {
         const heading = panel.querySelector(".panel-header h2") || panel.querySelector("h2");
         if (heading) {
             heading.textContent = title;
-            heading.classList.add("glitter-gold-title");
+            heading.classList.add("panel-title-sole", "glitter-gold-title");
         }
     });
 }
@@ -393,6 +394,7 @@ function initSanctuaryPanels() {
     const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
     const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
 
+    // 1. PRIVATE PRAYER REQUESTS
     const prayerForm = document.getElementById("prayer-form");
     const prayerList = document.getElementById("prayer-list");
     const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
@@ -498,6 +500,7 @@ function initSanctuaryPanels() {
         renderPrayers();
     }
 
+    // 2. PUBLIC TESTIMONIES
     const testimonyForm = document.getElementById("testimony-form");
     const testimonyList = document.getElementById("testimony-list");
     const testimonyCountBadge = document.getElementById("testimony-count-badge");
@@ -574,14 +577,12 @@ function initSanctuaryPanels() {
         renderTestimonies();
     }
 
+    // 3. GLOBAL EVANGELISM
     const evTabs = document.querySelectorAll(".evangelism-tab[data-ev-tab]");
     const evViews = document.querySelectorAll(".evangelism-view[id^='ev-']");
     const evJumpBtns = document.querySelectorAll("[data-jump-tab]");
-    const evGiveForm = document.getElementById("evangelism-give-form");
-    const evCauseSelect = document.getElementById("ev-cause-select");
     const customInput = document.getElementById("custom-donation");
     const donateBtn = document.getElementById("donate-btn");
-    const donationFeedback = document.getElementById("donation-feedback");
 
     function activateEvangelismTab(tabId) {
         if (!tabId) return;
@@ -629,22 +630,9 @@ function initSanctuaryPanels() {
             }
         });
     }
-
-    if (evGiveForm && customInput && donationFeedback) {
-        evGiveForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const amount = customInput.value.trim();
-            const cause = evCauseSelect?.value || "Global Evangelism";
-            if (!amount || Number(amount) <= 0) return;
-
-            donationFeedback.hidden = false;
-            donationFeedback.textContent = `Thank you! Your voluntary pledge of ${amount} toward "${cause}" has been recorded.`;
-            evGiveForm.reset();
-            if (donateBtn) donateBtn.textContent = "Submit Voluntary Donation";
-        });
-    }
 }
 
+// 4. PREACHED SERMONS
 const SERMONS = [
     {
         id: "jesus-son-of-god",
