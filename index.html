@@ -12,7 +12,6 @@
     <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
-
 <!-- MAIN APP SHELL -->
 <div id="appShell" class="app-shell">
     <header class="top-nav">
@@ -90,17 +89,40 @@
                         <option value="fr">Bible: Français (LSG)</option>
                     </select>
                 </div>
-<div class="bible-gateway-bar">
-    <a
-        id="bibleGatewayLink"
-        href="https://www.biblegateway.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="kids-link-chip"
-    >
-        Read more on Bible Gateway ↗
-    </a>
-</div>
+
+                <div class="bible-gateway-bar">
+                    <select id="bibleGatewayVersionSelect" class="glass-select" aria-label="Bible Gateway Version">
+                        <optgroup label="English">
+                            <option value="KJV" selected>KJV (EN)</option>
+                            <option value="NIV">NIV (EN)</option>
+                            <option value="ESV">ESV (EN)</option>
+                            <option value="NLT">NLT (EN)</option>
+                        </optgroup>
+                        <optgroup label="More Translations (Bible Gateway)">
+                            <option value="RVR1909">RVR1909 (ES)</option>
+                            <option value="LSG">LSG (FR)</option>
+                            <option value="LUT">LUT (DE)</option>
+                            <option value="ARA">ARA (PT)</option>
+                            <option value="RUSV">RUSV (RU)</option>
+                            <option value="B21">B21 (CS)</option>
+                            <option value="ERV-AR">ERV-AR (AR)</option>
+                            <option value="CUV">CUV (ZH)</option>
+                            <option value="JLB">JLB (JA)</option>
+                            <option value="KLB">KLB (KO)</option>
+                            <option value="ASND">ASND (TL)</option>
+                        </optgroup>
+                    </select>
+                    <a
+                        id="bibleGatewayLink"
+                        href="https://www.biblegateway.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="kids-link-chip"
+                    >
+                        Read on Bible Gateway ↗
+                    </a>
+                </div>
+
                 <div id="chapterContent" class="body-copy chapter-scroll"></div>
             </div>
 

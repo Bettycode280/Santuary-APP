@@ -252,6 +252,48 @@ function getBibleVersionCode() {
     if (lang === "es") return "es-rvr1909";
     if (lang === "fr") return "fr-lsg";
     return "en-kjv";
+}const GATEWAY_LANG_DEFAULTS = {
+    en: "KJV",
+    es: "RVR1909",
+    fr: "LSG",
+    de: "LUT",
+    pt: "ARA",
+    ru: "RUSV",
+    cs: "B21",
+    ar: "ERV-AR",
+    zh: "CUV",
+    ja: "JLB",
+    ko: "KLB",
+    tl: "ASND"
+};
+
+function syncGatewayVersionWithLang() {
+    const bibleLangSelect = document.getElementById("bibleLangSelect");
+    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
+    if (!bibleLangSelect || !gatewayVersionSelect) return;
+
+    const mappedVersion = GATEWAY_LANG_DEFAULTS[bibleLangSelect.value];
+    if (mappedVersion) {
+        gatewayVersionSelect.value = mappedVersion;
+    }
+}
+
+function updateBibleGatewayLink() {
+    const bookSelect = document.getElementById("bookSelect");
+    const chapterSelect = document.getElementById("chapterSelect");
+    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
+    const linkEl = document.getElementById("bibleGatewayLink");
+    if (!bookSelect || !chapterSelect || !linkEl) return;
+
+    const bookName = bookSelect.selectedOptions[0]?.dataset.name || "Genesis";
+    const chapter = chapterSelect.value || "1";
+    const fallbackVersion = (typeof getBibleVersionCode === "function"
+        ? getBibleVersionCode().split("-")[1]
+        : "kjv") || "kjv";
+    const versionCode = (gatewayVersionSelect?.value || fallbackVersion).toUpperCase();
+
+    linkEl.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${bookName} ${chapter}`)}&version=${encodeURIComponent(versionCode)}`;
+    linkEl.textContent = "Read on Bible Gateway ↗";
 }
 
 function normalizeVerses(data) {
