@@ -271,24 +271,27 @@ body {
     font-size: 1.85rem !important;
     font-weight: 700 !important;
     line-height: 1.15;
-    letter-spacing: 0.015em;
-    color: var(--blue-deep) !important;
+    letter-spacing: 0.02em;
+    color: #fff3bd !important;
+    -webkit-text-fill-color: #fff3bd !important;
     background: linear-gradient(
-        135deg,
-        rgba(21, 66, 145, 0.22),
-        rgba(219, 234, 254, 0.58)
+        120deg,
+        #2b1e06 0%,
+        #6e4d0e 24%,
+        #d4af37 46%,
+        #fff4b8 51%,
+        #966b14 74%,
+        #231805 100%
     ) !important;
-    -webkit-text-fill-color: var(--blue-deep) !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    border-left: 3px solid var(--blue-royal);
+    border: 1.5px solid #e6c15a;
+    border-left: 4px solid #fff3bd;
     border-radius: 12px;
-    padding: 0.24rem 0.75rem;
+    padding: 0.28rem 0.8rem;
     margin: 0;
     box-shadow:
-        0 4px 14px rgba(9, 30, 71, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        0 6px 18px rgba(35, 24, 5, 0.35),
+        inset 0 1px 1px rgba(255, 244, 184, 0.65);
+    text-shadow: 0 1px 3px rgba(18, 12, 2, 0.75);
     filter: none !important;
 }
 #wordsPanel .panel-header {
