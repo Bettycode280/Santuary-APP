@@ -6,10 +6,12 @@
     --blue-edge: #1e59c2;
     --blue-muted: #1d3666;
     --gold-light: #fff3bd;
-    --glass-clear: rgba(255, 251, 234, 0.14);
-    --glass-card: rgba(255, 253, 244, 0.22);
-    --glass-menu: rgba(255, 249, 224, 0.94);
-    --glass-shine: rgba(255, 255, 255, 0.8);
+    --silver-glass: rgba(244, 248, 255, 0.28);
+    --silver-glass-strong: rgba(248, 251, 255, 0.42);
+    --silver-border: rgba(255, 255, 255, 0.72);
+    --glass-card: rgba(255, 253, 244, 0.26);
+    --glass-menu: rgba(247, 250, 255, 0.88);
+    --glass-shine: rgba(255, 255, 255, 0.85);
 }
 
 *,
@@ -32,88 +34,17 @@ body {
     padding: 24px 16px;
 }
 
-/* Page 1: Welcome Gate */
-.welcome-gate {
-    min-height: calc(100vh - 48px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-}
-
-.welcome-gate[hidden],
-.app-shell[hidden],
 .panels-layout > .glass-panel[hidden],
 .word-view[hidden],
 .kids-drawer[hidden],
 .collapsible-drawer[hidden],
-.evangelism-view[hidden] {
+.evangelism-view[hidden],
+.auth-backdrop[hidden],
+.auth-field-wrap[hidden],
+.auth-feedback[hidden] {
     display: none !important;
 }
 
-.welcome-card {
-    width: 100%;
-    max-width: 540px;
-    text-align: center;
-    background: linear-gradient(155deg, rgba(28, 22, 13, 0.9), rgba(11, 16, 30, 0.95));
-    backdrop-filter: blur(20px) saturate(145%);
-    -webkit-backdrop-filter: blur(20px) saturate(145%);
-    border: 1.5px solid rgba(59, 130, 246, 0.65);
-    border-top: 3px solid #d4af37;
-    border-radius: 26px;
-    padding: 2.5rem 1.85rem;
-    box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 244, 184, 0.25);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.15rem;
-}
-
-.welcome-badge {
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 0.32rem 0.85rem;
-    border-radius: 999px;
-    background: rgba(21, 66, 145, 0.42);
-    border: 1px solid rgba(96, 165, 250, 0.65);
-    color: #dbeafe;
-}
-
-.welcome-title {
-    font-size: clamp(2.1rem, 6vw, 3rem) !important;
-    line-height: 1.12;
-}
-
-.welcome-copy {
-    font-size: 0.96rem;
-    line-height: 1.65;
-    color: rgba(248, 245, 236, 0.86);
-    max-width: 440px;
-}
-
-.welcome-enter-btn {
-    width: 100%;
-    max-width: 290px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 0.95rem 1.4rem;
-    font-size: 1.02rem;
-    border-radius: 14px;
-    box-shadow: 0 10px 28px rgba(212, 175, 55, 0.32);
-}
-
-.welcome-sign {
-    font-size: 1.15rem;
-    line-height: 1;
-}
-
-/* Page 2: Main App Shell */
 .app-shell {
     max-width: 1120px;
     margin: 0 auto;
@@ -122,15 +53,16 @@ body {
     gap: 18px;
 }
 
+/* Top Bar with Nav Buttons + Three-Line / Dots Main Navigation */
 .top-nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-    background: var(--glass-clear);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border: 1.5px solid var(--blue-edge);
+    background: var(--silver-glass);
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    border: 1.5px solid var(--silver-border);
     border-radius: 20px;
     padding: 16px 22px;
     box-shadow:
@@ -154,7 +86,7 @@ body {
     font-size: 0.85rem;
     color: var(--blue-muted);
     margin-top: 3px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .nav-controls {
@@ -172,10 +104,10 @@ body {
     border-radius: 999px;
     cursor: pointer;
     color: var(--blue-deep);
-    background: var(--glass-card);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1.5px solid var(--blue-edge);
+    background: var(--silver-glass-strong);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--silver-border);
     box-shadow: inset 0 1px 0 var(--glass-shine);
     transition: all 0.2s ease;
 }
@@ -216,13 +148,13 @@ body {
     top: 48px;
     width: 248px;
     background: var(--glass-menu);
-    backdrop-filter: blur(18px) saturate(145%);
-    -webkit-backdrop-filter: blur(18px) saturate(145%);
-    border: 1.5px solid var(--blue-edge);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1.5px solid var(--silver-border);
     border-radius: 18px;
     padding: 12px;
     box-shadow:
-        0 18px 36px rgba(9, 30, 71, 0.24),
+        0 18px 36px rgba(9, 30, 71, 0.22),
         inset 0 1px 0 var(--glass-shine);
     z-index: 200;
     -webkit-transform: translateZ(0);
@@ -267,14 +199,6 @@ body {
     color: var(--gold-light);
 }
 
-.menu-welcome-link {
-    margin-top: 4px;
-    border-top: 1px solid rgba(30, 89, 194, 0.25);
-    border-radius: 0 0 12px 12px;
-    padding-top: 11px;
-    color: var(--blue-royal);
-}
-
 .menu-select,
 .glass-select {
     height: 36px;
@@ -283,8 +207,8 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--blue-deep);
-    background: var(--glass-card);
-    border: 1.5px solid var(--blue-edge);
+    background: var(--silver-glass-strong);
+    border: 1.5px solid var(--silver-border);
     cursor: pointer;
 }
 
@@ -308,14 +232,14 @@ body {
 
 .glass-panel {
     display: none;
-    background: var(--glass-clear);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border: 1.5px solid var(--blue-edge);
+    background: var(--silver-glass);
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    border: 1.5px solid var(--silver-border);
     border-radius: 22px;
     padding: 24px;
     box-shadow:
-        0 18px 40px rgba(9, 30, 71, 0.16),
+        0 18px 40px rgba(9, 30, 71, 0.15),
         inset 0 1px 1px var(--glass-shine);
 }
 
@@ -353,24 +277,24 @@ body {
     letter-spacing: 0.02em;
     background: linear-gradient(
         115deg,
-        #b8861b 0%,
+        #9e7012 0%,
         #fff4b8 22%,
         #d4af37 45%,
         #ffffff 52%,
         #e6c15a 72%,
-        #9e7012 100%
+        #8a5d0c 100%
     ) !important;
     background-size: 220% auto !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
-    filter: drop-shadow(0 2px 10px rgba(255, 224, 115, 0.42));
+    filter: drop-shadow(0 2px 8px rgba(9, 30, 71, 0.24));
 }
 
 #wordsPanel .panel-header {
     padding-bottom: 14px;
     margin-bottom: 18px;
-    border-bottom: 1.5px solid rgba(30, 89, 194, 0.35);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.55);
 }
 
 .word-view h3 {
@@ -394,8 +318,8 @@ body {
     font-weight: 600;
     cursor: pointer;
     color: var(--blue-deep);
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid var(--blue-edge);
+    background: var(--silver-glass-strong);
+    border: 1px solid var(--silver-border);
     transition: all 0.2s ease;
 }
 
@@ -420,7 +344,7 @@ body {
     color: var(--blue-deep);
     padding-bottom: 16px;
     margin-bottom: 16px;
-    border-bottom: 1px solid rgba(30, 89, 194, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
 }
 
 .reference {
@@ -447,8 +371,8 @@ body {
     overflow-y: auto;
     padding: 14px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(30, 89, 194, 0.35);
+    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid var(--silver-border);
 }
 
 .body-copy {
@@ -461,37 +385,41 @@ body {
     font-style: italic;
 }
 
-/* Smoked Gold Glass Panel + Royal Blue Hairline */
+/* Silver Transparent Glass Sanctuary Panels */
 .glass-panel.sanctuary-panel,
 .sanctuary-panel {
     display: block;
-    background: linear-gradient(145deg, rgba(32, 26, 16, 0.8), rgba(16, 14, 10, 0.9));
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(37, 99, 235, 0.55);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212, 175, 55, 0.25);
-    border-radius: 18px;
-    padding: 1.25rem;
+    background: linear-gradient(145deg, rgba(248, 251, 255, 0.34), rgba(226, 234, 248, 0.24));
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+        0 12px 34px rgba(9, 30, 71, 0.16),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    border-radius: 20px;
+    padding: 1.35rem;
     margin-bottom: 0.25rem;
-    color: #f8f5ec;
+    color: var(--blue-deep);
 }
 
 .badge-blue {
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    padding: 0.25rem 0.6rem;
+    padding: 0.25rem 0.65rem;
     border-radius: 999px;
-    background: rgba(30, 64, 175, 0.35);
-    border: 1px solid rgba(59, 130, 246, 0.65);
-    color: #bfdbfe;
+    background: rgba(21, 66, 145, 0.14);
+    border: 1px solid rgba(21, 66, 145, 0.35);
+    color: var(--blue-deep);
+    font-weight: 700;
 }
 
 .panel-subtitle {
     font-size: 0.88rem;
-    color: rgba(248, 245, 236, 0.78);
+    color: var(--blue-muted);
     margin: 0 0 1rem 0;
     line-height: 1.5;
+    font-weight: 500;
 }
 
 .sanctuary-form {
@@ -503,27 +431,32 @@ body {
 .sanctuary-form input,
 .sanctuary-form textarea {
     width: 100%;
-    background: rgba(12, 11, 9, 0.68);
-    border: 1px solid rgba(37, 99, 235, 0.48);
+    background: rgba(255, 255, 255, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
     border-radius: 12px;
     padding: 0.75rem 0.9rem;
-    color: #fff;
+    color: var(--blue-deep);
     font-family: inherit;
     font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.sanctuary-form input::placeholder,
+.sanctuary-form textarea::placeholder {
+    color: rgba(29, 54, 102, 0.72);
 }
 
 .sanctuary-form input:focus,
 .sanctuary-form textarea:focus {
     outline: none;
-    border-color: #d4af37;
+    background: rgba(255, 255, 255, 0.65);
+    border-color: var(--blue-royal);
 }
 
 #testimony-form {
     max-height: 290px;
     overflow-y: auto;
     padding-right: 6px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.7) rgba(12, 11, 9, 0.35);
 }
 
 #testimony-form textarea {
@@ -537,19 +470,20 @@ body {
     display: inline-block;
     text-align: center;
     text-decoration: none;
-    background: linear-gradient(135deg, #e6c15a, #b88924);
-    color: #120e07;
+    background: linear-gradient(135deg, #fff3bd, #e6c15a 55%, #c99420);
+    color: var(--blue-deep);
     font-weight: 700;
     font-size: 0.95rem;
     padding: 0.8rem 1rem;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.85);
     border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(9, 30, 71, 0.14);
     cursor: pointer;
     transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .btn-gold:hover {
-    opacity: 0.95;
+    opacity: 0.96;
 }
 
 .btn-gold:active {
@@ -557,10 +491,6 @@ body {
 }
 
 /* Sermons Panel */
-.sermons-panel {
-    border-color: rgba(212, 175, 55, 0.55);
-}
-
 .sermon-arrangement {
     display: grid;
     grid-template-columns: minmax(230px, 310px) minmax(0, 1fr);
@@ -569,8 +499,8 @@ body {
 }
 
 .sermon-rail {
-    background: rgba(12, 11, 9, 0.45);
-    border: 1px solid rgba(59, 130, 246, 0.4);
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.72);
     border-radius: 14px;
     padding: 0.65rem;
 }
@@ -582,33 +512,30 @@ body {
     max-height: 360px;
     overflow-y: auto;
     padding-right: 4px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.7) rgba(12, 11, 9, 0.35);
 }
 
 .sermon-nav-card {
     width: 100%;
     text-align: left;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(59, 130, 246, 0.35);
-    border-left: 3px solid rgba(212, 175, 55, 0.65);
+    background: rgba(255, 255, 255, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-left: 3px solid var(--blue-royal);
     border-radius: 10px;
     padding: 0.7rem 0.8rem;
-    color: #f8f5ec;
+    color: var(--blue-deep);
     cursor: pointer;
     transition: all 0.18s ease;
 }
 
 .sermon-nav-card:hover {
-    background: rgba(37, 99, 235, 0.18);
-    border-color: rgba(212, 175, 55, 0.75);
+    background: rgba(255, 255, 255, 0.58);
 }
 
 .sermon-nav-card.active {
-    background: linear-gradient(135deg, rgba(230, 193, 90, 0.22), rgba(21, 66, 145, 0.35));
-    border-color: #d4af37;
-    border-left-color: #f9df8c;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    background: var(--blue-royal);
+    border-color: var(--blue-royal);
+    border-left-color: var(--gold-light);
+    color: var(--gold-light);
 }
 
 .sermon-nav-date {
@@ -617,7 +544,7 @@ body {
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #e6c15a;
+    opacity: 0.88;
     margin-bottom: 0.2rem;
 }
 
@@ -625,26 +552,24 @@ body {
     display: block;
     font-size: 0.92rem;
     font-weight: 700;
-    color: #fff8de;
     line-height: 1.3;
 }
 
 .sermon-nav-refs {
     display: block;
     font-size: 0.76rem;
-    color: #93c5fd;
+    opacity: 0.85;
     margin-top: 0.25rem;
 }
 
 .sermon-stage {
-    background: rgba(12, 11, 9, 0.52);
-    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: rgba(255, 255, 255, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.75);
     border-radius: 14px;
     padding: 1rem 1.1rem;
     max-height: 410px;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.7) rgba(12, 11, 9, 0.35);
+    color: var(--blue-deep);
 }
 
 .sermon-stage-head {
@@ -655,22 +580,23 @@ body {
     gap: 0.5rem;
     padding-bottom: 0.65rem;
     margin-bottom: 0.75rem;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
 }
 
 .sermon-date-pill {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #f3d27a;
-    background: rgba(212, 175, 55, 0.14);
-    border: 1px solid rgba(212, 175, 55, 0.45);
+    color: var(--blue-deep);
+    background: rgba(255, 243, 189, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.85);
     padding: 0.25rem 0.65rem;
     border-radius: 999px;
 }
 
 .sermon-speaker-pill {
     font-size: 0.8rem;
-    color: #bfdbfe;
+    font-weight: 600;
+    color: var(--blue-royal);
 }
 
 .sermon-stage-title {
@@ -678,7 +604,7 @@ body {
     font-size: 1.65rem;
     font-weight: 700;
     line-height: 1.2;
-    color: #fff6d6;
+    color: var(--blue-deep);
     margin-bottom: 0.75rem;
 }
 
@@ -691,10 +617,10 @@ body {
 
 .scripture-chip {
     font-size: 0.76rem;
-    font-weight: 600;
-    color: #dbeafe;
-    background: rgba(37, 99, 235, 0.22);
-    border: 1px solid rgba(59, 130, 246, 0.55);
+    font-weight: 700;
+    color: var(--blue-deep);
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     padding: 0.24rem 0.6rem;
     border-radius: 8px;
 }
@@ -705,12 +631,12 @@ body {
     gap: 0.75rem;
     font-size: 0.94rem;
     line-height: 1.62;
-    color: #f3efe6;
+    color: var(--blue-deep);
 }
 
 .sermon-point {
-    background: rgba(255, 255, 255, 0.04);
-    border-left: 3px solid #2563eb;
+    background: rgba(255, 255, 255, 0.36);
+    border-left: 3px solid var(--blue-royal);
     border-radius: 10px;
     padding: 0.7rem 0.85rem;
 }
@@ -718,7 +644,7 @@ body {
 .sermon-point h4 {
     font-size: 0.92rem;
     font-weight: 700;
-    color: #f3d27a;
+    color: var(--blue-deep);
     margin-bottom: 0.25rem;
 }
 
@@ -726,7 +652,7 @@ body {
     display: inline-block;
     font-size: 0.76rem;
     font-weight: 700;
-    color: #93c5fd;
+    color: var(--blue-royal);
     margin-bottom: 0.35rem;
 }
 
@@ -734,10 +660,10 @@ body {
     margin-top: 0.75rem;
     padding: 0.75rem 0.9rem;
     border-radius: 10px;
-    background: rgba(212, 175, 55, 0.1);
-    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(255, 255, 255, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.82);
     font-style: italic;
-    color: #fff6d6;
+    color: var(--blue-deep);
 }
 
 /* Collapsible Drawer Navigation Inside Panels */
@@ -750,10 +676,10 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(21, 66, 145, 0.28);
-    border: 1px solid rgba(59, 130, 246, 0.6);
-    color: #f8f5ec;
-    font-weight: 600;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    color: var(--blue-deep);
+    font-weight: 700;
     font-size: 0.9rem;
     padding: 0.7rem 0.95rem;
     border-radius: 12px;
@@ -762,14 +688,12 @@ body {
 }
 
 .drawer-toggle-btn:hover {
-    background: rgba(21, 66, 145, 0.45);
-    border-color: #d4af37;
+    background: rgba(255, 255, 255, 0.62);
 }
 
 .drawer-count {
-    background: rgba(212, 175, 55, 0.2);
-    border: 1px solid rgba(212, 175, 55, 0.55);
-    color: #f3d27a;
+    background: var(--blue-royal);
+    color: var(--gold-light);
     font-size: 0.78rem;
     font-weight: 700;
     padding: 0.18rem 0.55rem;
@@ -779,7 +703,7 @@ body {
 .collapsible-drawer {
     margin-top: 0.75rem;
     padding-top: 0.65rem;
-    border-top: 1px solid rgba(212, 175, 55, 0.22);
+    border-top: 1px solid rgba(255, 255, 255, 0.55);
 }
 
 /* Testimonies Grid & Cards */
@@ -791,8 +715,8 @@ body {
 }
 
 .testimony-feed-wrapper {
-    background: rgba(12, 11, 9, 0.42);
-    border: 1px solid rgba(59, 130, 246, 0.42);
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.72);
     border-radius: 16px;
     padding: 0.85rem;
 }
@@ -805,21 +729,21 @@ body {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #e6c15a;
+    color: var(--blue-deep);
     padding-bottom: 0.55rem;
     margin-bottom: 0.65rem;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
 }
 
 .testimony-glass-card {
-    background: linear-gradient(135deg, rgba(255, 248, 220, 0.09), rgba(21, 66, 145, 0.14));
+    background: rgba(255, 255, 255, 0.42);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(59, 130, 246, 0.45);
-    border-left: 3px solid #d4af37;
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    border-left: 3px solid var(--blue-royal);
     border-radius: 14px;
     padding: 0.85rem 0.95rem;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 18px rgba(9, 30, 71, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     flex-shrink: 0;
 }
 
@@ -835,7 +759,7 @@ body {
 .testimony-card-title {
     font-size: 0.96rem;
     font-weight: 700;
-    color: #fff6d6;
+    color: var(--blue-deep);
 }
 
 .testimony-meta-row {
@@ -848,17 +772,16 @@ body {
 
 .meta-pill {
     font-size: 0.74rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.18rem 0.55rem;
     border-radius: 999px;
-    background: rgba(12, 11, 9, 0.5);
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    color: #f3d27a;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    color: var(--blue-deep);
 }
 
 .meta-pill-blue {
-    border-color: rgba(59, 130, 246, 0.55);
-    color: #bfdbfe;
+    color: var(--blue-royal);
 }
 
 .testimony-glass-scroll {
@@ -866,11 +789,11 @@ body {
     overflow-y: auto;
     padding: 0.55rem 0.65rem;
     border-radius: 10px;
-    background: rgba(12, 11, 9, 0.42);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.65);
     font-size: 0.9rem;
     line-height: 1.52;
-    color: #f5f1e6;
+    color: var(--blue-deep);
     white-space: pre-wrap;
     word-break: break-word;
 }
@@ -888,13 +811,12 @@ body {
     overflow-y: auto;
     padding-right: 6px;
     margin-top: 0.5rem;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.7) rgba(12, 11, 9, 0.35);
 }
 
 .feed-card {
-    background: rgba(255, 255, 255, 0.04);
-    border-left: 3px solid #2563eb;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-left: 3px solid var(--blue-royal);
     border-radius: 10px;
     padding: 0.75rem 0.9rem;
     flex-shrink: 0;
@@ -904,7 +826,8 @@ body {
     display: flex;
     justify-content: space-between;
     font-size: 0.8rem;
-    color: #e6c15a;
+    font-weight: 700;
+    color: var(--blue-royal);
     margin-bottom: 0.3rem;
 }
 
@@ -913,7 +836,7 @@ body {
     margin: 0;
     font-size: 0.9rem;
     line-height: 1.45;
-    color: #f3efe6;
+    color: var(--blue-deep);
     max-height: 110px;
     overflow-y: auto;
     padding-right: 4px;
@@ -930,28 +853,25 @@ body {
 }
 
 .pray-count-btn {
-    background: rgba(37, 99, 235, 0.2);
-    border: 1px solid rgba(59, 130, 246, 0.5);
-    color: #dbeafe;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    color: var(--blue-deep);
     font-size: 0.78rem;
+    font-weight: 700;
     padding: 0.3rem 0.65rem;
     border-radius: 8px;
     cursor: pointer;
 }
 
 .remove-item-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    color: rgba(248, 245, 236, 0.8);
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    color: var(--blue-muted);
     font-size: 0.75rem;
+    font-weight: 600;
     padding: 0.3rem 0.65rem;
     border-radius: 8px;
     cursor: pointer;
-}
-
-.remove-item-btn:hover {
-    border-color: #f3d27a;
-    color: #f3d27a;
 }
 
 /* Global Evangelism */
@@ -959,8 +879,9 @@ body {
     margin: 0 0 1rem 0;
     padding: 0.85rem 1rem;
     border-radius: 12px;
-    background: rgba(21, 66, 145, 0.18);
-    border-left: 3px solid #d4af37;
+    background: rgba(255, 255, 255, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-left: 3px solid var(--blue-royal);
 }
 
 .evangelism-verse p {
@@ -969,7 +890,8 @@ body {
     font-size: 1.15rem;
     font-style: italic;
     line-height: 1.45;
-    color: #fff6d6;
+    color: var(--blue-deep);
+    font-weight: 600;
 }
 
 .evangelism-verse cite {
@@ -979,7 +901,7 @@ body {
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: #e6c15a;
+    color: var(--blue-royal);
 }
 
 .evangelism-nav {
@@ -988,17 +910,17 @@ body {
     gap: 0.45rem;
     padding: 0.3rem;
     border-radius: 14px;
-    background: rgba(12, 11, 9, 0.55);
-    border: 1px solid rgba(59, 130, 246, 0.45);
+    background: rgba(255, 255, 255, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.75);
     margin-bottom: 0.9rem;
 }
 
 .evangelism-tab {
     background: transparent;
     border: 1px solid transparent;
-    color: rgba(248, 245, 236, 0.8);
+    color: var(--blue-deep);
     font-size: 0.84rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.55rem 0.5rem;
     border-radius: 10px;
     cursor: pointer;
@@ -1006,15 +928,12 @@ body {
 }
 
 .evangelism-tab:hover {
-    color: #fff;
-    background: rgba(37, 99, 235, 0.2);
+    background: rgba(255, 255, 255, 0.48);
 }
 
 .evangelism-tab.active {
-    background: linear-gradient(135deg, rgba(230, 193, 90, 0.24), rgba(37, 99, 235, 0.35));
-    border-color: rgba(212, 175, 55, 0.7);
-    color: #f9df8c;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    background: var(--blue-royal);
+    color: var(--gold-light);
 }
 
 .evangelism-view {
@@ -1033,9 +952,8 @@ body {
 }
 
 .ev-glass-card {
-    background: linear-gradient(145deg, rgba(255, 248, 220, 0.08), rgba(21, 66, 145, 0.16));
-    border: 1px solid rgba(59, 130, 246, 0.5);
-    border-top: 2px solid #d4af37;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
     border-radius: 14px;
     padding: 1rem;
 }
@@ -1046,21 +964,21 @@ body {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #93c5fd;
+    color: var(--blue-royal);
     margin-bottom: 0.35rem;
 }
 
 .ev-glass-card h3 {
     font-size: 1.02rem;
     font-weight: 700;
-    color: #fff6d6;
+    color: var(--blue-deep);
     margin-bottom: 0.4rem;
 }
 
 .ev-glass-card p {
     font-size: 0.88rem;
     line-height: 1.55;
-    color: rgba(248, 245, 236, 0.86);
+    color: var(--blue-muted);
 }
 
 .evangelism-focus-list {
@@ -1076,33 +994,33 @@ body {
     display: flex;
     flex-direction: column;
     gap: 0.22rem;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(59, 130, 246, 0.45);
-    border-left: 3px solid #d4af37;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-left: 3px solid var(--blue-royal);
     border-radius: 10px;
     padding: 0.65rem 0.8rem;
     font-size: 0.86rem;
     line-height: 1.45;
-    color: #f8f5ec;
+    color: var(--blue-deep);
 }
 
 .evangelism-focus-list li strong {
-    color: #f3d27a;
+    color: var(--blue-deep);
 }
 
 .ev-input-label {
     font-size: 0.82rem;
-    font-weight: 600;
-    color: #e6c15a;
+    font-weight: 700;
+    color: var(--blue-deep);
 }
 
 .evangelism-next-btn {
     margin-top: 0.5rem;
-    background: rgba(37, 99, 235, 0.22);
-    border: 1px solid rgba(59, 130, 246, 0.6);
-    color: #dbeafe;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    color: var(--blue-deep);
     font-size: 0.84rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.55rem 0.85rem;
     border-radius: 10px;
     cursor: pointer;
@@ -1110,16 +1028,11 @@ body {
 }
 
 .evangelism-next-btn:hover {
-    background: rgba(37, 99, 235, 0.38);
-    border-color: #d4af37;
-    color: #fff3bd;
+    background: var(--blue-royal);
+    color: var(--gold-light);
 }
 
 /* Kids Corner */
-.kids-corner-panel {
-    border-color: rgba(212, 175, 55, 0.58);
-}
-
 .kids-launch-btn {
     width: 100%;
     display: flex;
@@ -1128,7 +1041,6 @@ body {
     gap: 10px;
     padding: 0.85rem 1.05rem;
     border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.24);
 }
 
 .kids-status-pill {
@@ -1136,15 +1048,15 @@ body {
     font-weight: 700;
     padding: 0.22rem 0.6rem;
     border-radius: 999px;
-    background: rgba(18, 14, 7, 0.85);
-    color: #fff3bd;
+    background: var(--blue-royal);
+    color: var(--gold-light);
     letter-spacing: 0.03em;
 }
 
 .kids-drawer {
     margin-top: 0.85rem;
     padding-top: 0.85rem;
-    border-top: 1px solid rgba(212, 175, 55, 0.28);
+    border-top: 1px solid rgba(255, 255, 255, 0.55);
 }
 
 .kids-grid {
@@ -1158,25 +1070,23 @@ body {
     flex-direction: column;
     justify-content: space-between;
     gap: 0.55rem;
-    background: linear-gradient(150deg, rgba(255, 248, 220, 0.1), rgba(21, 66, 145, 0.2));
+    background: rgba(255, 255, 255, 0.42);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(59, 130, 246, 0.5);
-    border-top: 2px solid #d4af37;
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
     border-radius: 14px;
     padding: 0.9rem;
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.18s ease;
 }
 
 .kids-card:hover {
     transform: translateY(-2px);
-    border-color: #d4af37;
 }
 
 .kids-card h3 {
     font-size: 0.98rem;
     font-weight: 700;
-    color: #fff6d6;
+    color: var(--blue-deep);
 }
 
 .kids-link-chip {
@@ -1186,17 +1096,139 @@ body {
     text-decoration: none;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #fff3bd;
-    background: rgba(21, 66, 145, 0.42);
-    border: 1px solid rgba(212, 175, 55, 0.55);
+    color: var(--blue-deep);
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.9);
     border-radius: 10px;
     padding: 0.5rem 0.7rem;
     transition: background 0.18s ease, color 0.18s ease;
 }
 
 .kids-link-chip:hover {
-    background: linear-gradient(135deg, #e6c15a, #b88924);
-    color: #120e07;
+    background: var(--blue-royal);
+    color: var(--gold-light);
+}
+
+/* Silver Transparent Glass Account Modal */
+.auth-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(255, 243, 189, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.auth-glass-card {
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(145deg, rgba(252, 254, 255, 0.78), rgba(226, 234, 248, 0.68));
+    backdrop-filter: blur(20px) saturate(155%);
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 22px;
+    padding: 1.35rem 1.25rem;
+    box-shadow:
+        0 20px 44px rgba(9, 30, 71, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    color: var(--blue-deep);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.auth-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.auth-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    color: var(--blue-deep);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-close-btn:hover {
+    background: var(--blue-royal);
+    color: var(--gold-light);
+}
+
+.auth-heading {
+    font-size: 1.65rem !important;
+}
+
+.auth-sub {
+    margin-bottom: 0;
+}
+
+.auth-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    padding: 0.28rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+}
+
+.auth-mode-btn {
+    padding: 0.52rem 0.65rem;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--blue-deep);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.auth-mode-btn.active {
+    background: var(--blue-royal);
+    color: var(--gold-light);
+}
+
+.auth-field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.auth-feedback {
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.5rem 0.7rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    color: var(--blue-deep);
+}
+
+.auth-guest-link {
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    color: var(--blue-deep);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 0.62rem 0.9rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.auth-guest-link:hover {
+    background: rgba(255, 255, 255, 0.72);
 }
 
 /* Mobile Touch & Hit-Testing Fix */
@@ -1212,13 +1244,16 @@ body {
 .kids-launch-btn,
 .kids-link-chip,
 .pray-count-btn,
-.remove-item-btn {
+.remove-item-btn,
+.auth-mode-btn,
+.auth-close-btn,
+.auth-guest-link {
     position: relative;
     z-index: 10;
     -webkit-transform: translateZ(0);
     transform: translateZ(0);
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(212, 175, 55, 0.35);
+    -webkit-tap-highlight-color: rgba(255, 255, 255, 0.4);
     cursor: pointer;
 }
 

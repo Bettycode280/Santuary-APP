@@ -353,6 +353,12 @@ function initBibleReader() {
 async function initApp() {
     syncPanelGoldTitles();
 
+    const wordsPanel = document.getElementById("wordsPanel");
+    if (wordsPanel) {
+        wordsPanel.classList.add("active");
+        wordsPanel.removeAttribute("hidden");
+    }
+
     const mainMenuBtn = document.getElementById("mainMenuBtn");
     const mainNavMenu = document.getElementById("mainNavMenu");
 
@@ -867,59 +873,169 @@ function initSermonsPanel() {
     renderStage(SERMONS[0]);
 }
 
-function setGlorywheelPage(page) {
-    const welcomeGate = document.getElementById("welcomeGate");
-    const appShell = document.getElementById("appShell");
-    const showMain = page === "main";
+const AUTH_USERS_KEY = "glorywheel_demo_users_v1";
+const AUTH_SESSION_KEY = "glorywheel_active_user_v1";
 
-    if (welcomeGate) {
-        welcomeGate.hidden = showMain;
-        if (showMain) {
-            welcomeGate.setAttribute("hidden", "");
-            welcomeGate.style.display = "none";
-        } else {
-            welcomeGate.removeAttribute("hidden");
-            welcomeGate.style.display = "flex";
+function initAuthModal() {
+    const modal = document.getElementById("authModal");
+    const form = document.getElementById("authForm");
+    const tabLogin = document.getElementById("tabLoginBtn");
+    const tabSignup = document.getElementById("tabSignupBtn");
+    const nameWrap = document.getElementById("authNameFieldWrap");
+    const nameInput = document.getElementById("authNameInput");
+    const emailInput = document.getElementById("authEmailInput");
+    const passwordInput = document.getElementById("authPasswordInput");
+    const submitBtn = document.getElementById("authSubmitBtn");
+    const subtitle = document.getElementById("authSubtitle");
+    const feedback = document.getElementById("authFeedback");
+    const menuAuthBtn = document.getElementById("openAuthMenuBtn");
+
+    if (!modal || !form) return;
+
+    let mode = "login";
+
+    function syncSessionLabel() {
+        if (!menuAuthBtn) return;
+        try {
+            const session = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
+            menuAuthBtn.textContent = session?.name
+                ? `Signed in · ${session.name}`
+                : "Log In / Create Account";
+        } catch {
+            menuAuthBtn.textContent = "Log In / Create Account";
         }
     }
 
-    if (appShell) {
-        appShell.hidden = !showMain;
-        if (showMain) {
-            appShell.removeAttribute("hidden");
-            appShell.style.display = "block";
+    function setFeedback(msg) {
+        if (!feedback) return;
+        if (!msg) {
+            feedback.textContent = "";
+            feedback.hidden = true;
+            feedback.setAttribute("hidden", "");
         } else {
-            appShell.setAttribute("hidden", "");
-            appShell.style.display = "none";
+            feedback.textContent = msg;
+            feedback.hidden = false;
+            feedback.removeAttribute("hidden");
         }
     }
 
-    if (showMain) {
-        selectMainPanel("wordsPanel");
-    } else {
+    function setMode(nextMode) {
+        mode = nextMode === "signup" ? "signup" : "login";
+        const isSignup = mode === "signup";
+
+        tabLogin?.classList.toggle("active", !isSignup);
+        tabLogin?.setAttribute("aria-selected", String(!isSignup));
+        tabSignup?.classList.toggle("active", isSignup);
+        tabSignup?.setAttribute("aria-selected", String(isSignup));
+
+        if (nameWrap) {
+            nameWrap.hidden = !isSignup;
+            if (isSignup) nameWrap.removeAttribute("hidden");
+            else nameWrap.setAttribute("hidden", "");
+        }
+
+        if (passwordInput) {
+            passwordInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+        }
+        if (submitBtn) {
+            submitBtn.textContent = isSignup ? "Create Account" : "Log In";
+        }
+        if (subtitle) {
+            subtitle.textContent = isSignup
+                ? "Create a new Glorywheel profile to save your preferences."
+                : "Sign in to access your Glorywheel profile.";
+        }
+        setFeedback("");
+    }
+
+    function openModal(initialMode = "login") {
+        setMode(initialMode);
+        modal.hidden = false;
+        modal.removeAttribute("hidden");
+        modal.setAttribute("aria-hidden", "false");
         setMenuOpen(false);
     }
 
-    window.scrollTo({ top: 0, behavior: "instant" });
-}
+    function closeModal() {
+        modal.hidden = true;
+        modal.setAttribute("hidden", "");
+        modal.setAttribute("aria-hidden", "true");
+        setFeedback("");
+    }
 
-function initWelcomeGate() {
-    document.addEventListener("click", (event) => {
-        if (event.target.closest("#enterAppBtn")) {
-            event.preventDefault();
-            setGlorywheelPage("main");
-        } else if (event.target.closest("#backToWelcomeBtn")) {
-            event.preventDefault();
-            setGlorywheelPage("welcome");
+    tabLogin?.addEventListener("click", () => setMode("login"));
+    tabSignup?.addEventListener("click", () => setMode("signup"));
+
+    document.addEventListener("click", (e) => {
+        if (e.target.closest("#openAuthMenuBtn")) {
+            e.preventDefault();
+            openModal("login");
+        } else if (e.target.closest("#closeAuthModalBtn") || e.target.closest("#authGuestBtn")) {
+            e.preventDefault();
+            closeModal();
+        } else if (e.target === modal) {
+            closeModal();
         }
     });
-}
 
-initWelcomeGate();
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = emailInput?.value.trim().toLowerCase() || "";
+        const password = passwordInput?.value || "";
+        const name = nameInput?.value.trim() || "";
+
+        if (!email || !email.includes("@")) {
+            setFeedback("Please enter a valid email address.");
+            return;
+        }
+        if (password.length < 6) {
+            setFeedback("Password must be at least 6 characters.");
+            return;
+        }
+
+        let users = [];
+        try {
+            users = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]");
+            if (!Array.isArray(users)) users = [];
+        } catch {
+            users = [];
+        }
+
+        if (mode === "signup") {
+            if (!name) {
+                setFeedback("Please enter your name to create an account.");
+                return;
+            }
+            if (users.some(u => u.email === email)) {
+                setFeedback("An account with this email already exists. Switch to Log In.");
+                return;
+            }
+            users.push({ name, email, password });
+            localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+            localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ name, email }));
+            syncSessionLabel();
+            setFeedback(`Account created for ${name}.`);
+            setTimeout(closeModal, 450);
+        } else {
+            const matched = users.find(u => u.email === email && u.password === password);
+            if (!matched) {
+                setFeedback("No matching account found. Try Create Account first.");
+                return;
+            }
+            localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ name: matched.name, email: matched.email }));
+            syncSessionLabel();
+            setFeedback(`Welcome back, ${matched.name}.`);
+            setTimeout(closeModal, 450);
+        }
+    });
+
+    syncSessionLabel();
+}
 
 try { initApp(); } catch (err) { console.error("initApp error:", err); }
 try { initSanctuaryPanels(); } catch (err) { console.error("initSanctuaryPanels error:", err); }
 try { initSermonsPanel(); } catch (err) { console.error("initSermonsPanel error:", err); }
+try { initAuthModal(); } catch (err) { console.error("initAuthModal error:", err); }
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

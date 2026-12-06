@@ -9,27 +9,12 @@
     <meta name="apple-mobile-web-app-title" content="Glorywheel">
     <title>Glorywheel — Word, Prayer, Sermons &amp; Global Mission</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
-<!-- PAGE 1: WELCOME TO GLORYWHEEL -->
-<section id="welcomeGate" class="welcome-gate" aria-label="Welcome to Glorywheel">
-    <div class="welcome-card">
-        <span class="welcome-badge">Welcome · Page 1 of 2</span>
-        <h1 class="welcome-title glitter-gold-title">Welcome to Glorywheel</h1>
-        <p class="welcome-copy">
-            Step into the main sanctuary for multilingual Scripture, daily encouragement, preached sermons, private prayer, testimonies, global evangelism, and Kids Corner.
-        </p>
-        <button type="button" id="enterAppBtn" class="btn-gold welcome-enter-btn" aria-label="Open Main App">
-            <span>Enter Main App</span>
-            <span class="welcome-sign" aria-hidden="true">→</span>
-        </button>
-    </div>
-</section>
-
-<!-- PAGE 2: MAIN APP SHELL (SINGLE HIDDEN NAVIGATION) -->
-<div id="appShell" class="app-shell" hidden>
+<!-- MAIN APP SHELL -->
+<div id="appShell" class="app-shell">
     <header class="top-nav">
         <div class="brand-wrap">
             <h1 class="brand">Glorywheel</h1>
@@ -69,8 +54,9 @@
                         <option value="fr">Français (LSG)</option>
                     </select>
 
-                    <button type="button" id="backToWelcomeBtn" class="menu-choice menu-welcome-link">
-                        ← Welcome Screen
+                    <div class="menu-section-title">Account</div>
+                    <button type="button" id="openAuthMenuBtn" class="menu-choice">
+                        Log In / Create Account
                     </button>
                 </nav>
             </div>
@@ -347,6 +333,53 @@
     </main>
 </div>
 
-<script src="app.js?v=7"></script>
+<!-- SILVER TRANSPARENT GLASS ACCOUNT MODAL (LOG IN / CREATE ACCOUNT) -->
+<div id="authModal" class="auth-backdrop" hidden aria-hidden="true">
+    <div class="auth-glass-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="auth-top-bar">
+            <span class="badge-blue">Glorywheel Account</span>
+            <button type="button" id="closeAuthModalBtn" class="auth-close-btn" aria-label="Close Account Modal">✕</button>
+        </div>
+
+        <h2 id="authModalTitle" class="panel-title-sole glitter-gold-title auth-heading">Member Sanctuary</h2>
+        <p id="authSubtitle" class="panel-subtitle auth-sub">Sign in to your account or create a new one.</p>
+
+        <div class="auth-mode-switch" role="tablist" aria-label="Account Mode">
+            <button type="button" id="tabLoginBtn" class="auth-mode-btn active" role="tab" aria-selected="true" data-auth-mode="login">
+                Log In
+            </button>
+            <button type="button" id="tabSignupBtn" class="auth-mode-btn" role="tab" aria-selected="false" data-auth-mode="signup">
+                Create Account
+            </button>
+        </div>
+
+        <form id="authForm" class="sanctuary-form" novalidate>
+            <div id="authNameFieldWrap" class="auth-field-wrap" hidden>
+                <label for="authNameInput" class="ev-input-label">Full Name</label>
+                <input type="text" id="authNameInput" placeholder="e.g., Grace O." autocomplete="name" />
+            </div>
+
+            <div class="auth-field-wrap">
+                <label for="authEmailInput" class="ev-input-label">Email Address</label>
+                <input type="email" id="authEmailInput" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+
+            <div class="auth-field-wrap">
+                <label for="authPasswordInput" class="ev-input-label">Password</label>
+                <input type="password" id="authPasswordInput" placeholder="At least 6 characters" autocomplete="current-password" required />
+            </div>
+
+            <p id="authFeedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
+
+            <button type="submit" id="authSubmitBtn" class="btn-gold">Log In</button>
+        </form>
+
+        <button type="button" id="authGuestBtn" class="auth-guest-link">
+            Continue as Guest
+        </button>
+    </div>
+</div>
+
+<script src="app.js?v=8"></script>
 </body>
 </html>
