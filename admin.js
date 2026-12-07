@@ -14,12 +14,10 @@ import {
   updateDoc,
   deleteDoc,
   onSnapshot,
-  query,
-  orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-// Paste your exact Sanctuary-App Web config from Firebase Console
+// Paste your FULL Sanctuary-App Web config from Firebase Console -> Project Settings
 const firebaseConfig = {
   apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
   authDomain: "santuary-app.firebaseapp.com",
@@ -27,59 +25,54 @@ const firebaseConfig = {
   storageBucket: "santuary-app.firebasestorage.app",
   messagingSenderId: "237324961926",
   appId: "1:237324961926:web:e842c4d073d5b682722907",
+  measurementId: "G-HR49HZJH4P"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-// DOM elements
+
+// DOM elements matched to admin.html
 const loginBox = document.getElementById("mc-login-box");
 const dashboardBox = document.getElementById("mc-dashboard");
 const loginForm = document.getElementById("mc-login-form");
 const authStatus = document.getElementById("mc-auth-status");
-const logoutBtn = document.getElementById("mc-logout-btn");
+const signOutBtn = document.getElementById("mc-sign-out-btn");
+const refreshBtn = document.getElementById("mc-refresh-btn");
 const submitBtn = loginForm?.querySelector('button[type="submit"]');
 
-const prayerFeedEl = document.getElementById("mc-prayer-feed");
-const appointmentsListEl = document.getElementById("mc-appointments-list");
-const membersListEl = document.getElementById("mc-members-list");
+const statApptsEl = document.getElementById("stat-appts");
+const statPrayersEl = document.getElementById("stat-prayers");
+const statMembersEl = document.getElementById("stat-members");
+const alertBannerEl = document.getElementById("mc-alert-banner");
+
+const liveFeedEl = document.getElementById("mc-live-feed");
+const appointmentListEl = document.getElementById("mc-appointment-list");
+const quickSlotsEl = document.getElementById("mc-quick-slots");
+const customDayEl = document.getElementById("mc-custom-day");
+const customTimeEl = document.getElementById("mc-custom-time");
+const selectedSlotLabelEl = document.getElementById("mc-selected-slot-label");
+
+const memberForm = document.getElementById("mc-member-form");
+const memberStatusEl = document.getElementById("mc-member-status");
 const memberSearchEl = document.getElementById("mc-member-search");
-const addMemberForm = document.getElementById("mc-add-member-form");
+const memberSearchBtn = document.getElementById("mc-member-search-btn");
+const messageBoxEl = document.getElementById("mc-message-box");
+const memberListEl = document.getElementById("mc-member-list");
 
 let unsubscribers = [];
+let allPrayers = [];
+let allAppointments = [];
 let allMembers = [];
+let selectedSlot = "Tue · 10:00 AM";
 
 function withTimeout(promise, ms = 12000) {
   return Promise.race([
     promise,
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Sign-in timed out. Check network or Firebase settings.")), ms)
+      setTimeout(() => reject(new Error("Sign-in timed out. Check network or Firebase config.")), ms)
     )
   ]);
-}
-
-function unsubscribeAllFeeds() {
-  unsubscribers.forEach((unsub) => {
-    try {
-      unsub();
-    } catch (_) {
-      // Ignore cleanup errors on already-closed listeners
-    }
-  });
-  unsubscribers = [];
-  allMembers = [];
-}
-
-function showLoginScreen(message = "") {
-  if (dashboardBox) dashboardBox.hidden = true;
-  if (loginBox) loginBox.hidden = false;
-  if (authStatus && message) authStatus.textContent = message;
-}
-
-function showDashboard(email = "") {
-  if (loginBox) loginBox.hidden = true;
-  if (dashboardBox) dashboardBox.hidden = false;
-  if (authStatus) authStatus.textContent = email ? `Signed in as ${email}` : "";
 }
 
 function escapeHtml(value = "") {
@@ -91,7 +84,68 @@ function escapeHtml(value = "") {
     .replaceAll("'", "&#39;");
 }
 
-// Sign-in handler with timeout and double-submit guard
+function toMillis(ts) {
+  if (!ts) return 0;
+  if (typeof ts.toMillis === "function") return ts.toMillis();
+  if (typeof ts.seconds === "number") return ts.seconds * 1000;
+  const parsed = Date.parse(ts);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function unsubscribeAllFeeds() {
+  unsubscribers.forEach((unsub) => {
+    try {
+      unsub();
+    } catch (_) {}
+  });
+  unsubscribers = [];
+  allPrayers = [];
+  allAppointments = [];
+  allMembers = [];
+}
+
+function showLoginScreen(message = "") {
+  if (dashboardBox) dashboardBox.hidden = true;
+  if (loginBox) loginBox.hidden = false;
+  if (signOutBtn) signOutBtn.hidden = true;
+  if (authStatus && message) authStatus.textContent = message;
+}
+
+function showDashboard(email = "") {
+  if (loginBox) loginBox.hidden = true;
+  if (dashboardBox) dashboardBox.hidden = false;
+  if (signOutBtn) signOutBtn.hidden = false;
+  if (authStatus) authStatus.textContent = email ? `Signed in as ${email}` : "";
+}
+
+// Slot selection for appointment rescheduling
+function setSelectedSlot(slotText) {
+  selectedSlot = slotText;
+  if (selectedSlotLabelEl) {
+    selectedSlotLabelEl.textContent = `Selected: ${slotText}`;
+  }
+}
+
+quickSlotsEl?.addEventListener("click", (e) => {
+  const chip = e.target.closest(".slot-chip");
+  if (!chip) return;
+  quickSlotsEl.querySelectorAll(".slot-chip").forEach((c) => c.classList.remove("active"));
+  chip.classList.add("active");
+  setSelectedSlot(chip.dataset.slot || chip.textContent.trim());
+});
+
+function updateCustomSlot() {
+  const day = customDayEl?.value;
+  const time = customTimeEl?.value;
+  if (!day && !time) return;
+  quickSlotsEl?.querySelectorAll(".slot-chip").forEach((c) => c.classList.remove("active"));
+  setSelectedSlot([day, time].filter(Boolean).join(" · "));
+}
+
+customDayEl?.addEventListener("change", updateCustomSlot);
+customTimeEl?.addEventListener("change", updateCustomSlot);
+
+// Sign-in handler
 loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("mc-email")?.value.trim() || "";
@@ -107,8 +161,10 @@ loginForm?.addEventListener("submit", async (e) => {
     console.error("Sign-in error:", err);
     if (authStatus) {
       authStatus.textContent =
-        err.code === "auth/quota-exceeded"
-          ? "Too many sign-in attempts right now. Wait a few minutes and try again."
+        err.code === "auth/invalid-credential"
+          ? "Invalid email or password in Firebase Auth (or wrong firebaseConfig)."
+          : err.code === "auth/quota-exceeded"
+          ? "Too many attempts. Wait a few minutes and try again."
           : err.message || "Sign-in failed.";
     }
   } finally {
@@ -116,12 +172,19 @@ loginForm?.addEventListener("submit", async (e) => {
   }
 });
 
-logoutBtn?.addEventListener("click", async () => {
+signOutBtn?.addEventListener("click", async () => {
   unsubscribeAllFeeds();
   await signOut(auth);
 });
 
-// Gate dashboard and Firestore listeners on auth + users/<uid>.role === "admin"
+refreshBtn?.addEventListener("click", () => {
+  if (auth.currentUser) {
+    unsubscribeAllFeeds();
+    startAllFeeds();
+  }
+});
+
+// Auth + admin role gate
 onAuthStateChanged(auth, async (user) => {
   unsubscribeAllFeeds();
 
@@ -133,9 +196,7 @@ onAuthStateChanged(auth, async (user) => {
   if (authStatus) authStatus.textContent = "Verifying pastor role...";
 
   try {
-    const userDocRef = doc(db, "users", user.uid);
-    const userSnap = await getDoc(userDocRef);
-
+    const userSnap = await getDoc(doc(db, "users", user.uid));
     if (!userSnap.exists() || userSnap.data()?.role !== "admin") {
       await signOut(auth);
       showLoginScreen("Access denied: this account does not have admin role.");
@@ -156,81 +217,170 @@ function startAllFeeds() {
   startMembersFeed();
 }
 
-// Live prayer requests feed
-function startPrayerFeed() {
-  if (!prayerFeedEl) return;
-  const q = query(collection(db, "prayerRequests"), orderBy("createdAt", "desc"));
+function updateStatsAndBanner() {
+  if (statPrayersEl) statPrayersEl.textContent = String(allPrayers.length);
+  if (statApptsEl) statApptsEl.textContent = String(allAppointments.length);
+  if (statMembersEl) statMembersEl.textContent = String(allMembers.length);
 
-  const unsub = onSnapshot(
-    q,
-    (snapshot) => {
-      if (snapshot.empty) {
-        prayerFeedEl.innerHTML = "<p>No prayer requests yet.</p>";
-        return;
+  const newPrayers = allPrayers.filter((p) => (p.status || "new") === "new").length;
+  const pendingAppts = allAppointments.filter((a) => (a.status || "pending") === "pending").length;
+
+  if (alertBannerEl) {
+    if (newPrayers > 0 || pendingAppts > 0) {
+      alertBannerEl.hidden = false;
+      alertBannerEl.textContent = `Live Alerts: ${pendingAppts} pending appointment(s) and ${newPrayers} new prayer request(s).`;
+    } else {
+      alertBannerEl.hidden = true;
+    }
+  }
+
+  renderCombinedLiveFeed();
+}
+
+function renderCombinedLiveFeed() {
+  if (!liveFeedEl) return;
+
+  const combined = [
+    ...allPrayers.map((p) => ({
+      kind: "Prayer",
+      sortTime: toMillis(p.createdAt || p.CreateAt),
+      data: p
+    })),
+    ...allAppointments.map((a) => ({
+      kind: "Appointment",
+      sortTime: toMillis(a.createdAt || a.CreateAt || a.requestedStart),
+      data: a
+    }))
+  ].sort((a, b) => b.sortTime - a.sortTime);
+
+  if (combined.length === 0) {
+    liveFeedEl.innerHTML = '<p class="muted">No live prayer requests or appointments yet.</p>';
+    return;
+  }
+
+  liveFeedEl.innerHTML = combined
+    .map((entry) => {
+      if (entry.kind === "Prayer") {
+        const p = entry.data;
+        const name = p.requesterName || p.name || "Anonymous";
+        const text = p.requestText || p.request || p.message || "";
+        const status = p.status || "new";
+        const pillClass = status === "new" ? "pill pill-new" : "pill pill-ok";
+        return (
+          '<article class="feed-item">' +
+          '<div class="item-top"><span>Prayer · <strong>' + escapeHtml(name) + '</strong></span>' +
+          '<span class="' + pillClass + '">' + escapeHtml(status) + "</span></div>" +
+          "<div>" + escapeHtml(text) + "</div>" +
+          (p.isPrivate ? '<div class="muted" style="margin-top:4px;">Private request</div>' : "") +
+          '<div class="btn-row">' +
+          '<button type="button" data-prayer-status="prayed" data-id="' + escapeHtml(p.id) + '">Mark Prayed</button>' +
+          "</div>" +
+          "</article>"
+        );
       }
 
-      prayerFeedEl.innerHTML = snapshot.docs
-        .map((d) => {
-          const item = d.data();
-          return (
-            '<article class="mc-card">' +
-            "<strong>" + escapeHtml(item.name || "Anonymous") + "</strong>" +
-            "<p>" + escapeHtml(item.request || item.message || "") + "</p>" +
-            "</article>"
-          );
-        })
-        .join("");
+      const a = entry.data;
+      const status = a.status || "pending";
+      const pillClass =
+        status === "rejected" ? "pill pill-no" : status === "received" ? "pill pill-ok" : "pill pill-new";
+      return (
+        '<article class="feed-item">' +
+        '<div class="item-top"><span>Appointment · <strong>' + escapeHtml(a.requesterName || "Requester") + '</strong></span>' +
+        '<span class="' + pillClass + '">' + escapeHtml(status) + "</span></div>" +
+        '<div class="muted">' + escapeHtml(a.requestedStart || "") + "</div>" +
+        "</article>"
+      );
+    })
+    .join("");
+}
+
+liveFeedEl?.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-prayer-status][data-id]");
+  if (!btn) return;
+  const id = btn.getAttribute("data-id");
+  const status = btn.getAttribute("data-prayer-status");
+  if (!id || !status) return;
+
+  try {
+    await updateDoc(doc(db, "prayerRequests", id), {
+      status,
+      updatedAt: serverTimestamp()
+    });
+  } catch (err) {
+    console.error("Prayer status update failed:", err);
+  }
+});
+
+// Listen without orderBy so docs with CreateAt or missing createdAt are NEVER dropped
+function startPrayerFeed() {
+  const unsub = onSnapshot(
+    collection(db, "prayerRequests"),
+    (snapshot) => {
+      allPrayers = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      updateStatsAndBanner();
     },
     (err) => {
       console.error("Prayer feed error:", err);
+      if (liveFeedEl) {
+        liveFeedEl.innerHTML = `<p class="muted">Could not load prayer requests: ${escapeHtml(err.message)}</p>`;
+      }
     }
   );
-
   unsubscribers.push(unsub);
 }
 
-// Live appointments feed & triage actions
+// Live appointments feed & triage
 function startAppointmentsFeed() {
-  if (!appointmentsListEl) return;
-  const q = query(collection(db, "appointments"), orderBy("requestedStart", "asc"));
+  if (!appointmentListEl) return;
 
   const unsub = onSnapshot(
-    q,
+    collection(db, "appointments"),
     (snapshot) => {
-      if (snapshot.empty) {
-        appointmentsListEl.innerHTML = "<p>No appointment requests.</p>";
-        return;
-      }
-
-      appointmentsListEl.innerHTML = snapshot.docs
-        .map((d) => {
-          const appt = d.data();
-          const status = appt.status || "pending";
-          const id = escapeHtml(d.id);
-          return (
-            '<article class="mc-card" data-appt-id="' + id + '">' +
-            "<div><strong>" + escapeHtml(appt.requesterName || "Requester") + "</strong> (" + escapeHtml(status) + ")</div>" +
-            "<div>" + escapeHtml(appt.requesterEmail || "") + "</div>" +
-            "<div>Requested: " + escapeHtml(appt.requestedStart || "") + " (" + escapeHtml(appt.timeZone || "") + ")</div>" +
-            '<div class="mc-actions">' +
-            '<button type="button" data-action="received" data-id="' + id + '">Receive</button>' +
-            '<button type="button" data-action="rescheduled" data-id="' + id + '">Reschedule</button>' +
-            '<button type="button" data-action="rejected" data-id="' + id + '">Reject</button>' +
-            "</div>" +
-            "</article>"
-          );
-        })
-        .join("");
+      allAppointments = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      updateStatsAndBanner();
+      renderAppointments();
     },
     (err) => {
       console.error("Appointments feed error:", err);
+      appointmentListEl.innerHTML = `<p class="muted">Could not load appointments: ${escapeHtml(err.message)}</p>`;
     }
   );
-
   unsubscribers.push(unsub);
 }
 
-appointmentsListEl?.addEventListener("click", async (e) => {
+function renderAppointments() {
+  if (!appointmentListEl) return;
+  if (allAppointments.length === 0) {
+    appointmentListEl.innerHTML = '<p class="muted" style="margin-top:10px;">No appointment requests yet.</p>';
+    return;
+  }
+
+  appointmentListEl.innerHTML = allAppointments
+    .map((appt) => {
+      const status = appt.status || "pending";
+      const id = escapeHtml(appt.id);
+      const pillClass =
+        status === "rejected" ? "pill pill-no" : status === "received" ? "pill pill-ok" : "pill pill-new";
+
+      return (
+        '<article class="appt-item" data-appt-id="' + id + '">' +
+        '<div class="item-top"><strong>' + escapeHtml(appt.requesterName || "Requester") + "</strong>" +
+        '<span class="' + pillClass + '">' + escapeHtml(status) + "</span></div>" +
+        '<div class="muted">' + escapeHtml(appt.requesterEmail || "") + "</div>" +
+        "<div>Requested: " + escapeHtml(appt.requestedStart || "") +
+        (appt.timeZone ? " (" + escapeHtml(appt.timeZone) + ")" : "") + "</div>" +
+        '<div class="btn-row">' +
+        '<button class="primary" type="button" data-action="received" data-id="' + id + '">Receive</button>' +
+        '<button type="button" data-action="rescheduled" data-id="' + id + '">Reschedule (' + escapeHtml(selectedSlot) + ")</button>" +
+        '<button class="danger" type="button" data-action="rejected" data-id="' + id + '">Reject</button>' +
+        "</div>" +
+        "</article>"
+      );
+    })
+    .join("");
+}
+
+appointmentListEl?.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-action][data-id]");
   if (!btn) return;
 
@@ -238,18 +388,15 @@ appointmentsListEl?.addEventListener("click", async (e) => {
   const action = btn.getAttribute("data-action");
   if (!id || !action) return;
 
-  const apptRef = doc(db, "appointments", id);
   try {
     if (action === "rescheduled") {
-      const nextStart = window.prompt("Enter new requested start date/time (ISO or readable date):");
-      if (!nextStart) return;
-      await updateDoc(apptRef, {
+      await updateDoc(doc(db, "appointments", id), {
         status: "rescheduled",
-        requestedStart: nextStart.trim(),
+        requestedStart: selectedSlot,
         updatedAt: serverTimestamp()
       });
     } else {
-      await updateDoc(apptRef, {
+      await updateDoc(doc(db, "appointments", id), {
         status: action,
         updatedAt: serverTimestamp()
       });
@@ -259,27 +406,29 @@ appointmentsListEl?.addEventListener("click", async (e) => {
   }
 });
 
-// Live members feed, add, search, outreach, and delete
+// Live members feed, add, search, WhatsApp/Email outreach, and remove
 function startMembersFeed() {
-  if (!membersListEl) return;
-  const q = query(collection(db, "members"), orderBy("name", "asc"));
+  if (!memberListEl) return;
 
   const unsub = onSnapshot(
-    q,
+    collection(db, "members"),
     (snapshot) => {
-      allMembers = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      allMembers = snapshot.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      updateStatsAndBanner();
       renderMembers(memberSearchEl?.value || "");
     },
     (err) => {
       console.error("Members feed error:", err);
+      memberListEl.innerHTML = `<p class="muted">Could not load members: ${escapeHtml(err.message)}</p>`;
     }
   );
-
   unsubscribers.push(unsub);
 }
 
 function renderMembers(filterText = "") {
-  if (!membersListEl) return;
+  if (!memberListEl) return;
   const needle = filterText.trim().toLowerCase();
 
   const filtered = allMembers.filter((m) => {
@@ -292,26 +441,30 @@ function renderMembers(filterText = "") {
   });
 
   if (filtered.length === 0) {
-    membersListEl.innerHTML = "<p>No matching members found.</p>";
+    memberListEl.innerHTML = '<p class="muted">No matching members found.</p>';
     return;
   }
 
-  membersListEl.innerHTML = filtered
+  const customMsg = messageBoxEl?.value.trim() || "";
+
+  memberListEl.innerHTML = filtered
     .map((m) => {
       const cleanPhone = String(m.phone || "").replace(/[^\d]/g, "");
-      const waHref = cleanPhone ? "https://wa.me/" + cleanPhone : "";
-      const mailHref = m.email ? "mailto:" + encodeURIComponent(m.email) : "";
-      const emailLink = mailHref ? '<a href="' + mailHref + '">Email</a>' : "";
-      const waLink = waHref ? '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : "";
+      const waHref = cleanPhone
+        ? "https://wa.me/" + cleanPhone + (customMsg ? "?text=" + encodeURIComponent(customMsg) : "")
+        : "";
+      const mailHref = m.email
+        ? "mailto:" + encodeURIComponent(m.email) + (customMsg ? "?body=" + encodeURIComponent(customMsg) : "")
+        : "";
 
       return (
-        '<article class="mc-card">' +
+        '<article class="member-item">' +
         "<div><strong>" + escapeHtml(m.name || "Member") + "</strong></div>" +
-        "<div>" + escapeHtml(m.email || "") + (m.phone ? " • " + escapeHtml(m.phone) : "") + "</div>" +
-        '<div class="mc-actions">' +
-        emailLink +
-        waLink +
-        '<button type="button" data-delete-member="' + escapeHtml(m.id) + '">Remove</button>' +
+        '<div class="muted">' + escapeHtml(m.email || "") + (m.phone ? " · " + escapeHtml(m.phone) : "") + "</div>" +
+        '<div class="btn-row">' +
+        (mailHref ? '<a class="btn-link" href="' + mailHref + '">Email</a>' : "") +
+        (waHref ? '<a class="btn-link" href="' + waHref + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : "") +
+        '<button class="danger" type="button" data-delete-member="' + escapeHtml(m.id) + '">Remove</button>' +
         "</div>" +
         "</article>"
       );
@@ -319,35 +472,37 @@ function renderMembers(filterText = "") {
     .join("");
 }
 
-memberSearchEl?.addEventListener("input", (e) => {
-  renderMembers(e.target.value);
-});
+memberSearchEl?.addEventListener("input", (e) => renderMembers(e.target.value));
+memberSearchBtn?.addEventListener("click", () => renderMembers(memberSearchEl?.value || ""));
+messageBoxEl?.addEventListener("input", () => renderMembers(memberSearchEl?.value || ""));
 
-addMemberForm?.addEventListener("submit", async (e) => {
+memberForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const nameInput = document.getElementById("mc-member-name");
-  const emailInput = document.getElementById("mc-member-email");
-  const phoneInput = document.getElementById("mc-member-phone");
-
-  const name = nameInput?.value.trim() || "";
-  const email = emailInput?.value.trim() || "";
-  const phone = phoneInput?.value.trim() || "";
+  const name = document.getElementById("member-name")?.value.trim() || "";
+  const phone = document.getElementById("member-phone")?.value.trim() || "";
+  const email = document.getElementById("member-email")?.value.trim() || "";
+  const tiktok = document.getElementById("member-tiktok")?.value.trim() || "";
+  const facebook = document.getElementById("member-facebook")?.value.trim() || "";
   if (!name) return;
 
   try {
     await addDoc(collection(db, "members"), {
       name,
-      email,
       phone,
+      email,
+      tiktok,
+      facebook,
       createdAt: serverTimestamp()
     });
-    addMemberForm.reset();
+    memberForm.reset();
+    if (memberStatusEl) memberStatusEl.textContent = "Member saved.";
   } catch (err) {
     console.error("Add member failed:", err);
+    if (memberStatusEl) memberStatusEl.textContent = `Save failed: ${err.message}`;
   }
 });
 
-membersListEl?.addEventListener("click", async (e) => {
+memberListEl?.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-delete-member]");
   if (!btn) return;
   const memberId = btn.getAttribute("data-delete-member");
