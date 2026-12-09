@@ -3,6 +3,7 @@ import {
   getAuth,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -15,7 +16,6 @@ import {
   addDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
 const firebaseConfig = {
   apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
   authDomain: "santuary-app.firebaseapp.com",
@@ -33,6 +33,7 @@ const db = getFirestore(app);
 const fbPrayerForm = document.getElementById("prayer-form");
 const fbPrayerName = document.getElementById("prayer-name");
 const fbPrayerText = document.getElementById("prayer-text");
+const fbPrayerStatus = document.getElementById("prayer-submit-status");
 
 fbPrayerForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -46,8 +47,17 @@ fbPrayerForm?.addEventListener("submit", async (e) => {
       status: "new",
       createdAt: serverTimestamp()
     });
+    fbPrayerForm.reset();
+    if (fbPrayerStatus) {
+      fbPrayerStatus.hidden = false;
+      fbPrayerStatus.textContent = "Private prayer request sent to the pastor.";
+    }
   } catch (err) {
     console.error("Firestore prayer save error:", err);
+    if (fbPrayerStatus) {
+      fbPrayerStatus.hidden = false;
+      fbPrayerStatus.textContent = "Could not send prayer request. Please try again.";
+    }
   }
 });
 
@@ -57,6 +67,7 @@ const fbAuthEmail = document.getElementById("authEmailInput");
 const fbAuthPassword = document.getElementById("authPasswordInput");
 const fbAuthFeedback = document.getElementById("authFeedback");
 const fbOpenAuthBtn = document.getElementById("openAuthMenuBtn");
+const fbForgotBtn = document.getElementById("authForgotPasswordBtn");
 
 fbAuthForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -81,12 +92,43 @@ fbAuthForm?.addEventListener("submit", async (e) => {
   }
 });
 
+fbForgotBtn?.addEventListener("click", async () => {
+  const email = fbAuthEmail?.value.trim() || "";
+  if (!email) {
+    if (fbAuthFeedback) {
+      fbAuthFeedback.hidden = false;
+      fbAuthFeedback.textContent = "Enter your email address above first, then click Forgot Password.";
+    }
+    fbAuthEmail?.focus();
+    return;
+  }
+
+  fbForgotBtn.disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    if (fbAuthFeedback) {
+      fbAuthFeedback.hidden = false;
+      fbAuthFeedback.textContent = `Password reset email sent to ${email}. Check your inbox or spam folder.`;
+    }
+  } catch (err) {
+    console.error("Password reset error:", err);
+    if (fbAuthFeedback) {
+      fbAuthFeedback.hidden = false;
+      fbAuthFeedback.textContent =
+        err.code === "auth/user-not-found"
+          ? "No account found with that email address."
+          : err.message || "Could not send password reset email.";
+    }
+  } finally {
+    fbForgotBtn.disabled = false;
+  }
+});
+
 onAuthStateChanged(auth, (user) => {
   if (fbOpenAuthBtn) {
     fbOpenAuthBtn.textContent = user ? `Signed In (${user.email})` : "Log In / Create Account";
   }
 });
-
 const BIBLE_BOOKS = [
     { id: "genesis", name: "Genesis", chapters: 50 },
     { id: "exodus", name: "Exodus", chapters: 40 },
