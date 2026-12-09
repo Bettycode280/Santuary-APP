@@ -586,7 +586,7 @@ body {
     padding: 0.8rem 1rem;
     border: 1.5px solid var(--gold-border);
     border-radius: 12px;
-    box-shadow: 0 6px 16px rgba(66, 45, 7, 0.16);
+    box-shadow: 0 6px 16px rgba(215, 216, 216, 0.16);
     cursor: pointer;
     transition: transform 0.15s ease, opacity 0.15s ease;
 }

@@ -3,111 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#154291">
+    <meta name="theme-color" content="#c99519">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Glorywheel">
     <title>Glorywheel — Word, Prayer, Sermons &amp; Global Mission</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?v=8">
-    <style>
-  :root {
-    --glass-blue: rgba(15, 45, 94, 0.44);
-    --glass-blue-hover: rgba(29, 78, 150, 0.56);
-    --glass-blue-border: rgba(125, 211, 252, 0.28);
-    --glass-blue-text: #eff6ff;
-    --glass-blue-muted: rgba(191, 219, 254, 0.78);
-    --glass-gold: #f5c451;
-  }
-
-  body {
-    background:
-      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.24), transparent 42%),
-      radial-gradient(circle at 85% 18%, rgba(37, 99, 235, 0.28), transparent 45%),
-      linear-gradient(155deg, #061024 0%, #0b1e3d 52%, #061329 100%);
-    color: var(--glass-blue-text);
-  }
-
-  /* Scrollable horizontal navigation bar instead of a tall vertical list */
-  .quick-nav-scroll {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 8px 12px;
-    margin: 0 auto 14px;
-    max-width: 1080px;
-    border-radius: 999px;
-    background: var(--glass-blue);
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    border: 1px solid var(--glass-blue-border);
-    scrollbar-width: thin;
-    scrollbar-color: rgba(125, 211, 252, 0.5) transparent;
-  }
-
-  .quick-nav-btn {
-    flex: 0 0 auto;
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(147, 197, 253, 0.22);
-    background: rgba(15, 45, 94, 0.35);
-    color: var(--glass-blue-text);
-    font-size: 0.84rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-  }
-
-  .quick-nav-btn:hover {
-    background: var(--glass-blue-hover);
-    border-color: rgba(186, 230, 253, 0.5);
-  }
-
-  .quick-nav-btn.active {
-    background: rgba(56, 189, 248, 0.25);
-    border-color: var(--glass-gold);
-    color: #fde68a;
-  }
-
-  /* Also make the dropdown menu compact & scrollable */
-  #mainNavMenu.dropdown-menu {
-    max-height: 280px;
-    overflow-y: auto;
-    background: rgba(9, 28, 62, 0.82);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid var(--glass-blue-border);
-  }
-
-  .glass-panel,
-  .sleek-glass-panel {
-    background: var(--glass-blue);
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    border: 1px solid var(--glass-blue-border);
-    box-shadow: 0 18px 40px rgba(3, 10, 26, 0.45), inset 0 1px 0 rgba(224, 242, 254, 0.16);
-    max-height: 74vh;
-    overflow-y: auto;
-  }
-
-  .sleek-form input,
-  .sleek-form select,
-  .sleek-form textarea {
-    background: rgba(7, 22, 49, 0.52);
-    border: 1px solid rgba(125, 211, 252, 0.25);
-    color: var(--glass-blue-text);
-  }
-
-  .sleek-submit-btn {
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.55));
-    border: 1px solid rgba(186, 230, 253, 0.55);
-    color: #f0f9ff;
-    font-weight: 700;
-  }
-</style>
+    <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <!-- MAIN APP SHELL -->
@@ -118,58 +20,40 @@
             <p id="activePanelIndicator" class="subtitle">Words &amp; Bible</p>
         </div>
 
-        <div class="nav-controls">
-            <button type="button" id="prevNavBtn" class="nav-icon-btn" aria-label="Previous View">‹</button>
-            <button type="button" id="nextNavBtn" class="nav-icon-btn" aria-label="Next View">›</button>
+        <div class="nav-controls menu-anchor">
+            <button
+                type="button"
+                id="mainMenuBtn"
+                class="hamburger-btn"
+                aria-expanded="false"
+                aria-controls="mainNavMenu"
+                aria-label="Open Navigation"
+            >
+                <span class="hamburger-lines" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
 
-            <div class="menu-anchor">
-                <button
-                    type="button"
-                    id="mainMenuBtn"
-                    class="menu-trigger"
-                    aria-expanded="false"
-                    aria-controls="mainNavMenu"
-                    aria-label="Open Navigation"
-                >
-                    <span class="three-lines" aria-hidden="true">☰</span>
-                    <span class="dots-badge" aria-hidden="true">⋮</span>
-                </button>
+            <nav id="mainNavMenu" class="dropdown-menu glass-blue-scroll-nav" aria-label="Glorywheel Navigation">
+                <div class="menu-section-title">Panels</div>
+                <button type="button" class="menu-choice active" data-panel="wordsPanel">Words &amp; Bible</button>
+                <button type="button" class="menu-choice" data-panel="panel-prayer-request">Prayer Request</button>
+                <button type="button" class="menu-choice" data-panel="sermonsPanel">Sermons</button>
+                <button type="button" class="menu-choice" data-panel="panel-appointments">Book Appointment</button>
+                <button type="button" class="menu-choice" data-panel="panel-general-request">General Request</button>
+                <button type="button" class="menu-choice" data-panel="panel-testimonies">Testimonies</button>
+                <button type="button" class="menu-choice" data-panel="panel-donations">Global Evangelism</button>
+                <button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
 
-                <nav id="mainNavMenu" class="dropdown-menu glass-blue-scroll-nav" aria-label="Glorywheel Navigation">
-    <div class="menu-section-title">Panels</div>
-    <button type="button" class="menu-choice active" data-panel="wordsPanel">Words &amp; Bible</button>
-    <button type="button" class="menu-choice" data-panel="panel-prayer-request">Prayer Request</button>
-    <button type="button" class="menu-choice" data-panel="sermonsPanel">Sermons</button>
-    <button type="button" class="menu-choice" data-panel="panel-appointments">Book Appointment</button>
-    <button type="button" class="menu-choice" data-panel="panel-general-request">General Request</button>
-    <button type="button" class="menu-choice" data-panel="panel-testimonies">Testimonies</button>
-    <button type="button" class="menu-choice" data-panel="panel-donations">Global Evangelism</button>
-    <button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
-
-    <div class="menu-section-title">Global Language</div>
-    <select id="langSelect" class="menu-select" aria-label="Global Language">
-        <option value="en">English (KJV)</option>
-        <option value="es">Español (RVR1909)</option>
-        <option value="fr">Français (LSG)</option>
-    </select>
-</nav>
-
-                    <div class="menu-section-title">Account</div>
-                    <button type="button" id="openAuthMenuBtn" class="menu-choice">
-                        Log In / Create Account
-                    </button>
-
-                    <div class="menu-section-title">Social</div>
-                    <a
-                        href="https://www.tiktok.com/@glorywheels"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="menu-choice social-link"
-                    >
-                        TikTok ↗
-                    </a>
-                </nav>
-            </div>
+                <div class="menu-section-title">Global Language</div>
+                <select id="langSelect" class="menu-select" aria-label="Global Language">
+                    <option value="en">English (KJV)</option>
+                    <option value="es">Español (RVR1909)</option>
+                    <option value="fr">Français (LSG)</option>
+                </select>
+            </nav>
         </div>
     </header>
 
@@ -307,17 +191,14 @@
             </div>
             <p class="panel-subtitle">Request a time to meet or speak with the pastor.</p>
 
-            <form id="appointment-form" class="sleek-form">
-                <div class="sleek-row">
-                    <input id="appt-name" name="requesterName" type="text" placeholder="Your full name" required />
-                    <input id="appt-email" name="requesterEmail" type="email" placeholder="Your email address" required />
-                </div>
+            <form id="appointment-form" class="sleek-form sanctuary-form">
+                <input id="appt-name" name="requesterName" type="text" placeholder="Your full name" required />
                 <div class="sleek-row">
                     <input id="appt-slot" name="requestedStart" type="text" placeholder="Preferred day &amp; time (e.g. Thu · 2:00 PM)" required />
                     <input id="appt-tz" name="timeZone" type="text" placeholder="Time zone (optional, e.g. CET / EST)" />
                 </div>
                 <textarea id="appt-notes" name="notes" rows="2" placeholder="Topic or notes (optional)"></textarea>
-                <button type="submit" class="sleek-submit-btn">Book Appointment</button>
+                <button type="submit" class="btn-gold sleek-submit-btn">Book Appointment</button>
             </form>
 
             <p id="appointment-status" class="sleek-status-msg" role="status" aria-live="polite" hidden></p>
@@ -336,17 +217,14 @@
             </div>
             <p class="panel-subtitle">Send a general request or propose a sermon topic directly to Pastor Mission Control.</p>
 
-            <form id="general-request-form" class="sleek-form">
-                <div class="sleek-row">
-                    <input id="general-req-name" name="requesterName" type="text" placeholder="Your name" required />
-                    <input id="general-req-contact" name="contact" type="text" placeholder="Email or phone (optional)" />
-                </div>
+            <form id="general-request-form" class="sleek-form sanctuary-form">
+                <input id="general-req-name" name="requesterName" type="text" placeholder="Your name" required />
                 <select id="general-req-type" name="requestType" aria-label="Request Type">
                     <option value="general">General Request</option>
                     <option value="sermon">Sermon Request</option>
                 </select>
                 <textarea id="general-req-message" name="message" rows="3" placeholder="Write your general or sermon request..." required></textarea>
-                <button type="submit" class="sleek-submit-btn">Submit Request</button>
+                <button type="submit" class="btn-gold sleek-submit-btn">Submit Request</button>
             </form>
 
             <p id="general-request-status" class="sleek-status-msg" role="status" aria-live="polite" hidden></p>
@@ -534,9 +412,35 @@
             </div>
         </section>
     </main>
+
+    <!-- SINGLE BOTTOM BAR: HOME, MEDIA, GIVE, FOLLOW US ON TIKTOK, SIGN IN -->
+    <nav class="bottom-gold-bar" aria-label="Primary Sanctuary Actions">
+        <button type="button" class="bottom-bar-item active" data-panel="wordsPanel">
+            <span>Home</span>
+        </button>
+        <button type="button" class="bottom-bar-item" data-panel="sermonsPanel">
+            <span>Media</span>
+        </button>
+        <button type="button" class="bottom-bar-item" data-panel="panel-donations">
+            <span>Give</span>
+        </button>
+        <a
+            id="tiktokBottomLink"
+            class="bottom-bar-item"
+            href="https://www.tiktok.com/@glorywheels"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow us on TikTok"
+        >
+            <span>Follow us on TikTok</span>
+        </a>
+        <button type="button" id="openAuthBtn" class="bottom-bar-item">
+            <span>Sign In</span>
+        </button>
+    </nav>
 </div>
 
-<!-- SILVER TRANSPARENT GLASS ACCOUNT MODAL (LOG IN / CREATE ACCOUNT) -->
+<!-- CHAMPAGNE 24K GOLD GLASS ACCOUNT MODAL (LOG IN / CREATE ACCOUNT) -->
 <div id="authModal" class="auth-backdrop" hidden aria-hidden="true">
     <div class="auth-glass-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
         <div class="auth-top-bar">
@@ -566,30 +470,7 @@
                 <label for="authEmailInput" class="ev-input-label">Email Address</label>
                 <input type="email" id="authEmailInput" placeholder="you@example.com" autocomplete="email" required />
             </div>
-<nav class="bottom-gold-bar" aria-label="Primary Sanctuary Actions">
-  <button type="button" class="bottom-bar-item active" data-panel="wordsPanel">
-    <span>Home</span>
-  </button>
-  <button type="button" class="bottom-bar-item" data-panel="sermonsPanel">
-    <span>Media</span>
-  </button>
-  <button type="button" class="bottom-bar-item" data-panel="panel-donations">
-    <span>Give</span>
-  </button>
-  <a
-    id="tiktokBottomLink"
-    class="bottom-bar-item"
-    href="https://www.tiktok.com"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Follow us on TikTok"
-  >
-    <span>Follow us on TikTok</span>
-  </a>
-  <button type="button" id="openAuthBtn" class="bottom-bar-item">
-    <span>Sign In</span>
-  </button>
-</nav>
+
             <div class="auth-field-wrap">
                 <label for="authPasswordInput" class="ev-input-label">Password</label>
                 <input type="password" id="authPasswordInput" placeholder="At least 6 characters" autocomplete="current-password" required />
@@ -609,6 +490,6 @@
         </button>
     </div>
 </div>
-<script type="module" src="./app.js?v=10"></script>
+<script type="module" src="./app.js?v=12"></script>
 </body>
 </html>
