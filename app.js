@@ -25,10 +25,10 @@ const firebaseConfig = {
   appId: "1:237324961926:web:e842c4d073d5b682722907",
   measurementId: "G-HR49HZJH4P"
 };
-
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+const auth = getAuth(app);
+const db = getFirestore(app);
 // 1. Wire Prayer Request form (#prayer-form in index.html)
 const fbPrayerForm = document.getElementById("prayer-form");
 const fbPrayerName = document.getElementById("prayer-name");
