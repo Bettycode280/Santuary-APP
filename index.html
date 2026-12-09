@@ -11,95 +11,103 @@
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css?v=8">
     <style>
-        .sleek-glass-panel {
-            background: linear-gradient(155deg, rgba(22, 33, 62, 0.72), rgba(9, 15, 31, 0.66));
-            backdrop-filter: blur(22px) saturate(155%);
-            -webkit-backdrop-filter: blur(22px) saturate(155%);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 22px;
-            box-shadow: 0 22px 48px rgba(2, 6, 23, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-        }
-        .sleek-form {
-            display: grid;
-            gap: 12px;
-            margin-top: 12px;
-        }
-        .sleek-row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-        @media (max-width: 640px) {
-            .sleek-row {
-                grid-template-columns: 1fr;
-            }
-        }
-        .sleek-form input,
-        .sleek-form select,
-        .sleek-form textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px 14px;
-            border-radius: 13px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(6, 11, 23, 0.62);
-            color: #f8fafc;
-            font: inherit;
-            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-        }
-        .sleek-form input::placeholder,
-        .sleek-form textarea::placeholder {
-            color: rgba(226, 232, 240, 0.58);
-        }
-        .sleek-form input:focus,
-        .sleek-form select:focus,
-        .sleek-form textarea:focus {
-            outline: none;
-            border-color: #f5c451;
-            box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.18);
-            background: rgba(11, 19, 38, 0.82);
-        }
-        .sleek-submit-btn {
-            padding: 12px 18px;
-            border-radius: 13px;
-            border: 1px solid rgba(245, 196, 81, 0.65);
-            background: linear-gradient(135deg, #f8d474, #e3a826);
-            color: #0f172a;
-            font-weight: 700;
-            letter-spacing: 0.01em;
-            cursor: pointer;
-            box-shadow: 0 10px 24px rgba(245, 196, 81, 0.24);
-            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-        }
-        .sleek-submit-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 14px 28px rgba(245, 196, 81, 0.34);
-            filter: brightness(1.03);
-        }
-        .sleek-submit-btn:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-            transform: none;
-        }
-        .sleek-status-msg {
-            margin-top: 12px;
-            padding: 10px 14px;
-            border-radius: 12px;
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            font-size: 0.92rem;
-        }
-        .sleek-appointments-wrap {
-            margin-top: 18px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .sleek-appointments-wrap h3 {
-            margin: 0 0 10px;
-            font-size: 0.96rem;
-            color: #7dd3fc;
-        }
-    </style>
+  :root {
+    --glass-blue: rgba(15, 45, 94, 0.44);
+    --glass-blue-hover: rgba(29, 78, 150, 0.56);
+    --glass-blue-border: rgba(125, 211, 252, 0.28);
+    --glass-blue-text: #eff6ff;
+    --glass-blue-muted: rgba(191, 219, 254, 0.78);
+    --glass-gold: #f5c451;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.24), transparent 42%),
+      radial-gradient(circle at 85% 18%, rgba(37, 99, 235, 0.28), transparent 45%),
+      linear-gradient(155deg, #061024 0%, #0b1e3d 52%, #061329 100%);
+    color: var(--glass-blue-text);
+  }
+
+  /* Scrollable horizontal navigation bar instead of a tall vertical list */
+  .quick-nav-scroll {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 12px;
+    margin: 0 auto 14px;
+    max-width: 1080px;
+    border-radius: 999px;
+    background: var(--glass-blue);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid var(--glass-blue-border);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(125, 211, 252, 0.5) transparent;
+  }
+
+  .quick-nav-btn {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(147, 197, 253, 0.22);
+    background: rgba(15, 45, 94, 0.35);
+    color: var(--glass-blue-text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .quick-nav-btn:hover {
+    background: var(--glass-blue-hover);
+    border-color: rgba(186, 230, 253, 0.5);
+  }
+
+  .quick-nav-btn.active {
+    background: rgba(56, 189, 248, 0.25);
+    border-color: var(--glass-gold);
+    color: #fde68a;
+  }
+
+  /* Also make the dropdown menu compact & scrollable */
+  #mainNavMenu.dropdown-menu {
+    max-height: 280px;
+    overflow-y: auto;
+    background: rgba(9, 28, 62, 0.82);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-blue-border);
+  }
+
+  .glass-panel,
+  .sleek-glass-panel {
+    background: var(--glass-blue);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--glass-blue-border);
+    box-shadow: 0 18px 40px rgba(3, 10, 26, 0.45), inset 0 1px 0 rgba(224, 242, 254, 0.16);
+    max-height: 74vh;
+    overflow-y: auto;
+  }
+
+  .sleek-form input,
+  .sleek-form select,
+  .sleek-form textarea {
+    background: rgba(7, 22, 49, 0.52);
+    border: 1px solid rgba(125, 211, 252, 0.25);
+    color: var(--glass-blue-text);
+  }
+
+  .sleek-submit-btn {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.55));
+    border: 1px solid rgba(186, 230, 253, 0.55);
+    color: #f0f9ff;
+    font-weight: 700;
+  }
+</style>
 </head>
 <body>
 <!-- MAIN APP SHELL -->
@@ -127,23 +135,24 @@
                     <span class="dots-badge" aria-hidden="true">⋮</span>
                 </button>
 
-                <nav id="mainNavMenu" class="dropdown-menu" aria-label="Glorywheel Navigation">
-                    <div class="menu-section-title">Panels</div>
-                    <button type="button" class="menu-choice active" data-panel="wordsPanel">Words &amp; Bible</button>
-                    <button type="button" class="menu-choice" data-panel="panel-prayer-request">Prayer Request</button>
-                    <button type="button" class="menu-choice" data-panel="sermonsPanel">Sermons</button>
-                    <button type="button" class="menu-choice" data-panel="panel-appointments">Book Appointment</button>
-                    <button type="button" class="menu-choice" data-panel="panel-general-request">General Request</button>
-                    <button type="button" class="menu-choice" data-panel="panel-testimonies">Testimonies</button>
-                    <button type="button" class="menu-choice" data-panel="panel-donations">Global Evangelism</button>
-                    <button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
+                <nav id="mainNavMenu" class="dropdown-menu glass-blue-scroll-nav" aria-label="Glorywheel Navigation">
+    <div class="menu-section-title">Panels</div>
+    <button type="button" class="menu-choice active" data-panel="wordsPanel">Words &amp; Bible</button>
+    <button type="button" class="menu-choice" data-panel="panel-prayer-request">Prayer Request</button>
+    <button type="button" class="menu-choice" data-panel="sermonsPanel">Sermons</button>
+    <button type="button" class="menu-choice" data-panel="panel-appointments">Book Appointment</button>
+    <button type="button" class="menu-choice" data-panel="panel-general-request">General Request</button>
+    <button type="button" class="menu-choice" data-panel="panel-testimonies">Testimonies</button>
+    <button type="button" class="menu-choice" data-panel="panel-donations">Global Evangelism</button>
+    <button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
 
-                    <div class="menu-section-title">Global Language</div>
-                    <select id="langSelect" class="menu-select" aria-label="Global Language">
-                        <option value="en">English (KJV)</option>
-                        <option value="es">Español (RVR1909)</option>
-                        <option value="fr">Français (LSG)</option>
-                    </select>
+    <div class="menu-section-title">Global Language</div>
+    <select id="langSelect" class="menu-select" aria-label="Global Language">
+        <option value="en">English (KJV)</option>
+        <option value="es">Español (RVR1909)</option>
+        <option value="fr">Français (LSG)</option>
+    </select>
+</nav>
 
                     <div class="menu-section-title">Account</div>
                     <button type="button" id="openAuthMenuBtn" class="menu-choice">
