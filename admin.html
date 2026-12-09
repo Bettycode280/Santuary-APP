@@ -405,8 +405,7 @@
         <button id="mc-sign-out-btn" type="button" hidden>Sign Out</button>
       </div>
     </header>
-
-    <!-- Pastor Auth Gate -->
+<!-- Pastor Auth Gate -->
     <section id="mc-login-box" class="mc-card" style="max-width: 440px;">
       <h2 class="card-title glitter-gold-title">Pastor Sign In</h2>
       <p class="muted" style="margin: 8px 0 12px;">Sign in with your verified pastor/admin account to unlock Mission Control.</p>
@@ -490,8 +489,26 @@
           </section>
         </div>
 
-        <!-- Right Column: New Message Notifications + Add New Member + Member Communication -->
+        <!-- Right Column: Sermon Upload + New Message Notifications + Add New Member + Member Communication -->
         <div>
+          <section id="mc-sermon-upload-card" class="mc-card">
+            <div class="card-head">
+              <h2 class="card-title glitter-gold-title">Upload Sermon to Public App</h2>
+              <span class="muted">Firestore · Sermons</span>
+            </div>
+            <form id="mc-sermon-form" class="field-stack">
+              <input id="mc-sermon-title" type="text" placeholder="Sermon title" required />
+              <input id="mc-sermon-scripture" type="text" placeholder="Scripture (e.g. 2 Corinthians 5:7)" />
+              <input id="mc-sermon-date" type="date" value="2026-09-30" required />
+              <input id="mc-sermon-speaker" type="text" value="Pastor · Glorywheel" placeholder="Speaker / Series" />
+              <textarea id="mc-sermon-summary" rows="3" placeholder="Sermon message / summary" required></textarea>
+              <textarea id="mc-sermon-illustration" rows="2" placeholder="Short illustration (optional)"></textarea>
+              <input id="mc-sermon-url" type="url" placeholder="Audio / Video / Link URL (optional)" />
+              <button class="primary" type="submit">Publish Sermon</button>
+            </form>
+            <p id="mc-sermon-status" class="muted" role="status" aria-live="polite" style="margin-top: 8px;"></p>
+          </section>
+
           <section class="mc-card">
             <div class="card-head">
               <h2 class="card-title glitter-gold-title">New Message Notifications</h2>

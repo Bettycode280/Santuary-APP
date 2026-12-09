@@ -340,7 +340,6 @@ refreshBtn?.addEventListener("click", () => {
     startAllFeeds();
   }
 });
-
 // Auth + admin role gate
 onAuthStateChanged(auth, async (user) => {
   unsubscribeAllFeeds();
@@ -417,6 +416,55 @@ function updateStatsAndBanner() {
 
   renderCombinedLiveFeed();
 }
+
+// Pastor Sermon Upload -> Firestore "sermons" collection
+const sermonForm = document.getElementById("mc-sermon-form");
+const sermonStatusEl = document.getElementById("mc-sermon-status");
+
+sermonForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!auth.currentUser) {
+    if (sermonStatusEl) sermonStatusEl.textContent = "Sign in as pastor first.";
+    return;
+  }
+
+  const title = document.getElementById("mc-sermon-title")?.value.trim() || "";
+  const scripture = document.getElementById("mc-sermon-scripture")?.value.trim() || "";
+  const date = document.getElementById("mc-sermon-date")?.value.trim() || "";
+  const speaker = document.getElementById("mc-sermon-speaker")?.value.trim() || "Pastor · Glorywheel";
+  const summary = document.getElementById("mc-sermon-summary")?.value.trim() || "";
+  const illustration = document.getElementById("mc-sermon-illustration")?.value.trim() || "";
+  const url = document.getElementById("mc-sermon-url")?.value.trim() || "";
+
+  if (!title || !summary) {
+    if (sermonStatusEl) sermonStatusEl.textContent = "Please enter both a sermon title and message.";
+    return;
+  }
+
+  const submitSermonBtn = sermonForm.querySelector('button[type="submit"]');
+  if (submitSermonBtn) submitSermonBtn.disabled = true;
+  if (sermonStatusEl) sermonStatusEl.textContent = "Publishing sermon...";
+
+  try {
+    await addDoc(collection(db, "sermons"), {
+      title,
+      scripture,
+      date,
+      speaker,
+      summary,
+      illustration,
+      url,
+      createdAt: serverTimestamp()
+    });
+    sermonForm.reset();
+    if (sermonStatusEl) sermonStatusEl.textContent = `Published "${title}" to the public app.`;
+  } catch (err) {
+    console.error("Sermon upload failed:", err);
+    if (sermonStatusEl) sermonStatusEl.textContent = `Upload failed: ${err.message}`;
+  } finally {
+    if (submitSermonBtn) submitSermonBtn.disabled = false;
+  }
+});
 
 function renderGeneralRequests() {
   if (!generalRequestsListEl) return;

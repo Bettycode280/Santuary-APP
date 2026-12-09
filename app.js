@@ -280,7 +280,6 @@ const BIBLE_BOOKS = [
   { id: "jude", name: "Jude", chapters: 1 },
   { id: "revelation", name: "Revelation", chapters: 22 }
 ];
-
 const FALLBACK_REFLECTIONS = [
   {
     en: {
@@ -312,9 +311,9 @@ const FALLBACK_SERMONS = [
     date: "2026-12-09",
     speaker: "Pastor · Glorywheel",
     summary:
-      "Hope anchored in God is not wishful thinking; it stays firm when plans or seasons shift beneath you.",
+      "Hope rooted in God is an anchor for the soul—steady and unmoved even when plans, timelines, or circumstances shift suddenly.",
     illustration:
-      "A ship moored in rising water still feels the tide, but the anchor keeps it from drifting onto the rocks—steady hope keeps the soul anchored in rough weather."
+      "A ship moored in rising water still feels the tide lift around its hull, yet the anchor holds it steady so it does not drift onto the rocks."
   },
   {
     id: "sermon-one-candle",
@@ -323,9 +322,9 @@ const FALLBACK_SERMONS = [
     date: "2026-12-02",
     speaker: "Pastor · Glorywheel",
     summary:
-      "Heavy seasons do not get the final word; bringing truth, prayer, and encouragement pushes back darkness.",
+      "Heavy seasons do not have the final word; one honest prayer, word of truth, or act of kindness brings real light into dark places.",
     illustration:
-      "In a dark room at night, you do not push darkness out with your hands—you light one flame and the whole space shifts. Small acts of faith bring real light."
+      "In a pitch-dark room, you do not push darkness away with your bare hands—you strike one match and the light immediately changes the space."
   },
   {
     id: "sermon-fire-refines",
@@ -334,9 +333,9 @@ const FALLBACK_SERMONS = [
     date: "2026-11-25",
     speaker: "Pastor · Glorywheel",
     summary:
-      "Hard seasons test and strengthen authentic faith, stripping away what weighs us down so we grow resilient.",
+      "Trials test what is real and burn away distractions so your trust grows deeper, clearer, and stronger over time.",
     illustration:
-      "A refiner applies heat to draw out dross so the gold shines brighter—not to ruin the metal. Difficult seasons can forge deeper endurance when placed in God's hands."
+      "A goldsmith applies heat not to destroy the metal, but to draw impurities to the top so the pure gold shines clearly."
   },
   {
     id: "sermon-open-hands",
@@ -345,92 +344,25 @@ const FALLBACK_SERMONS = [
     date: "2026-11-18",
     speaker: "Pastor · Glorywheel",
     summary:
-      "Releasing control, resentment, and fear makes room for renewal, peace, and generous blessing.",
+      "Releasing rigid control, resentment, and fear makes room for renewal, peace, and generous blessing to flow freely.",
     illustration:
-      "A clenched fist blocks what you try to hold, while an open hand can both receive and give. Surrendering control opens space for what God wants to bring next."
+      "A tightly closed fist cannot pick up or share much, while an open palm can both receive what is given and pass encouragement along."
+  },
+  {
+    id: "sermon-sep-30-2026",
+    title: "Walking by Faith in Shifting Seasons",
+    scripture: "2 Corinthians 5:7",
+    date: "2026-09-30",
+    speaker: "Pastor · Glorywheel",
+    summary:
+      "Preached on September 30, 2026: trusting God's direction step by step even when the full map ahead is not yet visible.",
+    illustration:
+      "Car headlights only light up the next stretch of road ahead of you, not the entire highway at once—yet enough light is given to keep moving safely."
   }
 ];
 
 let sermonIndex = 0;
-
-function getMergedContent() {
-  let customReflections = [];
-  let customSongs = [];
-  let customSermons = [];
-
-  try {
-    const saved = JSON.parse(localStorage.getItem("sanctuaryAdminData") || "{}");
-    if (Array.isArray(saved.reflections)) customReflections = saved.reflections;
-    if (Array.isArray(saved.songs)) customSongs = saved.songs;
-    if (Array.isArray(saved.sermons)) customSermons = saved.sermons;
-  } catch {}
-
-  const baseReflections =
-    Array.isArray(appData.reflections) && appData.reflections.length
-      ? appData.reflections
-      : FALLBACK_REFLECTIONS;
-
-  const baseSermons =
-    Array.isArray(appData.sermons) && appData.sermons.length
-      ? appData.sermons
-      : FALLBACK_SERMONS;
-
-  return {
-    reflections: [...baseReflections, ...customReflections],
-    songs: [...(appData.songs || []), ...customSongs],
-    sermons: liveSermons.length ? liveSermons : [...baseSermons, ...customSermons]
-  };
-}
-
-function renderSermonsList() {
-  const listEl = document.getElementById("sermon-list") || document.getElementById("sermons-list");
-  if (!listEl) return;
-
-  const { sermons } = getMergedContent();
-  if (!sermons.length) {
-    listEl.innerHTML = `<p class="panel-subtitle">No sermons available yet.</p>`;
-    return;
-  }
-
-  if (sermonIndex >= sermons.length) sermonIndex = 0;
-  if (sermonIndex < 0) sermonIndex = sermons.length - 1;
-
-  const s = sermons[sermonIndex];
-  const title = s.title || s.name || "Untitled Sermon";
-  const dateStr = formatSermonDate(s.date || s.sermonDate || s.createdAt);
-  const scripture = s.scripture || "";
-  const summary = s.summary || s.speaker || "";
-  const illustration = s.illustration || "";
-  const url = s.url || s.videoUrl || s.audioUrl || "";
-
-  listEl.innerHTML = `
-    <article class="feed-card">
-      <div class="feed-card-header">
-        <strong>${escapeHtml(title)}</strong>
-        <span>${escapeHtml(dateStr)}</span>
-      </div>
-      ${scripture ? `<p class="feed-card-body"><strong>Scripture:</strong> ${escapeHtml(scripture)}</p>` : ""}
-      ${summary ? `<p class="feed-card-body">${escapeHtml(summary)}</p>` : ""}
-      ${illustration ? `<p class="feed-card-body"><strong>Illustration:</strong> ${escapeHtml(illustration)}</p>` : ""}
-      ${url ? `<div class="card-actions"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open Sermon</a></div>` : ""}
-    </article>
-    <div class="card-actions" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
-      <button type="button" id="prev-sermon-btn">Previous</button>
-      <span class="panel-subtitle">Sermon ${sermonIndex + 1} of ${sermons.length}</span>
-      <button type="button" id="next-sermon-btn">Next</button>
-    </div>
-  `;
-
-  document.getElementById("prev-sermon-btn")?.addEventListener("click", () => {
-    sermonIndex = (sermonIndex - 1 + sermons.length) % sermons.length;
-    renderSermonsList();
-  });
-
-  document.getElementById("next-sermon-btn")?.addEventListener("click", () => {
-    sermonIndex = (sermonIndex + 1) % sermons.length;
-    renderSermonsList();
-  });
-}
+let sermonSearchQuery = "";
 
 const PANEL_TITLES = {
   wordsPanel: "Words & Bible",
@@ -491,6 +423,145 @@ function setStatusMessage(el, message, isError = false) {
   el.hidden = false;
   el.textContent = message;
   el.style.color = isError ? "#991b1b" : "#166534";
+}
+
+function getMergedContent() {
+  let customReflections = [];
+  let customSongs = [];
+  let customSermons = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("sanctuaryAdminData") || "{}");
+    if (Array.isArray(saved.reflections)) customReflections = saved.reflections;
+    if (Array.isArray(saved.songs)) customSongs = saved.songs;
+    if (Array.isArray(saved.sermons)) customSermons = saved.sermons;
+  } catch {}
+
+  const baseReflections =
+    Array.isArray(appData.reflections) && appData.reflections.length
+      ? appData.reflections
+      : FALLBACK_REFLECTIONS;
+
+  const baseSermons =
+    Array.isArray(appData.sermons) && appData.sermons.length
+      ? appData.sermons
+      : FALLBACK_SERMONS;
+
+  return {
+    reflections: [...baseReflections, ...customReflections],
+    songs: [...(appData.songs || []), ...customSongs],
+    sermons: liveSermons.length ? liveSermons : [...baseSermons, ...customSermons]
+  };
+}
+
+function matchesSermonQuery(sermon, rawQuery) {
+  const q = String(rawQuery || "").trim().toLowerCase();
+  if (!q) return true;
+
+  const title = String(sermon.title || sermon.name || "").toLowerCase();
+  const isoDate = String(sermon.date || sermon.sermonDate || "").toLowerCase();
+  const formattedDate = formatSermonDate(sermon.date || sermon.sermonDate || sermon.createdAt).toLowerCase();
+  const scripture = String(sermon.scripture || "").toLowerCase();
+  const summary = String(sermon.summary || sermon.speaker || "").toLowerCase();
+
+  return (
+    title.includes(q) ||
+    isoDate.includes(q) ||
+    formattedDate.includes(q) ||
+    scripture.includes(q) ||
+    summary.includes(q)
+  );
+}
+
+function renderSermonsList() {
+  const listEl = document.getElementById("sermon-list") || document.getElementById("sermons-list");
+  if (!listEl) return;
+
+  const { sermons } = getMergedContent();
+  const filtered = sermons.filter((s) => matchesSermonQuery(s, sermonSearchQuery));
+
+  const searchBarHtml = `
+    <div class="sermon-search-bar" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <input
+        type="search"
+        id="sermon-search-input"
+        value="${escapeHtml(sermonSearchQuery)}"
+        placeholder="Search title or date (e.g. 2026-09-30 or Sep 30, 2026)..."
+        style="flex:1;min-width:180px;padding:8px 10px;border-radius:10px;"
+      />
+      <button type="button" id="sermon-search-btn">Search</button>
+      ${sermonSearchQuery ? `<button type="button" id="sermon-clear-btn">Clear</button>` : ""}
+    </div>
+  `;
+
+  if (!filtered.length) {
+    listEl.innerHTML =
+      searchBarHtml +
+      `<p class="panel-subtitle">No sermons matched "${escapeHtml(sermonSearchQuery)}".</p>`;
+  } else {
+    if (sermonIndex >= filtered.length) sermonIndex = 0;
+    if (sermonIndex < 0) sermonIndex = filtered.length - 1;
+
+    const s = filtered[sermonIndex];
+    const title = s.title || s.name || "Untitled Sermon";
+    const dateStr = formatSermonDate(s.date || s.sermonDate || s.createdAt);
+    const scripture = s.scripture || "";
+    const summary = s.summary || s.speaker || "";
+    const illustration = s.illustration || "";
+    const url = s.url || s.videoUrl || s.audioUrl || "";
+
+    listEl.innerHTML = `
+      ${searchBarHtml}
+      <article class="feed-card">
+        <div class="feed-card-header">
+          <strong>${escapeHtml(title)}</strong>
+          <span>${escapeHtml(dateStr)}</span>
+        </div>
+        ${scripture ? `<p class="feed-card-body"><strong>Scripture:</strong> ${escapeHtml(scripture)}</p>` : ""}
+        ${summary ? `<p class="feed-card-body">${escapeHtml(summary)}</p>` : ""}
+        ${illustration ? `<p class="feed-card-body"><strong>Illustration:</strong> ${escapeHtml(illustration)}</p>` : ""}
+        ${url ? `<div class="card-actions"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open Sermon</a></div>` : ""}
+      </article>
+      <div class="card-actions" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+        <button type="button" id="prev-sermon-btn">Previous</button>
+        <span class="panel-subtitle">Sermon ${sermonIndex + 1} of ${filtered.length}</span>
+        <button type="button" id="next-sermon-btn">Next</button>
+      </div>
+    `;
+
+    document.getElementById("prev-sermon-btn")?.addEventListener("click", () => {
+      sermonIndex = (sermonIndex - 1 + filtered.length) % filtered.length;
+      renderSermonsList();
+    });
+
+    document.getElementById("next-sermon-btn")?.addEventListener("click", () => {
+      sermonIndex = (sermonIndex + 1) % filtered.length;
+      renderSermonsList();
+    });
+  }
+
+  const inputEl = document.getElementById("sermon-search-input");
+  const searchBtn = document.getElementById("sermon-search-btn");
+  const clearBtn = document.getElementById("sermon-clear-btn");
+
+  const runSearch = () => {
+    sermonSearchQuery = inputEl?.value || "";
+    sermonIndex = 0;
+    renderSermonsList();
+  };
+
+  searchBtn?.addEventListener("click", runSearch);
+  inputEl?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      runSearch();
+    }
+  });
+  clearBtn?.addEventListener("click", () => {
+    sermonSearchQuery = "";
+    sermonIndex = 0;
+    renderSermonsList();
+  });
 }
 
 function setMenuOpen(open) {
