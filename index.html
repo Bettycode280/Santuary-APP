@@ -46,6 +46,8 @@
                     <button type="button" class="menu-choice" data-panel="panel-donations">Global Evangelism</button>
                     <button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
                     <button type="button" class="menu-choice" data-panel="panel-general-request">General Request</button>
+                    <button type="button" class="menu-choice" data-panel="panel-appointments">Book Appointment</button>
+<button type="button" class="menu-choice" data-panel="panel-general-request">General Request</button>
 
                     <div class="menu-section-title">Global Language</div>
                     <select id="langSelect" class="menu-select" aria-label="Global Language">
@@ -180,6 +182,50 @@
                 <div id="prayer-list" class="feed-list scrollable-feed" aria-label="Your saved prayer requests"></div>
             </div>
         </section>
+        <!-- Book Appointment Panel -->
+<section id="panel-appointments" class="glass-panel" hidden>
+  <div class="panel-header">
+    <h2>Book Appointment</h2>
+  </div>
+  <p class="panel-subtitle">Request a time to meet or speak with the pastor.</p>
+
+  <form id="appointment-form" class="field-stack">
+    <input id="appt-name" name="requesterName" type="text" placeholder="Your full name" required />
+    <input id="appt-email" name="requesterEmail" type="email" placeholder="Your email address" required />
+    <input id="appt-slot" name="requestedStart" type="text" placeholder="Preferred day & time (e.g. Thu · 2:00 PM or 2026-12-12 14:00)" required />
+    <input id="appt-tz" name="timeZone" type="text" placeholder="Time zone (optional, e.g. CET / EST)" />
+    <textarea id="appt-notes" name="notes" rows="2" placeholder="Topic or notes (optional)"></textarea>
+    <button type="submit">Book Appointment</button>
+  </form>
+
+  <p id="appointment-status" hidden style="margin-top: 10px;"></p>
+
+  <div style="margin-top: 16px;">
+    <h3 style="margin-bottom: 8px;">Your Requested Appointments</h3>
+    <div id="appointment-list"></div>
+  </div>
+</section>
+
+<!-- General & Sermon Request Panel -->
+<section id="panel-general-request" class="glass-panel" hidden>
+  <div class="panel-header">
+    <h2>General Request</h2>
+  </div>
+  <p class="panel-subtitle">Send a general message or request a sermon topic.</p>
+
+  <form id="general-request-form" class="field-stack">
+    <input id="general-req-name" name="requesterName" type="text" placeholder="Your name" required />
+    <input id="general-req-contact" name="contact" type="text" placeholder="Email or phone (optional)" />
+    <select id="general-req-type" name="requestType">
+      <option value="general">General Request</option>
+      <option value="sermon">Sermon Request</option>
+    </select>
+    <textarea id="general-req-message" name="message" rows="3" placeholder="Write your general or sermon request..." required></textarea>
+    <button type="submit">Submit Request</button>
+  </form>
+
+  <p id="general-request-status" hidden style="margin-top: 10px;"></p>
+</section>
 
         <!-- 3. SERMONS -->
         <section id="sermonsPanel" class="glass-panel sanctuary-panel sermons-panel" aria-label="Sermons" hidden>

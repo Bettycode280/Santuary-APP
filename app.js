@@ -19,13 +19,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
-  authDomain: "santuary-app.firebaseapp.com",
-  projectId: "santuary-app",
-  storageBucket: "santuary-app.firebasestorage.app",
-  messagingSenderId: "237324961926",
-  appId: "1:237324961926:web:e842c4d073d5b682722907",
-  measurementId: "G-HR49HZJH4P"
+  // Paste your Firebase web config values here
 };
 
 // Initialize Firebase
@@ -239,7 +233,7 @@ const PANEL_TITLES = {
   wordsPanel: "Words & Bible",
   "panel-prayer-request": "Prayer Request",
   sermonsPanel: "Sermons",
-  "panel-appointments": "Appointments",
+  "panel-appointments": "Book Appointment",
   "panel-general-request": "General Request",
   "panel-testimonies": "Testimonies",
   "panel-donations": "Global Evangelism",
@@ -289,6 +283,25 @@ function formatSermonDate(val) {
     return new Date(parsed).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
   return String(val);
+}
+
+function getFormField(form, ids = [], names = []) {
+  for (const id of ids) {
+    const el = document.getElementById(id) || form?.querySelector(`#${id}`);
+    if (el) return el;
+  }
+  for (const name of names) {
+    const el = form?.querySelector(`[name="${name}"]`);
+    if (el) return el;
+  }
+  return null;
+}
+
+function setStatusMessage(el, message, isError = false) {
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = message;
+  el.style.color = isError ? "#fca5a5" : "#a7f3d0";
 }
 
 function syncPanelGoldTitles() {
@@ -677,7 +690,7 @@ function initSanctuaryPanels() {
   const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
   const APPOINTMENTS_KEY = "sanctuary_appointments";
 
-  // Appointments form & list
+  // 1. Book Appointment form & list
   const apptForm = document.getElementById("appointment-form");
   const apptList = document.getElementById("appointment-list");
   const apptStatus = document.getElementById("appointment-status");
@@ -700,7 +713,11 @@ function initSanctuaryPanels() {
           <strong>${escapeHtml(a.requesterName || "Requester")}</strong>
           <span>${escapeHtml(a.status || "pending")}</span>
         </div>
-        <p class="feed-card-body">Slot: <strong>${escapeHtml(a.requestedStart || "Not set")}</strong></p>
+        <p class="feed-card-body">
+          Slot: <strong>${escapeHtml(a.requestedStart || "Not set")}</strong>
+          ${a.timeZone ? ` (${escapeHtml(a.timeZone)})` : ""}
+        </p>
+        ${a.notes ? `<p class="feed-card-body">${escapeHtml(a.notes)}</p>` : ""}
       </div>
     `).join("");
   }
@@ -708,18 +725,34 @@ function initSanctuaryPanels() {
   if (apptForm) {
     apptForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const requesterName = document.getElementById("appt-name")?.value.trim() || "";
-      const requesterEmail = document.getElementById("appt-email")?.value.trim() || "";
-      const requestedStart = document.getElementById("appt-slot")?.value.trim() || "";
-      const timeZone = document.getElementById("appt-tz")?.value.trim() || "";
+      const submitBtn = apptForm.querySelector('button[type="submit"]');
 
-      if (!requesterName || !requestedStart) return;
+      const nameInput = getFormField(apptForm, ["appt-name", "appointment-name"], ["requesterName", "name"]);
+      const emailInput = getFormField(apptForm, ["appt-email", "appointment-email"], ["requesterEmail", "email"]);
+      const slotInput = getFormField(apptForm, ["appt-slot", "appt-date", "appointment-slot"], ["requestedStart", "slot", "date"]);
+      const tzInput = getFormField(apptForm, ["appt-tz", "appointment-tz"], ["timeZone", "timezone"]);
+      const notesInput = getFormField(apptForm, ["appt-notes", "appointment-notes"], ["notes", "message"]);
+
+      const requesterName = nameInput?.value.trim() || "";
+      const requesterEmail = emailInput?.value.trim() || "";
+      const requestedStart = slotInput?.value.trim() || "";
+      const timeZone = tzInput?.value.trim() || "";
+      const notes = notesInput?.value.trim() || "";
+
+      if (!requesterName || !requestedStart) {
+        setStatusMessage(apptStatus, "Please enter your name and preferred appointment day/time.", true);
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatusMessage(apptStatus, "Booking appointment...");
 
       const record = {
         requesterName,
         requesterEmail,
         requestedStart,
         timeZone,
+        notes,
         status: "pending",
         createdAt: serverTimestamp()
       };
@@ -730,34 +763,51 @@ function initSanctuaryPanels() {
         localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
         apptForm.reset();
         renderAppointments();
-        if (apptStatus) {
-          apptStatus.hidden = false;
-          apptStatus.textContent = "Appointment request sent to Pastor Mission Control.";
-        }
+        setStatusMessage(apptStatus, "Appointment booked and sent to Pastor Mission Control.");
       } catch (err) {
         console.error("Appointment save error:", err);
-        if (apptStatus) {
-          apptStatus.hidden = false;
-          apptStatus.textContent = "Could not send appointment request.";
-        }
+        appointments.unshift({ ...record, status: "saved locally (check connection)", createdAt: Date.now() });
+        localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
+        renderAppointments();
+        setStatusMessage(
+          apptStatus,
+          `Saved locally, but could not sync to server: ${err.message || "check Firebase config/rules"}`,
+          true
+        );
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
     renderAppointments();
   }
 
-  // General Request form (supports both general and sermon requests)
+  // 2. General & Sermon Request form (#general-request-form)
   const generalReqForm = document.getElementById("general-request-form");
   const generalReqStatus = document.getElementById("general-request-status");
 
   if (generalReqForm) {
     generalReqForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const requesterName = document.getElementById("general-req-name")?.value.trim() || "Member";
-      const contact = document.getElementById("general-req-contact")?.value.trim() || "";
-      const requestType = document.getElementById("general-req-type")?.value || "general";
-      const message = document.getElementById("general-req-message")?.value.trim() || "";
+      const submitBtn = generalReqForm.querySelector('button[type="submit"]');
 
-      if (!message) return;
+      const nameInput = getFormField(generalReqForm, ["general-req-name", "general-name"], ["requesterName", "name"]);
+      const contactInput = getFormField(generalReqForm, ["general-req-contact", "general-contact"], ["contact", "email", "phone"]);
+      const typeInput = getFormField(generalReqForm, ["general-req-type", "general-type"], ["requestType", "type"]);
+      const messageInput = getFormField(generalReqForm, ["general-req-message", "general-message", "general-text"], ["message", "request", "text"]);
+
+      const requesterName = nameInput?.value.trim() || "Member";
+      const contact = contactInput?.value.trim() || "";
+      const requestType = typeInput?.value || "general";
+      const message = messageInput?.value.trim() || "";
+
+      if (!message) {
+        setStatusMessage(generalReqStatus, "Please enter your request message before submitting.", true);
+        messageInput?.focus();
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatusMessage(generalReqStatus, "Sending request...");
 
       try {
         await addDoc(collection(db, "generalRequests"), {
@@ -769,24 +819,26 @@ function initSanctuaryPanels() {
           createdAt: serverTimestamp()
         });
         generalReqForm.reset();
-        if (generalReqStatus) {
-          generalReqStatus.hidden = false;
-          generalReqStatus.textContent =
-            requestType === "sermon"
-              ? "Sermon request sent to Pastor Mission Control."
-              : "General request sent to Pastor Mission Control.";
-        }
+        setStatusMessage(
+          generalReqStatus,
+          requestType === "sermon"
+            ? "Sermon request submitted to Pastor Mission Control."
+            : "General request submitted to Pastor Mission Control."
+        );
       } catch (err) {
         console.error("General request save error:", err);
-        if (generalReqStatus) {
-          generalReqStatus.hidden = false;
-          generalReqStatus.textContent = "Could not send request. Please try again.";
-        }
+        setStatusMessage(
+          generalReqStatus,
+          `Could not submit request: ${err.message || "check Firebase config and Firestore rules"}`,
+          true
+        );
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   }
 
-  // Prayer list
+  // 3. Prayer list
   const prayerForm = document.getElementById("prayer-form");
   const prayerList = document.getElementById("prayer-list");
   const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
@@ -891,7 +943,7 @@ function initSanctuaryPanels() {
     renderPrayers();
   }
 
-  // Testimonies
+  // 4. Testimonies
   const testimonyForm = document.getElementById("testimony-form");
   const testimonyList = document.getElementById("testimony-list");
   const testimonyCountBadge = document.getElementById("testimony-count-badge");
