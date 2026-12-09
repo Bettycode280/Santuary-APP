@@ -19,12 +19,13 @@ import {
 
 // Paste your FULL Sanctuary-App Web config from Firebase Console -> Project Settings
 const firebaseConfig = {
-  apiKey: "YOUR_FULL_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
+  authDomain: "santuary-app.firebaseapp.com",
   projectId: "santuary-app",
-  storageBucket: "YOUR_PROJECT.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_FULL_APP_ID"
+  storageBucket: "santuary-app.firebasestorage.app",
+  messagingSenderId: "237324961926",
+  appId: "1:237324961926:web:e842c4d073d5b682722907",
+  measurementId: "G-HR49HZJH4P"
 };
 
 const app = initializeApp(firebaseConfig);
