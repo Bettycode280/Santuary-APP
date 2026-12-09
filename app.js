@@ -25,6 +25,7 @@ const firebaseConfig = {
   appId: "1:237324961926:web:e842c4d073d5b682722907",
   measurementId: "G-HR49HZJH4P"
 };
+};
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -60,6 +61,7 @@ fbPrayerForm?.addEventListener("submit", async (e) => {
     }
   }
 });
+
 // 2. Wire Account Modal (#authForm + Forgot Password in index.html)
 const fbAuthForm = document.getElementById("authForm");
 const fbAuthEmail = document.getElementById("authEmailInput");
@@ -138,6 +140,7 @@ onAuthStateChanged(auth, (user) => {
     fbOpenAuthBtn.textContent = user ? `Signed In (${user.email})` : "Log In / Create Account";
   }
 });
+
 const BIBLE_BOOKS = [
     { id: "genesis", name: "Genesis", chapters: 50 },
     { id: "exodus", name: "Exodus", chapters: 40 },
@@ -245,11 +248,11 @@ let currentIndex = 0;
 
 function escapeHtml(str) {
     return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
 }
 
 function getCurrentDateTimeStamp() {
@@ -560,12 +563,12 @@ function initBibleReader() {
 
     populateChapters();
 }
+
 function initSanctuaryPanels() {
     const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
     const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
 
     const prayerForm = document.getElementById("prayer-form");
-    const prayerStatus = document.getElementById("prayer-submit-status");
     const prayerList = document.getElementById("prayer-list");
     const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
     const prayerDrawer = document.getElementById("prayer-drawer");
@@ -586,25 +589,6 @@ function initSanctuaryPanels() {
         prayers = [];
     }
 
-    // ... renderPrayers() and setPrayerDrawerOpen() sit here ...
-
-    if (prayerForm) {
-        prayerForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const textInput = document.getElementById("prayer-text");
-            const text = textInput?.value.trim() || "";
-            if (!text) return;
-
-            prayerForm.reset();
-            if (typeof setPrayerDrawerOpen === "function") {
-                setPrayerDrawerOpen(false);
-            }
-            if (prayerStatus) {
-                prayerStatus.hidden = false;
-                prayerStatus.textContent = "Your prayer request has been submitted privately to the pastor.";
-            }
-        });
-    }
     function setPrayerDrawerOpen(open) {
         if (!prayerDrawer || !togglePrayersBtn) return;
         prayerDrawer.hidden = !open;
@@ -828,466 +812,3 @@ async function initApp() {
 }
 
 initApp();
-    if (testimonyForm) {
-        testimonyForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const name = document.getElementById("testimony-name")?.value.trim() || "";
-            const title = document.getElementById("testimony-title")?.value.trim() || "";
-            const text = document.getElementById("testimony-text")?.value.trim() || "";
-            if (!name || !title || !text) return;
-
-            const { date, time } = getCurrentDateTimeStamp();
-            testimonies.unshift({ name, title, date, time, text });
-            localStorage.setItem(PUBLIC_TESTIMONY_KEY, JSON.stringify(testimonies));
-            testimonyForm.reset();
-            testimonyForm.scrollTop = 0;
-            renderTestimonies();
-            testimonyList?.scrollTo({ top: 0, behavior: "smooth" });
-        });
-        renderTestimonies();
-    }
-
-    // 3. GLOBAL EVANGELISM
-    const evTabs = document.querySelectorAll(".evangelism-tab[data-ev-tab]");
-    const evViews = document.querySelectorAll(".evangelism-view[id^='ev-']");
-    const evJumpBtns = document.querySelectorAll("[data-jump-tab]");
-    const customInput = document.getElementById("custom-donation");
-    const donateBtn = document.getElementById("donate-btn");
-
-    function activateEvangelismTab(tabId) {
-        if (!tabId) return;
-
-        evTabs.forEach(tab => {
-            const isSelected = tab.getAttribute("data-ev-tab") === tabId;
-            tab.classList.toggle("active", isSelected);
-            tab.setAttribute("aria-selected", String(isSelected));
-        });
-
-        evViews.forEach(view => {
-            const isMatch = view.id === tabId;
-            view.classList.toggle("active", isMatch);
-            if (isMatch) {
-                view.removeAttribute("hidden");
-                view.hidden = false;
-            } else {
-                view.setAttribute("hidden", "");
-                view.hidden = true;
-            }
-        });
-    }
-
-    evTabs.forEach(tab => {
-        tab.addEventListener("click", (e) => {
-            e.preventDefault();
-            activateEvangelismTab(tab.getAttribute("data-ev-tab"));
-        });
-    });
-
-    evJumpBtns.forEach(btn => {
-        btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            activateEvangelismTab(btn.getAttribute("data-jump-tab"));
-        });
-    });
-
-    if (customInput && donateBtn) {
-        customInput.addEventListener("input", () => {
-            const raw = customInput.value.trim();
-            const numeric = Number(raw);
-            if (raw && !Number.isNaN(numeric) && numeric > 0) {
-                donateBtn.textContent = `Give ${raw} (Voluntary)`;
-            } else {
-                donateBtn.textContent = "Submit Voluntary Donation";
-            }
-        });
-    }
-
-    // 3B. KIDS CORNER TOGGLE DRAWER & MOBILE YOUTUBE HANDLER
-    function toggleKidsDrawer() {
-        const toggleKidsBtn = document.getElementById("toggle-kids-dramas-btn");
-        const kidsDrawer = document.getElementById("kids-dramas-drawer");
-        const kidsStatus = document.getElementById("kids-drawer-status");
-        if (!toggleKidsBtn || !kidsDrawer) return;
-
-        const willOpen = kidsDrawer.hasAttribute("hidden");
-        if (willOpen) {
-            kidsDrawer.removeAttribute("hidden");
-            kidsDrawer.hidden = false;
-        } else {
-            kidsDrawer.setAttribute("hidden", "");
-            kidsDrawer.hidden = true;
-        }
-
-        toggleKidsBtn.setAttribute("aria-expanded", String(willOpen));
-        const labelSpan = toggleKidsBtn.querySelector("span:first-child");
-        if (labelSpan) {
-            labelSpan.textContent = willOpen ? "▼ Hide Kids Bible Dramas" : "▶ Watch Free Kids Bible Dramas";
-        }
-        if (kidsStatus) {
-            kidsStatus.textContent = willOpen ? "Open" : "3 Shows";
-        }
-        if (willOpen) {
-            kidsDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-    }
-
-    document.addEventListener("click", (e) => {
-        const kidsBtn = e.target.closest("#toggle-kids-dramas-btn");
-        if (kidsBtn) {
-            e.preventDefault();
-            toggleKidsDrawer();
-            return;
-        }
-
-        const ytLink = e.target.closest(".kids-link-chip");
-        if (ytLink) {
-            const url = ytLink.getAttribute("href");
-            if (url) {
-                e.preventDefault();
-                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-                if (isMobile) {
-                    window.location.href = url;
-                } else {
-                    const popup = window.open(url, "_blank", "noopener,noreferrer");
-                    if (!popup) window.location.href = url;
-                }
-            }
-        }
-    });
-// 4. PREACHED SERMONS
-const SERMONS = [
-    {
-        id: "jesus-son-of-god",
-        title: "Jesus Is the Son of God",
-        date: "November 15, 2026",
-        speaker: "Sanctuary Pulpit",
-        scriptures: ["Matthew 16:13–17", "John 1:1–14", "John 20:30–31", "Colossians 1:15–20", "Hebrews 1:1–3"],
-        sections: [
-            {
-                heading: "1. Eternal Deity Revealed, Not Merely Perceived",
-                ref: "John 1:1–14 & Matthew 16:16–17",
-                summary: "Scripture presents Jesus not as a late arrival or a mere teacher among prophets, but as the eternal Word through whom all things were made. Recognizing His true identity as the Messiah and Son of the living God comes by divine revelation rather than human guessing."
-            },
-            {
-                heading: "2. The Express Image of the Father's Glory",
-                ref: "Hebrews 1:1–3 & Colossians 1:15–20",
-                summary: "In Christ we see the exact character of God—full of truth, grace, authority, and reconciling power. Everything in creation holds together in Him, and His supremacy calls our allegiance away from lesser loyalties."
-            },
-            {
-                heading: "3. Living Faith That Bears Fruit",
-                ref: "John 20:30–31",
-                summary: "The Gospel records are written so that believing Jesus is the Christ, the Son of God, brings true life in His name. Confessing His lordship is not just an intellectual label; it anchors our hope, obedience, and witness."
-            }
-        ],
-        closing: "Prayer & Call to Response: Lord Jesus, Son of the living God, open our eyes to behold Your glory, anchor our faith in Your Word, and lead us to walk in the life You give. Amen."
-    },
-    {
-        id: "word-that-heals-restores",
-        title: "The Word That Heals and Restores",
-        date: "November 22, 2026",
-        speaker: "Sanctuary Pulpit",
-        scriptures: ["Psalm 107:20", "Isaiah 53:4–5", "Matthew 8:8–13", "Romans 10:17", "3 John 1:2"],
-        sections: [
-            {
-                heading: "1. God Sends His Word Into Broken Places",
-                ref: "Psalm 107:20",
-                summary: "When distress, weariness, or spiritual heaviness sets in, God's Word acts as living rescue—bringing clarity, healing, and deliverance out of ruin."
-            },
-            {
-                heading: "2. Faith That Trusts the Authority of Christ's Word",
-                ref: "Matthew 8:8–10 & Romans 10:17",
-                summary: "The centurion understood spiritual authority: a single spoken word from Jesus is enough. Hearing and receiving Scripture builds steady faith even when circumstances look daunting."
-            },
-            {
-                heading: "3. Wholeness of Spirit, Soul, and Body",
-                ref: "Isaiah 53:4–5 & 3 John 1:2",
-                summary: "Scripture points us to Christ's redeeming work and invites us to bring our whole life—inner wounds, anxious thoughts, and physical needs—before a compassionate Father."
-            }
-        ],
-        closing: "Prayer & Call to Response: Father, send Your healing Word into every hurting and weary place today, and steady our hearts in unshakeable trust. Amen."
-    },
-    {
-        id: "walking-in-unshakeable-peace",
-        title: "Walking in Unshakeable Peace",
-        date: "November 29, 2026",
-        speaker: "Sanctuary Pulpit",
-        scriptures: ["John 14:27", "Philippians 4:6–7", "Isaiah 26:3", "Colossians 3:15", "1 Peter 5:7"],
-        sections: [
-            {
-                heading: "1. A Peace the World Cannot Manufacture",
-                ref: "John 14:27",
-                summary: "Human calm often depends on everything going smoothly, but Christ gives a deep inner peace that external storms cannot take away."
-            },
-            {
-                heading: "2. Trading Anxiety for Supplication and Gratitude",
-                ref: "Philippians 4:6–7 & 1 Peter 5:7",
-                summary: "Instead of carrying heavy cares alone, believers are invited to bring every request to God with thanksgiving, allowing His peace to guard mind and heart like a watchman."
-            },
-            {
-                heading: "3. Keeping the Mind Fixed on God",
-                ref: "Isaiah 26:3 & Colossians 3:15",
-                summary: "Perfect peace grows when our thoughts stay anchored in God's faithfulness and when His peace rules as umpire in our relationships and decisions."
-            }
-        ],
-        closing: "Prayer & Call to Response: Prince of Peace, quiet every anxious thought within us and guard our hearts and minds in Your care today. Amen."
-    },
-    {
-        id: "light-to-the-nations",
-        title: "A Light to the Nations: Living on Mission",
-        date: "December 6, 2026",
-        speaker: "Sanctuary Pulpit",
-        scriptures: ["Matthew 28:18–20", "Acts 1:8", "Isaiah 49:6", "Matthew 5:14–16", "2 Corinthians 5:18–20"],
-        sections: [
-            {
-                heading: "1. Sent Under Christ's Sovereign Authority",
-                ref: "Matthew 28:18–20",
-                summary: "The call to make disciples across nations rests on the risen Christ's complete authority and His promise to remain with His people always."
-            },
-            {
-                heading: "2. Empowered as Witnesses Across Boundaries",
-                ref: "Acts 1:8 & Isaiah 49:6",
-                summary: "God's redemptive purpose reaches beyond one local circle to the ends of the earth, carried by believers strengthened by the Holy Spirit."
-            },
-            {
-                heading: "3. Everyday Witness in Word and Compassion",
-                ref: "Matthew 5:14–16 & 2 Corinthians 5:18–20",
-                summary: "Faithful ministry shines through truthful proclamation and tangible care for others—reflecting Christ's reconciling grace in daily life."
-            }
-        ],
-        closing: "Prayer & Call to Response: Lord of the harvest, make us faithful witnesses of Your grace in our homes, our city, and the nations. Amen."
-    }
-];
-
-function initSermonsPanel() {
-    const listEl = document.getElementById("sermon-list");
-    const stageEl = document.getElementById("sermon-stage");
-    if (!listEl || !stageEl || !SERMONS.length) return;
-
-    let activeId = SERMONS[0].id;
-
-    function renderStage(sermon) {
-        stageEl.innerHTML = `
-            <div class="sermon-stage-head">
-                <span class="sermon-date-pill">${escapeHtml(sermon.date)}</span>
-                <span class="sermon-speaker-pill">${escapeHtml(sermon.speaker)}</span>
-            </div>
-            <h3 class="sermon-stage-title">${escapeHtml(sermon.title)}</h3>
-            <div class="sermon-scriptures">
-                ${sermon.scriptures.map(ref => `<span class="scripture-chip">${escapeHtml(ref)}</span>`).join("")}
-            </div>
-            <div class="sermon-sections">
-                ${sermon.sections.map(sec => `
-                    <section class="sermon-point">
-                        <h4>${escapeHtml(sec.heading)}</h4>
-                        <div class="sermon-point-ref">${escapeHtml(sec.ref)}</div>
-                        <p>${escapeHtml(sec.summary)}</p>
-                    </section>
-                `).join("")}
-            </div>
-            <div class="sermon-closing">${escapeHtml(sermon.closing)}</div>
-        `;
-        stageEl.scrollTop = 0;
-    }
-
-    function renderList() {
-        listEl.innerHTML = SERMONS.map(sermon => {
-            const isSelected = sermon.id === activeId;
-            return `
-                <button
-                    type="button"
-                    class="sermon-nav-card ${isSelected ? "active" : ""}"
-                    data-sermon-id="${escapeHtml(sermon.id)}"
-                    aria-pressed="${isSelected}"
-                >
-                    <span class="sermon-nav-date">${escapeHtml(sermon.date)}</span>
-                    <strong class="sermon-nav-title">${escapeHtml(sermon.title)}</strong>
-                    <span class="sermon-nav-refs">${escapeHtml(sermon.scriptures.slice(0, 2).join(" · "))}</span>
-                </button>
-            `;
-        }).join("");
-
-        listEl.querySelectorAll(".sermon-nav-card").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const chosenId = btn.getAttribute("data-sermon-id");
-                const found = SERMONS.find(s => s.id === chosenId);
-                if (!found) return;
-                activeId = found.id;
-                renderList();
-                renderStage(found);
-            });
-        });
-    }
-
-    renderList();
-    renderStage(SERMONS[0]);
-}
-
-const AUTH_USERS_KEY = "glorywheel_demo_users_v1";
-const AUTH_SESSION_KEY = "glorywheel_active_user_v1";
-
-function initAuthModal() {
-    const modal = document.getElementById("authModal");
-    const form = document.getElementById("authForm");
-    const tabLogin = document.getElementById("tabLoginBtn");
-    const tabSignup = document.getElementById("tabSignupBtn");
-    const nameWrap = document.getElementById("authNameFieldWrap");
-    const nameInput = document.getElementById("authNameInput");
-    const emailInput = document.getElementById("authEmailInput");
-    const passwordInput = document.getElementById("authPasswordInput");
-    const submitBtn = document.getElementById("authSubmitBtn");
-    const subtitle = document.getElementById("authSubtitle");
-    const feedback = document.getElementById("authFeedback");
-    const menuAuthBtn = document.getElementById("openAuthMenuBtn");
-
-    if (!modal || !form) return;
-
-    let mode = "login";
-
-    function syncSessionLabel() {
-        if (!menuAuthBtn) return;
-        try {
-            const session = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
-            menuAuthBtn.textContent = session?.name
-                ? `Signed in · ${session.name}`
-                : "Log In / Create Account";
-        } catch {
-            menuAuthBtn.textContent = "Log In / Create Account";
-        }
-    }
-
-    function setFeedback(msg) {
-        if (!feedback) return;
-        if (!msg) {
-            feedback.textContent = "";
-            feedback.hidden = true;
-            feedback.setAttribute("hidden", "");
-        } else {
-            feedback.textContent = msg;
-            feedback.hidden = false;
-            feedback.removeAttribute("hidden");
-        }
-    }
-
-    function setMode(nextMode) {
-        mode = nextMode === "signup" ? "signup" : "login";
-        const isSignup = mode === "signup";
-
-        tabLogin?.classList.toggle("active", !isSignup);
-        tabLogin?.setAttribute("aria-selected", String(!isSignup));
-        tabSignup?.classList.toggle("active", isSignup);
-        tabSignup?.setAttribute("aria-selected", String(isSignup));
-
-        if (nameWrap) {
-            nameWrap.hidden = !isSignup;
-            if (isSignup) nameWrap.removeAttribute("hidden");
-            else nameWrap.setAttribute("hidden", "");
-        }
-
-        if (passwordInput) {
-            passwordInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
-        }
-        if (submitBtn) {
-            submitBtn.textContent = isSignup ? "Create Account" : "Log In";
-        }
-        if (subtitle) {
-            subtitle.textContent = isSignup
-                ? "Create a new Glorywheel profile to save your preferences."
-                : "Sign in to access your Glorywheel profile.";
-        }
-        setFeedback("");
-    }
-
-    function openModal(initialMode = "login") {
-        setMode(initialMode);
-        modal.hidden = false;
-        modal.removeAttribute("hidden");
-        modal.setAttribute("aria-hidden", "false");
-        setMenuOpen(false);
-    }
-
-    function closeModal() {
-        modal.hidden = true;
-        modal.setAttribute("hidden", "");
-        modal.setAttribute("aria-hidden", "true");
-        setFeedback("");
-    }
-
-    tabLogin?.addEventListener("click", () => setMode("login"));
-    tabSignup?.addEventListener("click", () => setMode("signup"));
-
-    document.addEventListener("click", (e) => {
-        if (e.target.closest("#openAuthMenuBtn")) {
-            e.preventDefault();
-            openModal("login");
-        } else if (e.target.closest("#closeAuthModalBtn") || e.target.closest("#authGuestBtn")) {
-            e.preventDefault();
-            closeModal();
-        } else if (e.target === modal) {
-            closeModal();
-        }
-    });
-
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = emailInput?.value.trim().toLowerCase() || "";
-        const password = passwordInput?.value || "";
-        const name = nameInput?.value.trim() || "";
-
-        if (!email || !email.includes("@")) {
-            setFeedback("Please enter a valid email address.");
-            return;
-        }
-        if (password.length < 6) {
-            setFeedback("Password must be at least 6 characters.");
-            return;
-        }
-
-        let users = [];
-        try {
-            users = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]");
-            if (!Array.isArray(users)) users = [];
-        } catch {
-            users = [];
-        }
-
-        if (mode === "signup") {
-            if (!name) {
-                setFeedback("Please enter your name to create an account.");
-                return;
-            }
-            if (users.some(u => u.email === email)) {
-                setFeedback("An account with this email already exists. Switch to Log In.");
-                return;
-            }
-            users.push({ name, email, password });
-            localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-            localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ name, email }));
-            syncSessionLabel();
-            setFeedback(`Account created for ${name}.`);
-            setTimeout(closeModal, 450);
-        } else {
-            const matched = users.find(u => u.email === email && u.password === password);
-            if (!matched) {
-                setFeedback("No matching account found. Try Create Account first.");
-                return;
-            }
-            localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ name: matched.name, email: matched.email }));
-            syncSessionLabel();
-            setFeedback(`Welcome back, ${matched.name}.`);
-            setTimeout(closeModal, 450);
-        }
-    });
-
-    syncSessionLabel();
-}
-
-try { initApp(); } catch (err) { console.error("initApp error:", err); }
-try { initSanctuaryPanels(); } catch (err) { console.error("initSanctuaryPanels error:", err); }
-try { initSermonsPanel(); } catch (err) { console.error("initSermonsPanel error:", err); }
-try { initAuthModal(); } catch (err) { console.error("initAuthModal error:", err); }
-
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-}
