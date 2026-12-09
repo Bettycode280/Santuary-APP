@@ -4,15 +4,12 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
-  signOut,
+  updateProfile,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
   getFirestore,
   collection,
-  doc,
-  getDoc,
-  getDocs,
   addDoc,
   onSnapshot,
   serverTimestamp
@@ -27,7 +24,7 @@ const firebaseConfig = {
   appId: "1:237324961926:web:e842c4d073d5b682722907",
   measurementId: "G-HR49HZJH4P"
 };
-// Initialize Firebase
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -62,22 +59,13 @@ fbPrayerForm?.addEventListener("submit", async (e) => {
     }
   }
 });
-// Top of app.js — ensure these are imported from firebase/auth:
-// import {
-//   getAuth,
-//   createUserWithEmailAndPassword,
-//   signInWithEmailAndPassword,
-//   sendPasswordResetEmail,
-//   updateProfile,
-//   onAuthStateChanged
-// } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-// 2. Wire Account Modal (#authForm + Create Account + Forgot Password + Guest + Auth State)
-const authBackdrop = document.getElementById("authBackdrop");
+// 2. Wire Account Modal (#authModal + Create Account + Forgot Password + Guest + Auth State)
+const authBackdrop = document.getElementById("authModal") || document.getElementById("authBackdrop");
 const openAuthBtn = document.getElementById("openAuthBtn") || document.getElementById("openAuthMenuBtn");
-const closeAuthBtn = document.getElementById("closeAuthBtn");
-const authLoginTab = document.getElementById("authLoginTab");
-const authSignupTab = document.getElementById("authSignupTab");
+const closeAuthBtn = document.getElementById("closeAuthModalBtn") || document.getElementById("closeAuthBtn");
+const authLoginTab = document.getElementById("tabLoginBtn") || document.getElementById("authLoginTab");
+const authSignupTab = document.getElementById("tabSignupBtn") || document.getElementById("authSignupTab");
 const authNameFieldWrap = document.getElementById("authNameFieldWrap");
 const authNameInput = document.getElementById("authNameInput");
 const authSubmitBtn = document.getElementById("authSubmitBtn");
@@ -92,12 +80,14 @@ function openAuthModal() {
   if (!authBackdrop) return;
   authBackdrop.hidden = false;
   authBackdrop.removeAttribute("hidden");
+  authBackdrop.setAttribute("aria-hidden", "false");
 }
 
 function closeAuthModal() {
   if (!authBackdrop) return;
   authBackdrop.hidden = true;
   authBackdrop.setAttribute("hidden", "");
+  authBackdrop.setAttribute("aria-hidden", "true");
 }
 
 function setAuthStatus(msg, isError = false) {
@@ -110,6 +100,8 @@ function setAuthStatus(msg, isError = false) {
 function setAuthMode(signupMode) {
   authLoginTab?.classList.toggle("active", !signupMode);
   authSignupTab?.classList.toggle("active", signupMode);
+  authLoginTab?.setAttribute("aria-selected", String(!signupMode));
+  authSignupTab?.setAttribute("aria-selected", String(signupMode));
   if (authNameFieldWrap) {
     authNameFieldWrap.hidden = !signupMode;
   }
@@ -136,9 +128,7 @@ fbAuthForm?.addEventListener("submit", async (e) => {
   const fullName = authNameInput?.value.trim() || "";
   const email = fbAuthEmail?.value.trim() || "";
   const password = fbAuthPassword?.value || "";
-  const isSignup =
-    authSignupTab?.classList.contains("active") ||
-    document.getElementById("tabSignupBtn")?.classList.contains("active");
+  const isSignup = Boolean(authSignupTab?.classList.contains("active"));
 
   if (!email || !password) {
     setAuthStatus("Please enter both email and password.", true);
@@ -341,20 +331,6 @@ function escapeHtml(value = "") {
     .replaceAll("'", "&#039;");
 }
 
-function getCurrentDateTimeStamp() {
-  const now = new Date();
-  const date = now.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric"
-  });
-  const time = now.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit"
-  });
-  return { date, time };
-}
-
 function formatSermonDate(val) {
   if (!val) return "Date not listed";
   if (typeof val.toDate === "function") {
@@ -386,19 +362,7 @@ function setStatusMessage(el, message, isError = false) {
   if (!el) return;
   el.hidden = false;
   el.textContent = message;
-  el.style.color = isError ? "#fca5a5" : "#a7f3d0";
-}
-
-function syncPanelGoldTitles() {
-  Object.entries(PANEL_TITLES).forEach(([panelId, title]) => {
-    const panel = document.getElementById(panelId);
-    if (!panel) return;
-    const heading = panel.querySelector(".panel-header h2") || panel.querySelector("h2");
-    if (heading) {
-      heading.textContent = title;
-      heading.classList.add("panel-title-sole", "glitter-gold-title");
-    }
-  });
+  el.style.color = isError ? "#991b1b" : "#166534";
 }
 
 function getMergedContent() {
@@ -434,10 +398,18 @@ function setMenuOpen(open) {
   btn.setAttribute("aria-expanded", String(open));
 }
 
+function syncBottomBarActive(panelId) {
+  document.querySelectorAll(".bottom-bar-item[data-panel]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.panel === panelId);
+  });
+}
+
 function selectMainPanel(panelId) {
   document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.panel === panelId);
   });
+
+  syncBottomBarActive(panelId);
 
   document.querySelectorAll(".panels-layout > .glass-panel").forEach(panel => {
     const isMatch = panel.id === panelId;
@@ -482,14 +454,6 @@ function selectWordTab(tabName) {
   });
 }
 
-function stepWordTab(delta) {
-  const activeBtn = document.querySelector(".sub-tab.active");
-  const currentTab = activeBtn?.dataset.wordTab || "bible";
-  const idx = WORD_TAB_ORDER.indexOf(currentTab);
-  const nextIdx = (idx + delta + WORD_TAB_ORDER.length) % WORD_TAB_ORDER.length;
-  selectWordTab(WORD_TAB_ORDER[nextIdx]);
-}
-
 function renderReflection() {
   const { reflections } = getMergedContent();
   const lang = document.getElementById("langSelect")?.value || "en";
@@ -512,7 +476,6 @@ function renderReflection() {
   if (prayerText) prayerText.textContent = entry.prayer || "";
 }
 
-// Scrollable Sermons list + New Sermon pop-up
 function showNewSermonPopup(sermon) {
   const title = sermon.title || sermon.name || "New Sermon";
   const dateLabel = formatSermonDate(sermon.date || sermon.sermonDate || sermon.createdAt);
@@ -524,27 +487,27 @@ function showNewSermonPopup(sermon) {
     popup.setAttribute("role", "alert");
     popup.style.cssText = [
       "position:fixed",
-      "bottom:20px",
-      "right:20px",
+      "bottom:76px",
+      "right:16px",
       "z-index:9999",
       "max-width:340px",
       "padding:14px 16px",
       "border-radius:14px",
-      "background:#111827",
-      "color:#f8fafc",
-      "border:1px solid #f5c451",
-      "box-shadow:0 12px 28px rgba(0,0,0,0.45)"
+      "background:#fff9e0",
+      "color:#1f1606",
+      "border:1.5px solid #e6c15a",
+      "box-shadow:0 12px 28px rgba(43,30,6,0.28)"
     ].join(";");
     document.body.appendChild(popup);
   }
 
   popup.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
-      <strong style="color:#f5c451;">New Sermon Uploaded</strong>
-      <button type="button" id="close-new-sermon-popup" style="background:none;border:none;color:#f8fafc;cursor:pointer;font-size:1rem;">✕</button>
+      <strong style="color:#966b14;">New Sermon Uploaded</strong>
+      <button type="button" id="close-new-sermon-popup" style="background:none;border:none;color:#1f1606;cursor:pointer;font-size:1rem;">✕</button>
     </div>
     <div><strong>${escapeHtml(title)}</strong></div>
-    <div style="font-size:0.85rem;opacity:0.8;margin-top:2px;">📅 ${escapeHtml(dateLabel)}</div>
+    <div style="font-size:0.85rem;opacity:0.85;margin-top:2px;">📅 ${escapeHtml(dateLabel)}</div>
   `;
   popup.hidden = false;
 
@@ -554,7 +517,7 @@ function showNewSermonPopup(sermon) {
 }
 
 function renderSermonsList() {
-  const listEl = document.getElementById("sermons-list");
+  const listEl = document.getElementById("sermon-list") || document.getElementById("sermons-list");
   if (!listEl) return;
 
   listEl.style.maxHeight = "320px";
@@ -771,8 +734,6 @@ function initBibleReader() {
 }
 
 function initSanctuaryPanels() {
-  const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
-  const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
   const APPOINTMENTS_KEY = "sanctuary_appointments";
 
   // 1. Book Appointment form & list
@@ -875,30 +836,29 @@ function initSanctuaryPanels() {
       e.preventDefault();
       const submitBtn = generalReqForm.querySelector('button[type="submit"]');
 
-      const nameInput = getFormField(generalReqForm, ["general-req-name", "general-name"], ["requesterName", "name"]);
-      const contactInput = getFormField(generalReqForm, ["general-req-contact", "general-contact"], ["contact", "email", "phone"]);
-      const typeInput = getFormField(generalReqForm, ["general-req-type", "general-type"], ["requestType", "type"]);
-      const messageInput = getFormField(generalReqForm, ["general-req-message", "general-message", "general-text"], ["message", "request", "text"]);
+      const nameInput = getFormField(generalReqForm, ["general-req-name"], ["requesterName", "name"]);
+      const contactInput = getFormField(generalReqForm, ["general-req-contact"], ["contact"]);
+      const typeInput = getFormField(generalReqForm, ["general-req-type"], ["requestType", "type"]);
+      const messageInput = getFormField(generalReqForm, ["general-req-message"], ["message"]);
 
-      const requesterName = nameInput?.value.trim() || "Member";
+      const requesterName = nameInput?.value.trim() || "Anonymous";
       const contact = contactInput?.value.trim() || "";
-      const requestType = typeInput?.value || "general";
+      const requestType = typeInput?.value === "sermon" ? "sermon" : "general";
       const message = messageInput?.value.trim() || "";
 
       if (!message) {
-        setStatusMessage(generalReqStatus, "Please enter your request message before submitting.", true);
-        messageInput?.focus();
+        setStatusMessage(generalReqStatus, "Please write your request before submitting.", true);
         return;
       }
 
       if (submitBtn) submitBtn.disabled = true;
-      setStatusMessage(generalReqStatus, "Sending request...");
+      setStatusMessage(generalReqStatus, "Sending request to Pastor Mission Control...");
 
       try {
         await addDoc(collection(db, "generalRequests"), {
           requesterName,
           contact,
-          requestType, // "sermon" or "general"
+          requestType,
           message,
           status: "new",
           createdAt: serverTimestamp()
@@ -907,14 +867,14 @@ function initSanctuaryPanels() {
         setStatusMessage(
           generalReqStatus,
           requestType === "sermon"
-            ? "Sermon request submitted to Pastor Mission Control."
-            : "General request submitted to Pastor Mission Control."
+            ? "Sermon request sent to Pastor Mission Control."
+            : "General request sent to Pastor Mission Control."
         );
       } catch (err) {
         console.error("General request save error:", err);
         setStatusMessage(
           generalReqStatus,
-          `Could not submit request: ${err.message || "check Firebase config and Firestore rules"}`,
+          `Could not send request: ${err.message || "please try again"}`,
           true
         );
       } finally {
@@ -923,250 +883,95 @@ function initSanctuaryPanels() {
     });
   }
 
-  // 3. Prayer list
-  const prayerForm = document.getElementById("prayer-form");
-  const prayerList = document.getElementById("prayer-list");
-  const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
-  const prayerDrawer = document.getElementById("prayer-drawer");
-  const prayerCountBadge = document.getElementById("prayer-count-badge");
-
-  let prayers = [];
-  try {
-    const parsed = JSON.parse(localStorage.getItem(PRIVATE_PRAYER_KEY));
-    if (Array.isArray(parsed)) {
-      prayers = parsed;
-    } else {
-      prayers = [
-        { id: 1, name: "Private Request", text: "Praying for guidance, strength, and peace for my household.", count: 1 }
-      ];
-      localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-    }
-  } catch {
-    prayers = [];
-  }
-
-  function setPrayerDrawerOpen(open) {
-    if (!prayerDrawer || !togglePrayersBtn) return;
-    prayerDrawer.hidden = !open;
-    togglePrayersBtn.setAttribute("aria-expanded", String(open));
-    const labelSpan = togglePrayersBtn.querySelector("span:first-child");
-    if (labelSpan) {
-      labelSpan.textContent = open ? "Hide Saved Prayers" : "View Saved Prayers";
-    }
-  }
-
-  if (togglePrayersBtn && prayerDrawer) {
-    togglePrayersBtn.addEventListener("click", () => {
-      const isOpen = !prayerDrawer.hidden;
-      setPrayerDrawerOpen(!isOpen);
+  // 3. Global Evangelism custom donation amount
+  const customDonationInput = document.getElementById("custom-donation");
+  const donateBtn = document.getElementById("donate-btn");
+  if (customDonationInput && donateBtn) {
+    const baseHref = donateBtn.getAttribute("href") || "https://donate.stripe.com/YOUR_PAYMENT_LINK";
+    customDonationInput.addEventListener("input", () => {
+      const amount = Number(customDonationInput.value);
+      if (amount > 0) {
+        const sep = baseHref.includes("?") ? "&" : "?";
+        donateBtn.setAttribute("href", `${baseHref}${sep}amount=${encodeURIComponent(amount)}`);
+      } else {
+        donateBtn.setAttribute("href", baseHref);
+      }
     });
   }
 
-  function renderPrayers() {
-    if (prayerCountBadge) {
-      prayerCountBadge.textContent = String(prayers.length);
-    }
-    if (!prayerList) return;
-
-    if (!prayers.length) {
-      prayerList.innerHTML = `<p class="panel-subtitle" style="margin-bottom: 0;">No private prayer requests saved yet. Submit one above to view it here.</p>`;
-      return;
-    }
-
-    prayerList.innerHTML = prayers.map((item, idx) => `
-      <div class="feed-card">
-        <div class="feed-card-header">
-          <strong>${escapeHtml(item.name || "Anonymous")}</strong>
-          <span>Private · This Device</span>
-        </div>
-        <p class="feed-card-body">${escapeHtml(item.text)}</p>
-        <div class="card-actions">
-          <button type="button" class="pray-count-btn" data-index="${idx}">🙏 Prayed (${Number(item.count) || 1})</button>
-          <button type="button" class="remove-item-btn" data-remove-index="${idx}">Remove</button>
-        </div>
-      </div>
-    `).join("");
-
-    prayerList.querySelectorAll(".pray-count-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const i = Number(btn.getAttribute("data-index"));
-        if (prayers[i]) {
-          prayers[i].count = (Number(prayers[i].count) || 0) + 1;
-          localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-          renderPrayers();
-        }
-      });
-    });
-
-    prayerList.querySelectorAll(".remove-item-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const i = Number(btn.getAttribute("data-remove-index"));
-        if (i >= 0 && i < prayers.length) {
-          prayers.splice(i, 1);
-          localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-          renderPrayers();
-        }
-      });
-    });
-  }
-
-  if (prayerForm) {
-    prayerForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById("prayer-name");
-      const textInput = document.getElementById("prayer-text");
-      const name = nameInput?.value.trim() || "Anonymous";
-      const text = textInput?.value.trim() || "";
-      if (!text) return;
-
-      prayers.unshift({ id: Date.now(), name, text, count: 1 });
-      localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-      renderPrayers();
-      setPrayerDrawerOpen(true);
-      prayerDrawer?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-    renderPrayers();
-  }
-
-  // 4. Testimonies
-  const testimonyForm = document.getElementById("testimony-form");
-  const testimonyList = document.getElementById("testimony-list");
-  const testimonyCountBadge = document.getElementById("testimony-count-badge");
-
-  const starterTestimonies = [
-    {
-      name: "David O.",
-      title: "Restored Health & Strength",
-      date: "Dec 5, 2026",
-      time: "9:42 AM",
-      text: "After weeks of steadfast prayer and standing on Psalm 107:20, my medical report came back completely clear. Thank You Jesus for total restoration!"
-    },
-    {
-      name: "Grace O.",
-      title: "Peace & Provision in Transition",
-      date: "Dec 2, 2026",
-      time: "4:15 PM",
-      text: "God provided safe shelter, peace of mind, and timely help right when our household needed a fresh start."
-    },
-    {
-      name: "Samuel M.",
-      title: "Answered Prayer for Family",
-      date: "Nov 28, 2026",
-      time: "7:20 PM",
-      text: "What seemed impossible for months turned around in a single week as we trusted the Word of God together."
-    }
-  ];
-
-  let testimonies = [];
-  try {
-    const parsed = JSON.parse(localStorage.getItem(PUBLIC_TESTIMONY_KEY));
-    testimonies = Array.isArray(parsed) && parsed.length ? parsed : starterTestimonies;
-  } catch {
-    testimonies = starterTestimonies;
-  }
-
-  function renderTestimonies() {
-    if (testimonyCountBadge) {
-      testimonyCountBadge.textContent = String(testimonies.length);
-    }
-    if (!testimonyList) return;
-
-    testimonyList.innerHTML = testimonies.map(item => `
-      <article class="testimony-glass-card">
-        <div class="testimony-card-top">
-          <h3 class="testimony-card-title">${escapeHtml(item.title)}</h3>
-        </div>
-        <div class="testimony-meta-row">
-          <span class="meta-pill">👤 ${escapeHtml(item.name)}</span>
-          <span class="meta-pill meta-pill-blue">📅 ${escapeHtml(item.date || "Dec 5, 2026")}</span>
-          <span class="meta-pill meta-pill-blue">⏰ ${escapeHtml(item.time || "12:00 PM")}</span>
-        </div>
-        <div class="testimony-glass-scroll">${escapeHtml(item.text)}</div>
-      </article>
-    `).join("");
-  }
-
-  if (testimonyForm) {
-    testimonyForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById("testimony-name");
-      const titleInput = document.getElementById("testimony-title");
-      const textInput = document.getElementById("testimony-text");
-      const name = nameInput?.value.trim() || "";
-      const title = titleInput?.value.trim() || "";
-      const text = textInput?.value.trim() || "";
-      if (!name || !title || !text) return;
-
-      const { date, time } = getCurrentDateTimeStamp();
-      testimonies.unshift({ name, title, date, time, text });
-      localStorage.setItem(PUBLIC_TESTIMONY_KEY, JSON.stringify(testimonies));
-      testimonyForm.reset();
-      renderTestimonies();
-    });
-    renderTestimonies();
-  }
+  // 4. Kids Corner drawer toggle
+  const toggleKidsBtn = document.getElementById("toggle-kids-dramas-btn");
+  const kidsDrawer = document.getElementById("kids-dramas-drawer");
+  toggleKidsBtn?.addEventListener("click", () => {
+    if (!kidsDrawer) return;
+    const nextOpen = kidsDrawer.hidden;
+    kidsDrawer.hidden = !nextOpen;
+    toggleKidsBtn.setAttribute("aria-expanded", String(nextOpen));
+  });
 }
 
-async function initApp() {
-  syncPanelGoldTitles();
+// Navigation & UI Wiring
+document.addEventListener("DOMContentLoaded", () => {
+  const menuBtn = document.getElementById("mainMenuBtn");
+  const menu = document.getElementById("mainNavMenu");
 
-  const wordsPanel = document.getElementById("wordsPanel");
-  if (wordsPanel) {
-    wordsPanel.classList.add("active");
-    wordsPanel.removeAttribute("hidden");
-  }
-
-  const mainMenuBtn = document.getElementById("mainMenuBtn");
-  const mainNavMenu = document.getElementById("mainNavMenu");
-
-  mainMenuBtn?.addEventListener("click", (e) => {
+  menuBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
-    const isOpen = mainNavMenu?.classList.contains("open");
+    const isOpen = menu?.classList.contains("open");
     setMenuOpen(!isOpen);
   });
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".menu-anchor")) {
+    if (menu?.classList.contains("open") && !e.target.closest(".menu-anchor")) {
       setMenuOpen(false);
     }
   });
 
-  document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
-    btn.addEventListener("click", () => selectMainPanel(btn.dataset.panel));
+  document.querySelectorAll(".menu-choice[data-panel], .bottom-bar-item[data-panel]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetPanel = btn.dataset.panel;
+      if (targetPanel) selectMainPanel(targetPanel);
+    });
   });
 
   document.querySelectorAll(".sub-tab[data-word-tab]").forEach(btn => {
-    btn.addEventListener("click", () => selectWordTab(btn.dataset.wordTab));
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.wordTab;
+      if (tab) selectWordTab(tab);
+    });
   });
-
-  document.getElementById("prevNavBtn")?.addEventListener("click", () => stepWordTab(-1));
-  document.getElementById("nextNavBtn")?.addEventListener("click", () => stepWordTab(1));
 
   document.getElementById("langSelect")?.addEventListener("change", () => {
     renderReflection();
-    const bibleLang = document.getElementById("bibleLangSelect");
-    const globalLang = document.getElementById("langSelect");
-    if (bibleLang && globalLang) {
-      bibleLang.value = globalLang.value;
-      bibleLang.dispatchEvent(new Event("change"));
-    }
   });
 
-  initBibleReader();
-  initSanctuaryPanels();
+  // Global Evangelism tabs
+  document.querySelectorAll(".evangelism-tab[data-ev-tab]").forEach(tabBtn => {
+    tabBtn.addEventListener("click", () => {
+      const targetId = tabBtn.dataset.evTab;
+      document.querySelectorAll(".evangelism-tab").forEach(t => {
+        const active = t === tabBtn;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".evangelism-view").forEach(v => {
+        const match = v.id === targetId;
+        v.classList.toggle("active", match);
+        v.hidden = !match;
+      });
+    });
+  });
 
-  try {
-    const res = await fetch("data.json");
-    if (res.ok) {
-      appData = await res.json();
-    }
-  } catch {
-    // Fallback reflections used automatically
-  }
+  document.querySelectorAll(".evangelism-next-btn[data-jump-tab]").forEach(jumpBtn => {
+    jumpBtn.addEventListener("click", () => {
+      const targetId = jumpBtn.dataset.jumpTab;
+      document.querySelector(`.evangelism-tab[data-ev-tab="${targetId}"]`)?.click();
+    });
+  });
 
   renderReflection();
   renderSermonsList();
+  initBibleReader();
+  initSanctuaryPanels();
   startSermonsWatcher();
-}
-
-initApp();
+});
