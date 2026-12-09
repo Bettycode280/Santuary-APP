@@ -1,10 +1,10 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
   getFirestore,
   collection,
@@ -15,9 +15,8 @@ import {
   deleteDoc,
   onSnapshot,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-// Paste your FULL Sanctuary-App Web config from Firebase Console -> Project Settings
 const firebaseConfig = {
   apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
   authDomain: "santuary-app.firebaseapp.com",
@@ -43,6 +42,7 @@ const refreshBtn = document.getElementById("mc-refresh-btn");
 const submitBtn = loginForm?.querySelector('button[type="submit"]');
 
 const statApptsEl = document.getElementById("stat-appts");
+const statGeneralEl = document.getElementById("stat-general");
 const statPrayersEl = document.getElementById("stat-prayers");
 const statMembersEl = document.getElementById("stat-members");
 const alertBannerEl = document.getElementById("mc-alert-banner");
@@ -50,6 +50,10 @@ const alertBannerEl = document.getElementById("mc-alert-banner");
 const liveFeedEl = document.getElementById("mc-live-feed");
 const toggleFeedBtn = document.getElementById("mc-toggle-feed-btn");
 const toggleArchivedBtn = document.getElementById("mc-toggle-archived-btn");
+
+const generalRequestsListEl = document.getElementById("mc-general-requests-list");
+const notificationsListEl = document.getElementById("mc-notifications-list");
+const clearNotifsBtn = document.getElementById("mc-clear-notifs-btn");
 
 const appointmentListEl = document.getElementById("mc-appointment-list");
 const quickSlotsEl = document.getElementById("mc-quick-slots");
@@ -65,9 +69,18 @@ const messageBoxEl = document.getElementById("mc-message-box");
 const memberListEl = document.getElementById("mc-member-list");
 
 let unsubscribers = [];
+let allGeneralRequests = [];
 let allPrayers = [];
 let allAppointments = [];
 let allMembers = [];
+let notifications = [];
+let seenGeneralIds = new Set();
+let seenPrayerIds = new Set();
+let seenApptIds = new Set();
+let initialGeneralLoad = true;
+let initialPrayerLoad = true;
+let initialApptLoad = true;
+let requestFeedback = "";
 let selectedSlot = "Tue · 10:00 AM";
 let showArchived = false;
 let feedCollapsed = false;
@@ -89,12 +102,32 @@ function escapeHtml(value = "") {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
 }
+
 function toMillis(ts) {
   if (!ts) return 0;
   if (typeof ts.toMillis === "function") return ts.toMillis();
   if (typeof ts.seconds === "number") return ts.seconds * 1000;
   const parsed = Date.parse(ts);
   return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function formatDateOnly(ts, fallbackText = "") {
+  const ms = toMillis(ts);
+  if (!ms) return fallbackText || "Date not recorded";
+  return new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  }).format(new Date(ms));
+}
+
+function formatTimeOnly(ts, fallbackText = "") {
+  const ms = toMillis(ts);
+  if (!ms) return fallbackText || "Time not recorded";
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date(ms));
 }
 
 function formatDateTime(ts, fallbackText = "") {
@@ -117,9 +150,17 @@ function unsubscribeAllFeeds() {
     } catch (_) {}
   });
   unsubscribers = [];
+  allGeneralRequests = [];
   allPrayers = [];
   allAppointments = [];
   allMembers = [];
+  notifications = [];
+  seenGeneralIds = new Set();
+  seenPrayerIds = new Set();
+  seenApptIds = new Set();
+  initialGeneralLoad = true;
+  initialPrayerLoad = true;
+  initialApptLoad = true;
 }
 
 function showLoginScreen(message = "") {
@@ -136,6 +177,88 @@ function showDashboard(email = "") {
   if (authStatus) authStatus.textContent = email ? `Signed in as ${email}` : "";
 }
 
+function recordNotification({ id, colName, personName, category, message, createdAt }) {
+  if (!id || notifications.some((n) => n.id === id)) return;
+  const ts = createdAt || Date.now();
+  notifications.unshift({
+    id,
+    colName,
+    personName: personName || "Anonymous",
+    category: category || "Request",
+    message: message || "",
+    dateText: formatDateOnly(ts, "Today"),
+    timeText: formatTimeOnly(ts, "Just now"),
+    sortTime: toMillis(ts) || Date.now(),
+    archived: false
+  });
+  notifications.sort((a, b) => b.sortTime - a.sortTime);
+  renderNotifications();
+}
+
+function renderNotifications() {
+  if (!notificationsListEl) return;
+
+  const visibleNotifs = notifications.filter((n) => (showArchived ? true : !n.archived));
+  if (visibleNotifs.length === 0) {
+    notificationsListEl.innerHTML = '<p class="muted">No message notifications yet.</p>';
+    return;
+  }
+
+  notificationsListEl.innerHTML = visibleNotifs
+    .map((n) => {
+      const id = escapeHtml(n.id);
+      const colName = escapeHtml(n.colName);
+      return (
+        '<article class="notif-item' + (n.archived ? " archived" : "") + '">' +
+        '<div class="item-top">' +
+        "<span><strong>" + escapeHtml(n.personName) + "</strong> · <span class=\"pill\">" + escapeHtml(n.category) + "</span></span>" +
+        '<span class="item-date">' + escapeHtml(n.dateText) + " · " + escapeHtml(n.timeText) + "</span>" +
+        "</div>" +
+        (n.message ? "<div>" + escapeHtml(n.message) + "</div>" : "") +
+        '<div class="btn-row">' +
+        '<button type="button" data-notif-action="' + (n.archived ? "unarchive" : "archive") + '" data-id="' + id + '" data-col="' + colName + '">' +
+        (n.archived ? "Unarchive" : "Archive") +
+        "</button>" +
+        '<button class="danger" type="button" data-notif-action="delete" data-id="' + id + '" data-col="' + colName + '">Delete</button>' +
+        "</div>" +
+        "</article>"
+      );
+    })
+    .join("");
+}
+
+notificationsListEl?.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-notif-action][data-id]");
+  if (!btn) return;
+  const id = btn.getAttribute("data-id");
+  const colName = btn.getAttribute("data-col");
+  const action = btn.getAttribute("data-notif-action");
+  if (!id || !action) return;
+
+  const notif = notifications.find((n) => n.id === id);
+  try {
+    if (action === "delete") {
+      notifications = notifications.filter((n) => n.id !== id);
+      if (colName) await deleteDoc(doc(db, colName, id));
+      renderNotifications();
+    } else if (action === "archive" || action === "unarchive") {
+      const nextArchived = action === "archive";
+      if (notif) notif.archived = nextArchived;
+      if (colName) {
+        await updateDoc(doc(db, colName, id), { archived: nextArchived, updatedAt: serverTimestamp() });
+      }
+      renderNotifications();
+    }
+  } catch (err) {
+    console.error("Notification action failed:", err);
+  }
+});
+
+clearNotifsBtn?.addEventListener("click", () => {
+  notifications = [];
+  renderNotifications();
+});
+
 // Feed Hide/Show & Archive filter controls
 toggleFeedBtn?.addEventListener("click", () => {
   feedCollapsed = !feedCollapsed;
@@ -146,6 +269,8 @@ toggleFeedBtn?.addEventListener("click", () => {
 
 toggleArchivedBtn?.addEventListener("click", () => {
   showArchived = !showArchived;
+  renderGeneralRequests();
+  renderNotifications();
   renderCombinedLiveFeed();
 });
 
@@ -236,6 +361,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     showDashboard(user.email || "");
+    renderNotifications();
     startAllFeeds();
   } catch (err) {
     console.error("Admin role verification error:", err);
@@ -244,22 +370,32 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 function startAllFeeds() {
+  startGeneralRequestsFeed();
   startPrayerFeed();
   startAppointmentsFeed();
   startMembersFeed();
 }
 
 function updateStatsAndBanner() {
+  const activeGeneral = allGeneralRequests.filter((g) => !g.archived);
   const activePrayers = allPrayers.filter((p) => !p.archived);
+  if (statGeneralEl) statGeneralEl.textContent = String(activeGeneral.length);
   if (statPrayersEl) statPrayersEl.textContent = String(activePrayers.length);
   if (statApptsEl) statApptsEl.textContent = String(allAppointments.length);
   if (statMembersEl) statMembersEl.textContent = String(allMembers.length);
 
+  const newGeneralOrSermons = activeGeneral.filter((g) => (g.status || "new") === "new");
   const newPrayers = activePrayers.filter((p) => (p.status || "new") === "new");
   const pendingAppts = allAppointments.filter((a) => (a.status || "pending") === "pending");
 
   if (alertBannerEl) {
     const parts = [];
+    if (newGeneralOrSermons.length > 0) {
+      const latestReq = newGeneralOrSermons[0];
+      const who = latestReq.requesterName || "Member";
+      const kind = latestReq.requestType === "sermon" ? "Sermon Request" : "General Request";
+      parts.push(`${newGeneralOrSermons.length} New ${kind} (${who})`);
+    }
     if (newPrayers.length > 0) {
       const latestPrayer = newPrayers[0];
       const who = latestPrayer.requesterName || latestPrayer.name || "Member";
@@ -282,25 +418,161 @@ function updateStatsAndBanner() {
   renderCombinedLiveFeed();
 }
 
+function renderGeneralRequests() {
+  if (!generalRequestsListEl) return;
+
+  const visibleItems = (showArchived
+    ? allGeneralRequests
+    : allGeneralRequests.filter((item) => !item.archived)
+  ).sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+
+  const feedbackHtml = requestFeedback
+    ? `<p class="muted" role="status" style="margin-top:8px;">${escapeHtml(requestFeedback)}</p>`
+    : "";
+
+  if (visibleItems.length === 0) {
+    generalRequestsListEl.innerHTML =
+      feedbackHtml + '<p class="muted" style="margin-top:8px;">No general or sermon requests yet.</p>';
+    return;
+  }
+
+  generalRequestsListEl.innerHTML =
+    feedbackHtml +
+    visibleItems
+      .map((item) => {
+        const id = escapeHtml(item.id);
+        const name = item.requesterName || "Anonymous";
+        const isSermon = item.requestType === "sermon";
+        const typeLabel = isSermon ? "Sermon Request" : "General Request";
+        const status = item.status || "new";
+        const isArchived = Boolean(item.archived);
+        const pillClass = status === "handled" ? "pill pill-handled" : "pill pill-new";
+        const when = formatDateTime(item.createdAt);
+
+        return (
+          '<article class="feed-item' + (isArchived ? " archived" : "") + '">' +
+          '<div class="item-top">' +
+          "<span><strong>" + escapeHtml(name) + "</strong> · <span class=\"pill\">" + escapeHtml(typeLabel) + "</span></span>" +
+          '<span class="' + pillClass + '">' + escapeHtml(isArchived ? `${status} · archived` : status) + "</span>" +
+          "</div>" +
+          "<div>" + escapeHtml(item.message || "") + "</div>" +
+          (item.contact ? '<div class="muted">Contact: ' + escapeHtml(item.contact) + "</div>" : "") +
+          '<div class="item-date">Received: ' + escapeHtml(when) + "</div>" +
+          '<div class="btn-row">' +
+          (status !== "handled"
+            ? '<button type="button" data-gen-action="handled" data-id="' + id + '">Mark Handled</button>'
+            : "") +
+          '<button type="button" data-gen-action="' + (isArchived ? "unarchive" : "archive") + '" data-id="' + id + '">' +
+          (isArchived ? "Unarchive" : "Archive") +
+          "</button>" +
+          '<button class="danger" type="button" data-gen-action="delete" data-id="' + id + '">Delete</button>' +
+          "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
+}
+
+generalRequestsListEl?.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-gen-action][data-id]");
+  if (!btn) return;
+  const id = btn.getAttribute("data-id");
+  const action = btn.getAttribute("data-gen-action");
+  if (!id || !action) return;
+
+  btn.disabled = true;
+  try {
+    const reqRef = doc(db, "generalRequests", id);
+    if (action === "delete") {
+      await deleteDoc(reqRef);
+      notifications = notifications.filter((n) => n.id !== id);
+      renderNotifications();
+      requestFeedback = "Request deleted.";
+    } else if (action === "archive") {
+      await updateDoc(reqRef, { archived: true, updatedAt: serverTimestamp() });
+      requestFeedback = "Request archived.";
+    } else if (action === "unarchive") {
+      await updateDoc(reqRef, { archived: false, updatedAt: serverTimestamp() });
+      requestFeedback = "Request restored from archive.";
+    } else if (action === "handled") {
+      await updateDoc(reqRef, { status: "handled", updatedAt: serverTimestamp() });
+      requestFeedback = "Request marked as handled.";
+    }
+  } catch (err) {
+    console.error("General request action failed:", err);
+    requestFeedback = `Action failed: ${err.message}`;
+    renderGeneralRequests();
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function startGeneralRequestsFeed() {
+  const unsub = onSnapshot(
+    collection(db, "generalRequests"),
+    (snapshot) => {
+      allGeneralRequests = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === "added") {
+          const data = change.doc.data();
+          const category = data.requestType === "sermon" ? "Sermon Request" : "General Request";
+          if (!initialGeneralLoad || !seenGeneralIds.has(change.doc.id)) {
+            recordNotification({
+              id: change.doc.id,
+              colName: "generalRequests",
+              personName: data.requesterName || "Anonymous",
+              category,
+              message: data.message || "",
+              createdAt: data.createdAt
+            });
+          }
+          seenGeneralIds.add(change.doc.id);
+        }
+      });
+      initialGeneralLoad = false;
+
+      updateStatsAndBanner();
+      renderGeneralRequests();
+    },
+    (err) => {
+      console.error("General requests feed error:", err);
+      if (generalRequestsListEl) {
+        generalRequestsListEl.innerHTML = `<p class="muted">Could not load general/sermon requests: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+  );
+  unsubscribers.push(unsub);
+}
+
 function renderCombinedLiveFeed() {
   if (!liveFeedEl) return;
 
-  const archivedCount = allPrayers.filter((p) => Boolean(p.archived)).length;
+  const archivedCount =
+    allPrayers.filter((p) => Boolean(p.archived)).length +
+    allGeneralRequests.filter((g) => Boolean(g.archived)).length;
+
   if (toggleArchivedBtn) {
     toggleArchivedBtn.textContent = showArchived
       ? `Hide Archived (${archivedCount})`
       : `Show Archived (${archivedCount})`;
   }
 
-  const visiblePrayers = showArchived
-    ? allPrayers
-    : allPrayers.filter((p) => !p.archived);
+  const visiblePrayers = showArchived ? allPrayers : allPrayers.filter((p) => !p.archived);
+  const visibleGeneral = showArchived
+    ? allGeneralRequests
+    : allGeneralRequests.filter((g) => !g.archived);
 
   const combined = [
     ...visiblePrayers.map((p) => ({
       kind: "Prayer",
       sortTime: toMillis(p.createdAt || p.CreateAt),
       data: p
+    })),
+    ...visibleGeneral.map((g) => ({
+      kind: g.requestType === "sermon" ? "Sermon Request" : "General Request",
+      sortTime: toMillis(g.createdAt),
+      data: g
     })),
     ...allAppointments.map((a) => ({
       kind: "Appointment",
@@ -310,7 +582,7 @@ function renderCombinedLiveFeed() {
   ].sort((a, b) => b.sortTime - a.sortTime);
 
   if (combined.length === 0) {
-    liveFeedEl.innerHTML = '<p class="muted">No live prayer requests or appointments yet.</p>';
+    liveFeedEl.innerHTML = '<p class="muted">No live requests or appointments yet.</p>';
     return;
   }
 
@@ -340,6 +612,36 @@ function renderCombinedLiveFeed() {
           (isArchived ? "Unarchive" : "Archive") +
           "</button>" +
           '<button class="danger" type="button" data-prayer-action="delete" data-id="' + id + '">Delete</button>' +
+          "</div>" +
+          "</article>"
+        );
+      }
+
+      if (entry.kind === "Sermon Request" || entry.kind === "General Request") {
+        const g = entry.data;
+        const name = g.requesterName || "Anonymous";
+        const status = g.status || "new";
+        const isArchived = Boolean(g.archived);
+        const pillClass = status === "handled" ? "pill pill-handled" : "pill pill-new";
+        const when = formatDateTime(g.createdAt);
+        const id = escapeHtml(g.id);
+
+        return (
+          '<article class="feed-item' + (isArchived ? " archived" : "") + '">' +
+          '<div class="item-top">' +
+          "<span>" + escapeHtml(entry.kind) + " · <strong>" + escapeHtml(name) + "</strong></span>" +
+          '<span class="' + pillClass + '">' + escapeHtml(isArchived ? `${status} · archived` : status) + "</span>" +
+          "</div>" +
+          "<div>" + escapeHtml(g.message || "") + "</div>" +
+          '<div class="item-date">Received: ' + escapeHtml(when) + "</div>" +
+          '<div class="btn-row">' +
+          (status !== "handled"
+            ? '<button type="button" data-gen-action="handled" data-id="' + id + '">Mark Handled</button>'
+            : "") +
+          '<button type="button" data-gen-action="' + (isArchived ? "unarchive" : "archive") + '" data-id="' + id + '">' +
+          (isArchived ? "Unarchive" : "Archive") +
+          "</button>" +
+          '<button class="danger" type="button" data-gen-action="delete" data-id="' + id + '">Delete</button>' +
           "</div>" +
           "</article>"
         );
@@ -375,7 +677,7 @@ function renderCombinedLiveFeed() {
     .join("");
 }
 
-// Handle Prayer actions (Mark Prayed, Archive, Unarchive, Delete) + Appointment quick actions in Live Feed
+// Handle Prayer, General/Sermon, and Appointment quick actions in Live Feed
 liveFeedEl?.addEventListener("click", async (e) => {
   const prayerBtn = e.target.closest("button[data-prayer-action][data-id]");
   if (prayerBtn) {
@@ -387,6 +689,8 @@ liveFeedEl?.addEventListener("click", async (e) => {
       const prayerRef = doc(db, "prayerRequests", id);
       if (action === "delete") {
         await deleteDoc(prayerRef);
+        notifications = notifications.filter((n) => n.id !== id);
+        renderNotifications();
       } else if (action === "archive") {
         await updateDoc(prayerRef, { archived: true, updatedAt: serverTimestamp() });
       } else if (action === "unarchive") {
@@ -396,6 +700,31 @@ liveFeedEl?.addEventListener("click", async (e) => {
       }
     } catch (err) {
       console.error("Prayer action failed:", err);
+    }
+    return;
+  }
+
+  const genBtn = e.target.closest("button[data-gen-action][data-id]");
+  if (genBtn) {
+    const id = genBtn.getAttribute("data-id");
+    const action = genBtn.getAttribute("data-gen-action");
+    if (!id || !action) return;
+
+    try {
+      const reqRef = doc(db, "generalRequests", id);
+      if (action === "delete") {
+        await deleteDoc(reqRef);
+        notifications = notifications.filter((n) => n.id !== id);
+        renderNotifications();
+      } else if (action === "archive") {
+        await updateDoc(reqRef, { archived: true, updatedAt: serverTimestamp() });
+      } else if (action === "unarchive") {
+        await updateDoc(reqRef, { archived: false, updatedAt: serverTimestamp() });
+      } else if (action === "handled") {
+        await updateDoc(reqRef, { status: "handled", updatedAt: serverTimestamp() });
+      }
+    } catch (err) {
+      console.error("General request feed action failed:", err);
     }
     return;
   }
@@ -416,6 +745,25 @@ function startPrayerFeed() {
     collection(db, "prayerRequests"),
     (snapshot) => {
       allPrayers = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === "added") {
+          const data = change.doc.data();
+          if (!initialPrayerLoad || !seenPrayerIds.has(change.doc.id)) {
+            recordNotification({
+              id: change.doc.id,
+              colName: "prayerRequests",
+              personName: data.requesterName || data.name || "Anonymous",
+              category: "Prayer Request",
+              message: data.requestText || data.request || data.message || "",
+              createdAt: data.createdAt || data.CreateAt
+            });
+          }
+          seenPrayerIds.add(change.doc.id);
+        }
+      });
+      initialPrayerLoad = false;
+
       updateStatsAndBanner();
     },
     (err) => {
@@ -436,6 +784,25 @@ function startAppointmentsFeed() {
     collection(db, "appointments"),
     (snapshot) => {
       allAppointments = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === "added") {
+          const data = change.doc.data();
+          if (!initialApptLoad || !seenApptIds.has(change.doc.id)) {
+            recordNotification({
+              id: change.doc.id,
+              colName: "appointments",
+              personName: data.requesterName || "Requester",
+              category: "Appointment",
+              message: data.requestedStart || "",
+              createdAt: data.createdAt || data.CreateAt
+            });
+          }
+          seenApptIds.add(change.doc.id);
+        }
+      });
+      initialApptLoad = false;
+
       updateStatsAndBanner();
       renderAppointments();
     },
@@ -493,6 +860,8 @@ async function updateAppointmentStatus(id, action) {
     const apptRef = doc(db, "appointments", id);
     if (action === "delete") {
       await deleteDoc(apptRef);
+      notifications = notifications.filter((n) => n.id !== id);
+      renderNotifications();
     } else if (action === "rescheduled") {
       await updateDoc(apptRef, {
         status: "rescheduled",
