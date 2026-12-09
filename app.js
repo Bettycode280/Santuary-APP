@@ -62,45 +62,115 @@ fbPrayerForm?.addEventListener("submit", async (e) => {
     }
   }
 });
+// Top of app.js — ensure these are imported from firebase/auth:
+// import {
+//   getAuth,
+//   createUserWithEmailAndPassword,
+//   signInWithEmailAndPassword,
+//   sendPasswordResetEmail,
+//   updateProfile,
+//   onAuthStateChanged
+// } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-// 2. Wire Account Modal (#authForm + Forgot Password in index.html)
+// 2. Wire Account Modal (#authForm + Create Account + Forgot Password + Guest + Auth State)
+const authBackdrop = document.getElementById("authBackdrop");
+const openAuthBtn = document.getElementById("openAuthBtn") || document.getElementById("openAuthMenuBtn");
+const closeAuthBtn = document.getElementById("closeAuthBtn");
+const authLoginTab = document.getElementById("authLoginTab");
+const authSignupTab = document.getElementById("authSignupTab");
+const authNameFieldWrap = document.getElementById("authNameFieldWrap");
+const authNameInput = document.getElementById("authNameInput");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
 const fbAuthForm = document.getElementById("authForm");
 const fbAuthEmail = document.getElementById("authEmailInput");
 const fbAuthPassword = document.getElementById("authPasswordInput");
 const fbAuthFeedback = document.getElementById("authFeedback");
-const fbOpenAuthBtn = document.getElementById("openAuthMenuBtn");
 const fbForgotBtn = document.getElementById("authForgotPasswordBtn");
+const authGuestBtn = document.getElementById("authGuestBtn");
+
+function openAuthModal() {
+  if (!authBackdrop) return;
+  authBackdrop.hidden = false;
+  authBackdrop.removeAttribute("hidden");
+}
+
+function closeAuthModal() {
+  if (!authBackdrop) return;
+  authBackdrop.hidden = true;
+  authBackdrop.setAttribute("hidden", "");
+}
 
 function setAuthStatus(msg, isError = false) {
   if (!fbAuthFeedback) return;
   fbAuthFeedback.hidden = false;
   fbAuthFeedback.textContent = msg;
-  fbAuthFeedback.style.color = isError ? "#fca5a5" : "#a7f3d0";
+  fbAuthFeedback.style.color = isError ? "#991b1b" : "#166534";
 }
+
+function setAuthMode(signupMode) {
+  authLoginTab?.classList.toggle("active", !signupMode);
+  authSignupTab?.classList.toggle("active", signupMode);
+  if (authNameFieldWrap) {
+    authNameFieldWrap.hidden = !signupMode;
+  }
+  if (authSubmitBtn) {
+    authSubmitBtn.textContent = signupMode ? "Create Account" : "Log In";
+  }
+  if (fbAuthFeedback) {
+    fbAuthFeedback.hidden = true;
+    fbAuthFeedback.textContent = "";
+  }
+}
+
+openAuthBtn?.addEventListener("click", openAuthModal);
+closeAuthBtn?.addEventListener("click", closeAuthModal);
+authBackdrop?.addEventListener("click", (e) => {
+  if (e.target === authBackdrop) closeAuthModal();
+});
+
+authLoginTab?.addEventListener("click", () => setAuthMode(false));
+authSignupTab?.addEventListener("click", () => setAuthMode(true));
 
 fbAuthForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const fullName = authNameInput?.value.trim() || "";
   const email = fbAuthEmail?.value.trim() || "";
   const password = fbAuthPassword?.value || "";
-  const isSignup = document.getElementById("tabSignupBtn")?.classList.contains("active");
+  const isSignup =
+    authSignupTab?.classList.contains("active") ||
+    document.getElementById("tabSignupBtn")?.classList.contains("active");
 
   if (!email || !password) {
     setAuthStatus("Please enter both email and password.", true);
     return;
   }
 
+  if (isSignup && password.length < 6) {
+    setAuthStatus("Password must be at least 6 characters.", true);
+    return;
+  }
+
+  if (authSubmitBtn) authSubmitBtn.disabled = true;
   setAuthStatus(isSignup ? "Creating account..." : "Signing in...");
 
   try {
     if (isSignup) {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      if (fullName && cred.user) {
+        await updateProfile(cred.user, { displayName: fullName });
+      }
+      setAuthStatus("Account created!");
     } else {
       await signInWithEmailAndPassword(auth, email, password);
+      setAuthStatus("Signed in!");
     }
-    setAuthStatus("Signed in!");
+    fbAuthForm.reset();
+    closeAuthModal();
   } catch (err) {
     console.error("Auth submit error:", err);
     setAuthStatus(err.message || "Authentication failed.", true);
+  } finally {
+    if (authSubmitBtn) authSubmitBtn.disabled = false;
   }
 });
 
@@ -136,9 +206,19 @@ fbForgotBtn?.addEventListener("click", async (e) => {
   }
 });
 
+authGuestBtn?.addEventListener("click", () => {
+  closeAuthModal();
+});
+
 onAuthStateChanged(auth, (user) => {
-  if (fbOpenAuthBtn) {
-    fbOpenAuthBtn.textContent = user ? `Signed In (${user.email})` : "Log In / Create Account";
+  if (openAuthBtn) {
+    const labelSpan = openAuthBtn.querySelector("span");
+    const displayText = user ? (user.displayName || user.email || "Account") : "Sign In";
+    if (labelSpan) {
+      labelSpan.textContent = displayText;
+    } else {
+      openAuthBtn.textContent = displayText;
+    }
   }
 });
 

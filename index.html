@@ -566,7 +566,30 @@
                 <label for="authEmailInput" class="ev-input-label">Email Address</label>
                 <input type="email" id="authEmailInput" placeholder="you@example.com" autocomplete="email" required />
             </div>
-
+<nav class="bottom-gold-bar" aria-label="Primary Sanctuary Actions">
+  <button type="button" class="bottom-bar-item active" data-panel="wordsPanel">
+    <span>Home</span>
+  </button>
+  <button type="button" class="bottom-bar-item" data-panel="sermonsPanel">
+    <span>Media</span>
+  </button>
+  <button type="button" class="bottom-bar-item" data-panel="panel-donations">
+    <span>Give</span>
+  </button>
+  <a
+    id="tiktokBottomLink"
+    class="bottom-bar-item"
+    href="https://www.tiktok.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Follow us on TikTok"
+  >
+    <span>Follow us on TikTok</span>
+  </a>
+  <button type="button" id="openAuthBtn" class="bottom-bar-item">
+    <span>Sign In</span>
+  </button>
+</nav>
             <div class="auth-field-wrap">
                 <label for="authPasswordInput" class="ev-input-label">Password</label>
                 <input type="password" id="authPasswordInput" placeholder="At least 6 characters" autocomplete="current-password" required />
