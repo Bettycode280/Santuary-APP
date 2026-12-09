@@ -155,7 +155,7 @@
       display: none;
     }
 
-    .feed-item, .appt-item, .member-item {
+    .feed-item, .appt-item, .member-item, .notif-item {
       background: var(--glass-strong);
       border: 1px solid var(--border-soft);
       border-radius: 14px;
@@ -164,6 +164,10 @@
     }
     .feed-item.archived {
       opacity: 0.62;
+    }
+    .notif-item {
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
     }
     .item-top {
       display: flex;
@@ -189,7 +193,7 @@
       border: 1px solid var(--border);
     }
     .pill-new, .pill-pending { color: var(--warn); border-color: rgba(251, 191, 36, 0.42); background: rgba(251, 191, 36, 0.14); }
-    .pill-ok, .pill-accepted, .pill-prayed { color: var(--ok); border-color: rgba(52, 211, 153, 0.42); background: rgba(52, 211, 153, 0.14); }
+    .pill-ok, .pill-accepted, .pill-prayed, .pill-handled { color: var(--ok); border-color: rgba(52, 211, 153, 0.42); background: rgba(52, 211, 153, 0.14); }
     .pill-rescheduled { color: var(--accent); border-color: rgba(56, 189, 248, 0.42); background: rgba(56, 189, 248, 0.14); }
     .pill-no, .pill-rejected { color: var(--danger); border-color: rgba(248, 113, 113, 0.42); background: rgba(248, 113, 113, 0.14); }
 
@@ -292,7 +296,7 @@
       <div>
         <div class="mc-badge">Pastor Mission Control</div>
         <h1 style="margin: 0; font-size: 1.45rem;">Glorywheel Command Center</h1>
-        <p class="muted" style="margin: 4px 0 0;">Live prayer &amp; appointment alerts, scheduling, and member care</p>
+        <p class="muted" style="margin: 4px 0 0;">Live prayer, general/sermon requests & appointment alerts</p>
       </div>
       <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
         <a class="btn-link" href="index.html">Public App</a>
@@ -325,6 +329,10 @@
           <span id="stat-appts" class="stat-value">0</span>
         </div>
         <div class="strip-metric">
+          <span class="stat-label">General Requests</span>
+          <span id="stat-general" class="stat-value">0</span>
+        </div>
+        <div class="strip-metric">
           <span class="stat-label">Prayer Requests</span>
           <span id="stat-prayers" class="stat-value">0</span>
         </div>
@@ -336,11 +344,11 @@
       </section>
 
       <div class="mc-grid">
-        <!-- Left Column: Live Feed + Appointment Triage -->
+        <!-- Left Column: Live Feed + General Requests + Appointment Triage -->
         <div>
           <section class="mc-card">
             <div class="card-head">
-              <h2 class="card-title">Live Feed (Appointments &amp; Prayers)</h2>
+              <h2 class="card-title">Live Feed (Appointments, Prayers & General)</h2>
               <div style="display: flex; gap: 6px; align-items: center;">
                 <button id="mc-toggle-archived-btn" type="button">Show Archived (0)</button>
                 <button id="mc-toggle-feed-btn" type="button" aria-expanded="true">Hide Feed</button>
@@ -351,11 +359,19 @@
 
           <section class="mc-card">
             <div class="card-head">
-              <h2 class="card-title">Appointment Alerts &amp; Rescheduling</h2>
+              <h2 class="card-title">General & Sermon Requests</h2>
+              <span class="muted">Mark Handled · Delete</span>
+            </div>
+            <div id="mc-general-requests-list" class="scroll-box"></div>
+          </section>
+
+          <section class="mc-card">
+            <div class="card-head">
+              <h2 class="card-title">Appointment Alerts & Rescheduling</h2>
               <span class="muted">Accept · Reschedule · Pending</span>
             </div>
 
-            <div class="muted" style="margin-bottom: 6px;">Quick Sleek Days &amp; Times</div>
+            <div class="muted" style="margin-bottom: 6px;">Quick Sleek Days & Times</div>
             <div id="mc-quick-slots" class="slot-row">
               <button type="button" class="slot-chip active" data-slot="Tue · 10:00 AM">Tue · 10:00 AM</button>
               <button type="button" class="slot-chip" data-slot="Tue · 2:30 PM">Tue · 2:30 PM</button>
@@ -373,8 +389,16 @@
           </section>
         </div>
 
-        <!-- Right Column: Add New Member + Member Communication -->
+        <!-- Right Column: New Message Notifications + Add New Member + Member Communication -->
         <div>
+          <section class="mc-card">
+            <div class="card-head">
+              <h2 class="card-title">New Message Notifications</h2>
+              <button id="mc-clear-notifs-btn" type="button">Clear</button>
+            </div>
+            <div id="mc-notifications-list" class="scroll-box" style="max-height: 220px;"></div>
+          </section>
+
           <section class="mc-card">
             <div class="card-head">
               <h2 class="card-title">Add New Member</h2>

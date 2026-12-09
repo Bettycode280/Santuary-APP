@@ -14,8 +14,10 @@ import {
   getDoc,
   getDocs,
   addDoc,
+  onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
   authDomain: "santuary-app.firebaseapp.com",
@@ -25,10 +27,12 @@ const firebaseConfig = {
   appId: "1:237324961926:web:e842c4d073d5b682722907",
   measurementId: "G-HR49HZJH4P"
 };
+
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
 // 1. Wire Prayer Request form (#prayer-form in index.html)
 const fbPrayerForm = document.getElementById("prayer-form");
 const fbPrayerName = document.getElementById("prayer-name");
@@ -47,7 +51,6 @@ fbPrayerForm?.addEventListener("submit", async (e) => {
       status: "new",
       createdAt: serverTimestamp()
     });
-    fbPrayerForm.reset();
     if (fbPrayerStatus) {
       fbPrayerStatus.hidden = false;
       fbPrayerStatus.textContent = "Private prayer request sent to the pastor.";
@@ -141,673 +144,892 @@ onAuthStateChanged(auth, (user) => {
 });
 
 const BIBLE_BOOKS = [
-    { id: "genesis", name: "Genesis", chapters: 50 },
-    { id: "exodus", name: "Exodus", chapters: 40 },
-    { id: "leviticus", name: "Leviticus", chapters: 27 },
-    { id: "numbers", name: "Numbers", chapters: 36 },
-    { id: "deuteronomy", name: "Deuteronomy", chapters: 34 },
-    { id: "joshua", name: "Joshua", chapters: 24 },
-    { id: "judges", name: "Judges", chapters: 21 },
-    { id: "ruth", name: "Ruth", chapters: 4 },
-    { id: "1samuel", name: "1 Samuel", chapters: 31 },
-    { id: "2samuel", name: "2 Samuel", chapters: 24 },
-    { id: "1kings", name: "1 Kings", chapters: 22 },
-    { id: "2kings", name: "2 Kings", chapters: 25 },
-    { id: "1chronicles", name: "1 Chronicles", chapters: 29 },
-    { id: "2chronicles", name: "2 Chronicles", chapters: 36 },
-    { id: "ezra", name: "Ezra", chapters: 10 },
-    { id: "nehemiah", name: "Nehemiah", chapters: 13 },
-    { id: "esther", name: "Esther", chapters: 10 },
-    { id: "job", name: "Job", chapters: 42 },
-    { id: "psalms", name: "Psalms", chapters: 150 },
-    { id: "proverbs", name: "Proverbs", chapters: 31 },
-    { id: "ecclesiastes", name: "Ecclesiastes", chapters: 12 },
-    { id: "songofsolomon", name: "Song of Solomon", chapters: 8 },
-    { id: "isaiah", name: "Isaiah", chapters: 66 },
-    { id: "jeremiah", name: "Jeremiah", chapters: 52 },
-    { id: "lamentations", name: "Lamentations", chapters: 5 },
-    { id: "ezekiel", name: "Ezekiel", chapters: 48 },
-    { id: "daniel", name: "Daniel", chapters: 12 },
-    { id: "hosea", name: "Hosea", chapters: 14 },
-    { id: "joel", name: "Joel", chapters: 3 },
-    { id: "amos", name: "Amos", chapters: 9 },
-    { id: "obadiah", name: "Obadiah", chapters: 1 },
-    { id: "jonah", name: "Jonah", chapters: 4 },
-    { id: "micah", name: "Micah", chapters: 7 },
-    { id: "nahum", name: "Nahum", chapters: 3 },
-    { id: "habakkuk", name: "Habakkuk", chapters: 3 },
-    { id: "zephaniah", name: "Zephaniah", chapters: 3 },
-    { id: "haggai", name: "Haggai", chapters: 2 },
-    { id: "zechariah", name: "Zechariah", chapters: 14 },
-    { id: "malachi", name: "Malachi", chapters: 4 },
-    { id: "matthew", name: "Matthew", chapters: 28 },
-    { id: "mark", name: "Mark", chapters: 16 },
-    { id: "luke", name: "Luke", chapters: 24 },
-    { id: "john", name: "John", chapters: 21 },
-    { id: "acts", name: "Acts", chapters: 28 },
-    { id: "romans", name: "Romans", chapters: 16 },
-    { id: "1corinthians", name: "1 Corinthians", chapters: 16 },
-    { id: "2corinthians", name: "2 Corinthians", chapters: 13 },
-    { id: "galatians", name: "Galatians", chapters: 6 },
-    { id: "ephesians", name: "Ephesians", chapters: 6 },
-    { id: "philippians", name: "Philippians", chapters: 4 },
-    { id: "colossians", name: "Colossians", chapters: 4 },
-    { id: "1thessalonians", name: "1 Thessalonians", chapters: 5 },
-    { id: "2thessalonians", name: "2 Thessalonians", chapters: 3 },
-    { id: "1timothy", name: "1 Timothy", chapters: 6 },
-    { id: "2timothy", name: "2 Timothy", chapters: 4 },
-    { id: "titus", name: "Titus", chapters: 3 },
-    { id: "philemon", name: "Philemon", chapters: 1 },
-    { id: "hebrews", name: "Hebrews", chapters: 13 },
-    { id: "james", name: "James", chapters: 5 },
-    { id: "1peter", name: "1 Peter", chapters: 5 },
-    { id: "2peter", name: "2 Peter", chapters: 3 },
-    { id: "1john", name: "1 John", chapters: 5 },
-    { id: "2john", name: "2 John", chapters: 1 },
-    { id: "3john", name: "3 John", chapters: 1 },
-    { id: "jude", name: "Jude", chapters: 1 },
-    { id: "revelation", name: "Revelation", chapters: 22 }
+  { id: "genesis", name: "Genesis", chapters: 50 },
+  { id: "exodus", name: "Exodus", chapters: 40 },
+  { id: "leviticus", name: "Leviticus", chapters: 27 },
+  { id: "numbers", name: "Numbers", chapters: 36 },
+  { id: "deuteronomy", name: "Deuteronomy", chapters: 34 },
+  { id: "joshua", name: "Joshua", chapters: 24 },
+  { id: "judges", name: "Judges", chapters: 21 },
+  { id: "ruth", name: "Ruth", chapters: 4 },
+  { id: "1samuel", name: "1 Samuel", chapters: 31 },
+  { id: "2samuel", name: "2 Samuel", chapters: 24 },
+  { id: "1kings", name: "1 Kings", chapters: 22 },
+  { id: "2kings", name: "2 Kings", chapters: 25 },
+  { id: "1chronicles", name: "1 Chronicles", chapters: 29 },
+  { id: "2chronicles", name: "2 Chronicles", chapters: 36 },
+  { id: "ezra", name: "Ezra", chapters: 10 },
+  { id: "nehemiah", name: "Nehemiah", chapters: 13 },
+  { id: "esther", name: "Esther", chapters: 10 },
+  { id: "job", name: "Job", chapters: 42 },
+  { id: "psalms", name: "Psalms", chapters: 150 },
+  { id: "proverbs", name: "Proverbs", chapters: 31 },
+  { id: "ecclesiastes", name: "Ecclesiastes", chapters: 12 },
+  { id: "songofsolomon", name: "Song of Solomon", chapters: 8 },
+  { id: "isaiah", name: "Isaiah", chapters: 66 },
+  { id: "jeremiah", name: "Jeremiah", chapters: 52 },
+  { id: "lamentations", name: "Lamentations", chapters: 5 },
+  { id: "ezekiel", name: "Ezekiel", chapters: 48 },
+  { id: "daniel", name: "Daniel", chapters: 12 },
+  { id: "hosea", name: "Hosea", chapters: 14 },
+  { id: "joel", name: "Joel", chapters: 3 },
+  { id: "amos", name: "Amos", chapters: 9 },
+  { id: "obadiah", name: "Obadiah", chapters: 1 },
+  { id: "jonah", name: "Jonah", chapters: 4 },
+  { id: "micah", name: "Micah", chapters: 7 },
+  { id: "nahum", name: "Nahum", chapters: 3 },
+  { id: "habakkuk", name: "Habakkuk", chapters: 3 },
+  { id: "zephaniah", name: "Zephaniah", chapters: 3 },
+  { id: "haggai", name: "Haggai", chapters: 2 },
+  { id: "zechariah", name: "Zechariah", chapters: 14 },
+  { id: "malachi", name: "Malachi", chapters: 4 },
+  { id: "matthew", name: "Matthew", chapters: 28 },
+  { id: "mark", name: "Mark", chapters: 16 },
+  { id: "luke", name: "Luke", chapters: 24 },
+  { id: "john", name: "John", chapters: 21 },
+  { id: "acts", name: "Acts", chapters: 28 },
+  { id: "romans", name: "Romans", chapters: 16 },
+  { id: "1corinthians", name: "1 Corinthians", chapters: 16 },
+  { id: "2corinthians", name: "2 Corinthians", chapters: 13 },
+  { id: "galatians", name: "Galatians", chapters: 6 },
+  { id: "ephesians", name: "Ephesians", chapters: 6 },
+  { id: "philippians", name: "Philippians", chapters: 4 },
+  { id: "colossians", name: "Colossians", chapters: 4 },
+  { id: "1thessalonians", name: "1 Thessalonians", chapters: 5 },
+  { id: "2thessalonians", name: "2 Thessalonians", chapters: 3 },
+  { id: "1timothy", name: "1 Timothy", chapters: 6 },
+  { id: "2timothy", name: "2 Timothy", chapters: 4 },
+  { id: "titus", name: "Titus", chapters: 3 },
+  { id: "philemon", name: "Philemon", chapters: 1 },
+  { id: "hebrews", name: "Hebrews", chapters: 13 },
+  { id: "james", name: "James", chapters: 5 },
+  { id: "1peter", name: "1 Peter", chapters: 5 },
+  { id: "2peter", name: "2 Peter", chapters: 3 },
+  { id: "1john", name: "1 John", chapters: 5 },
+  { id: "2john", name: "2 John", chapters: 1 },
+  { id: "3john", name: "3 John", chapters: 1 },
+  { id: "jude", name: "Jude", chapters: 1 },
+  { id: "revelation", name: "Revelation", chapters: 22 }
 ];
 
 const FALLBACK_REFLECTIONS = [
-    {
-        en: {
-            verse: "He sent his word, and healed them, and delivered them from their destructions.",
-            ref: "Psalm 107:20 (KJV)",
-            message: "God's Word brings restoration, strength, and peace even in seasons of waiting. Hold fast to His promises today.",
-            prayer: "Lord, speak Your healing Word into every weary place in my heart, mind, and body, and fill me with Your peace. Amen."
-        },
-        es: {
-            verse: "Envió su palabra, y los sanó, y los libró de su ruina.",
-            ref: "Salmo 107:20 (RVR1909)",
-            message: "La Palabra de Dios trae restauración, fortaleza y paz aun en tiempos de espera.",
-            prayer: "Señor, envía Tu Palabra de sanidad a mi corazón y a mi vida, y lléname de Tu paz. Amén."
-        },
-        fr: {
-            verse: "Il envoya sa parole et les guérit, il les fit échapper de la fosse.",
-            ref: "Psaume 107:20 (LSG)",
-            message: "La Parole de Dieu apporte la guérison, la force et la paix au cœur de chaque épreuve.",
-            prayer: "Seigneur, envoie Ta Parole de guérison dans mon âme et mon corps, et remplis-moi de Ta paix. Amen."
-        }
+  {
+    en: {
+      verse: "He sent his word, and healed them, and delivered them from their destructions.",
+      ref: "Psalm 107:20 (KJV)",
+      message: "God's Word brings restoration, strength, and peace even in seasons of waiting. Hold fast to His promises today.",
+      prayer: "Lord, speak Your healing Word into every weary place in my heart, mind, and body, and fill me with Your peace. Amen."
+    },
+    es: {
+      verse: "Envió su palabra, y los sanó, y los libró de su ruina.",
+      ref: "Salmo 107:20 (RVR1909)",
+      message: "La Palabra de Dios trae restauración, fortaleza y paz aun en tiempos de espera.",
+      prayer: "Señor, envía Tu Palabra de sanidad a mi corazón y a mi vida, y lléname de Tu paz. Amén."
+    },
+    fr: {
+      verse: "Il envoya sa parole et les guérit, il les fit échapper de la fosse.",
+      ref: "Psaume 107:20 (LSG)",
+      message: "La Parole de Dieu apporte la guérison, la force et la paix au cœur de chaque épreuve.",
+      prayer: "Seigneur, envoie Ta Parole de guérison dans mon âme et mon corps, et remplis-moi de Ta paix. Amen."
     }
+  }
 ];
 
 const PANEL_TITLES = {
-    wordsPanel: "Words & Bible",
-    "panel-prayer-request": "Prayer Request",
-    sermonsPanel: "Sermons",
-    "panel-testimonies": "Testimonies",
-    "panel-donations": "Global Evangelism",
-    "panel-kids-corner": "Kids Corner"
+  wordsPanel: "Words & Bible",
+  "panel-prayer-request": "Prayer Request",
+  sermonsPanel: "Sermons",
+  "panel-appointments": "Appointments",
+  "panel-general-request": "General Request",
+  "panel-testimonies": "Testimonies",
+  "panel-donations": "Global Evangelism",
+  "panel-kids-corner": "Kids Corner"
 };
 
 const WORD_TAB_ORDER = ["bible", "message", "prayer"];
-let appData = { reflections: [], songs: [] };
+let appData = { reflections: [], songs: [], sermons: [] };
+let liveSermons = [];
+let seenSermonIds = new Set();
+let sermonInitialLoadDone = false;
 let currentIndex = 0;
 
-function escapeHtml(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+function escapeHtml(value = "") {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
 
 function getCurrentDateTimeStamp() {
-    const now = new Date();
-    const date = now.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-    });
-    const time = now.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit"
-    });
-    return { date, time };
+  const now = new Date();
+  const date = now.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
+  const time = now.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit"
+  });
+  return { date, time };
+}
+
+function formatSermonDate(val) {
+  if (!val) return "Date not listed";
+  if (typeof val.toDate === "function") {
+    return val.toDate().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  if (typeof val.seconds === "number") {
+    return new Date(val.seconds * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  const parsed = Date.parse(val);
+  if (!Number.isNaN(parsed)) {
+    return new Date(parsed).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  return String(val);
 }
 
 function syncPanelGoldTitles() {
-    Object.entries(PANEL_TITLES).forEach(([panelId, title]) => {
-        const panel = document.getElementById(panelId);
-        if (!panel) return;
-        const heading = panel.querySelector(".panel-header h2") || panel.querySelector("h2");
-        if (heading) {
-            heading.textContent = title;
-            heading.classList.add("panel-title-sole", "glitter-gold-title");
-        }
-    });
+  Object.entries(PANEL_TITLES).forEach(([panelId, title]) => {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const heading = panel.querySelector(".panel-header h2") || panel.querySelector("h2");
+    if (heading) {
+      heading.textContent = title;
+      heading.classList.add("panel-title-sole", "glitter-gold-title");
+    }
+  });
 }
 
 function getMergedContent() {
-    let customReflections = [];
-    let customSongs = [];
+  let customReflections = [];
+  let customSongs = [];
+  let customSermons = [];
 
-    try {
-        const saved = JSON.parse(localStorage.getItem("sanctuaryAdminData") || "{}");
-        if (Array.isArray(saved.reflections)) customReflections = saved.reflections;
-        if (Array.isArray(saved.songs)) customSongs = saved.songs;
-    } catch {}
+  try {
+    const saved = JSON.parse(localStorage.getItem("sanctuaryAdminData") || "{}");
+    if (Array.isArray(saved.reflections)) customReflections = saved.reflections;
+    if (Array.isArray(saved.songs)) customSongs = saved.songs;
+    if (Array.isArray(saved.sermons)) customSermons = saved.sermons;
+  } catch {}
 
-    const baseReflections = Array.isArray(appData.reflections) && appData.reflections.length
-        ? appData.reflections
-        : FALLBACK_REFLECTIONS;
+  const baseReflections = Array.isArray(appData.reflections) && appData.reflections.length
+    ? appData.reflections
+    : FALLBACK_REFLECTIONS;
 
-    return {
-        reflections: [...baseReflections, ...customReflections],
-        songs: [...(appData.songs || []), ...customSongs]
-    };
+  const baseSermons = Array.isArray(appData.sermons) ? appData.sermons : [];
+
+  return {
+    reflections: [...baseReflections, ...customReflections],
+    songs: [...(appData.songs || []), ...customSongs],
+    sermons: liveSermons.length ? liveSermons : [...baseSermons, ...customSermons]
+  };
 }
 
 function setMenuOpen(open) {
-    const menu = document.getElementById("mainNavMenu");
-    const btn = document.getElementById("mainMenuBtn");
-    if (!menu || !btn) return;
-    menu.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", String(open));
+  const menu = document.getElementById("mainNavMenu");
+  const btn = document.getElementById("mainMenuBtn");
+  if (!menu || !btn) return;
+  menu.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", String(open));
 }
 
 function selectMainPanel(panelId) {
-    document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.panel === panelId);
-    });
+  document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.panel === panelId);
+  });
 
-    document.querySelectorAll(".panels-layout > .glass-panel").forEach(panel => {
-        const isMatch = panel.id === panelId;
-        panel.classList.toggle("active", isMatch);
-        if (isMatch) {
-            panel.removeAttribute("hidden");
-            panel.hidden = false;
-        } else {
-            panel.setAttribute("hidden", "");
-            panel.hidden = true;
-        }
-    });
-
-    const indicator = document.getElementById("activePanelIndicator");
-    if (indicator && PANEL_TITLES[panelId]) {
-        indicator.textContent = PANEL_TITLES[panelId];
+  document.querySelectorAll(".panels-layout > .glass-panel").forEach(panel => {
+    const isMatch = panel.id === panelId;
+    panel.classList.toggle("active", isMatch);
+    if (isMatch) {
+      panel.removeAttribute("hidden");
+      panel.hidden = false;
+    } else {
+      panel.setAttribute("hidden", "");
+      panel.hidden = true;
     }
+  });
 
-    setMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const indicator = document.getElementById("activePanelIndicator");
+  if (indicator && PANEL_TITLES[panelId]) {
+    indicator.textContent = PANEL_TITLES[panelId];
+  }
+
+  setMenuOpen(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function selectWordTab(tabName) {
-    selectMainPanel("wordsPanel");
+  selectMainPanel("wordsPanel");
 
-    document.querySelectorAll(".sub-tab").forEach(btn => {
-        const active = btn.dataset.wordTab === tabName;
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-selected", String(active));
-    });
+  document.querySelectorAll(".sub-tab").forEach(btn => {
+    const active = btn.dataset.wordTab === tabName;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
 
-    document.querySelectorAll(".word-view").forEach(view => {
-        const isMatch = view.id === tabName;
-        view.classList.toggle("active", isMatch);
-        if (isMatch) {
-            view.removeAttribute("hidden");
-            view.hidden = false;
-        } else {
-            view.setAttribute("hidden", "");
-            view.hidden = true;
-        }
-    });
+  document.querySelectorAll(".word-view").forEach(view => {
+    const isMatch = view.id === tabName;
+    view.classList.toggle("active", isMatch);
+    if (isMatch) {
+      view.removeAttribute("hidden");
+      view.hidden = false;
+    } else {
+      view.setAttribute("hidden", "");
+      view.hidden = true;
+    }
+  });
 }
 
 function stepWordTab(delta) {
-    const activeBtn = document.querySelector(".sub-tab.active");
-    const currentTab = activeBtn?.dataset.wordTab || "bible";
-    const idx = WORD_TAB_ORDER.indexOf(currentTab);
-    const nextIdx = (idx + delta + WORD_TAB_ORDER.length) % WORD_TAB_ORDER.length;
-    selectWordTab(WORD_TAB_ORDER[nextIdx]);
+  const activeBtn = document.querySelector(".sub-tab.active");
+  const currentTab = activeBtn?.dataset.wordTab || "bible";
+  const idx = WORD_TAB_ORDER.indexOf(currentTab);
+  const nextIdx = (idx + delta + WORD_TAB_ORDER.length) % WORD_TAB_ORDER.length;
+  selectWordTab(WORD_TAB_ORDER[nextIdx]);
 }
 
 function renderReflection() {
-    const { reflections } = getMergedContent();
-    const lang = document.getElementById("langSelect")?.value || "en";
+  const { reflections } = getMergedContent();
+  const lang = document.getElementById("langSelect")?.value || "en";
 
-    const verseText = document.getElementById("verseText");
-    const verseRef = document.getElementById("verseRef");
-    const messageText = document.getElementById("messageText");
-    const prayerText = document.getElementById("prayerText");
+  const verseText = document.getElementById("verseText");
+  const verseRef = document.getElementById("verseRef");
+  const messageText = document.getElementById("messageText");
+  const prayerText = document.getElementById("prayerText");
 
-    if (!reflections.length) return;
+  if (!reflections.length) return;
 
-    if (currentIndex >= reflections.length) currentIndex = 0;
-    const item = reflections[currentIndex];
-    const entry = item[lang] || item.en || Object.values(item)[0];
-    if (!entry) return;
+  if (currentIndex >= reflections.length) currentIndex = 0;
+  const item = reflections[currentIndex];
+  const entry = item[lang] || item.en || Object.values(item)[0];
+  if (!entry) return;
 
-    if (verseText) verseText.textContent = entry.verse || "";
-    if (verseRef) verseRef.textContent = entry.ref || "";
-    if (messageText) messageText.textContent = entry.message || "";
-    if (prayerText) prayerText.textContent = entry.prayer || "";
+  if (verseText) verseText.textContent = entry.verse || "";
+  if (verseRef) verseRef.textContent = entry.ref || "";
+  if (messageText) messageText.textContent = entry.message || "";
+  if (prayerText) prayerText.textContent = entry.prayer || "";
+}
+
+// Scrollable Sermons list + New Sermon pop-up
+function showNewSermonPopup(sermon) {
+  const title = sermon.title || sermon.name || "New Sermon";
+  const dateLabel = formatSermonDate(sermon.date || sermon.sermonDate || sermon.createdAt);
+
+  let popup = document.getElementById("new-sermon-popup");
+  if (!popup) {
+    popup = document.createElement("div");
+    popup.id = "new-sermon-popup";
+    popup.setAttribute("role", "alert");
+    popup.style.cssText = [
+      "position:fixed",
+      "bottom:20px",
+      "right:20px",
+      "z-index:9999",
+      "max-width:340px",
+      "padding:14px 16px",
+      "border-radius:14px",
+      "background:#111827",
+      "color:#f8fafc",
+      "border:1px solid #f5c451",
+      "box-shadow:0 12px 28px rgba(0,0,0,0.45)"
+    ].join(";");
+    document.body.appendChild(popup);
+  }
+
+  popup.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+      <strong style="color:#f5c451;">New Sermon Uploaded</strong>
+      <button type="button" id="close-new-sermon-popup" style="background:none;border:none;color:#f8fafc;cursor:pointer;font-size:1rem;">✕</button>
+    </div>
+    <div><strong>${escapeHtml(title)}</strong></div>
+    <div style="font-size:0.85rem;opacity:0.8;margin-top:2px;">📅 ${escapeHtml(dateLabel)}</div>
+  `;
+  popup.hidden = false;
+
+  document.getElementById("close-new-sermon-popup")?.addEventListener("click", () => {
+    popup.hidden = true;
+  });
+}
+
+function renderSermonsList() {
+  const listEl = document.getElementById("sermons-list");
+  if (!listEl) return;
+
+  listEl.style.maxHeight = "320px";
+  listEl.style.overflowY = "auto";
+
+  const { sermons } = getMergedContent();
+  if (!sermons.length) {
+    listEl.innerHTML = `<p class="panel-subtitle">No sermons available yet.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = sermons.map(s => {
+    const title = s.title || s.name || "Untitled Sermon";
+    const dateStr = formatSermonDate(s.date || s.sermonDate || s.createdAt);
+    const notes = s.speaker || s.summary || "";
+    const url = s.url || s.videoUrl || s.audioUrl || "";
+
+    return `
+      <article class="feed-card" style="margin-bottom:10px;">
+        <div class="feed-card-header">
+          <strong>${escapeHtml(title)}</strong>
+          <span>📅 ${escapeHtml(dateStr)}</span>
+        </div>
+        ${notes ? `<p class="feed-card-body">${escapeHtml(notes)}</p>` : ""}
+        ${url ? `<div class="card-actions"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open Sermon ↗</a></div>` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+function startSermonsWatcher() {
+  try {
+    onSnapshot(collection(db, "sermons"), (snapshot) => {
+      liveSermons = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      if (sermonInitialLoadDone) {
+        snapshot.docChanges().forEach(change => {
+          if (change.type === "added" && !seenSermonIds.has(change.doc.id)) {
+            showNewSermonPopup(change.doc.data());
+          }
+        });
+      }
+
+      seenSermonIds = new Set(liveSermons.map(s => s.id));
+      sermonInitialLoadDone = true;
+      renderSermonsList();
+    }, (err) => {
+      console.error("Sermons snapshot error:", err);
+      renderSermonsList();
+    });
+  } catch (err) {
+    console.error("Could not start sermons watcher:", err);
+    renderSermonsList();
+  }
 }
 
 function getBibleVersionCode() {
-    const bibleLang = document.getElementById("bibleLangSelect")?.value;
-    const globalLang = document.getElementById("langSelect")?.value || "en";
-    const lang = bibleLang || globalLang;
+  const bibleLang = document.getElementById("bibleLangSelect")?.value;
+  const globalLang = document.getElementById("langSelect")?.value || "en";
+  const lang = bibleLang || globalLang;
 
-    if (lang === "es") return "es-rvr1909";
-    if (lang === "fr") return "fr-lsg";
-    return "en-kjv";
+  if (lang === "es") return "es-rvr1909";
+  if (lang === "fr") return "fr-lsg";
+  return "en-kjv";
 }
 
 const GATEWAY_LANG_DEFAULTS = {
-    en: "KJV",
-    es: "RVR1909",
-    fr: "LSG",
-    de: "LUT",
-    pt: "ARA",
-    ru: "RUSV",
-    cs: "B21",
-    ar: "ERV-AR",
-    zh: "CUV",
-    ja: "JLB",
-    ko: "KLB",
-    tl: "ASND"
+  en: "KJV",
+  es: "RVR1909",
+  fr: "LSG",
+  de: "LUT",
+  pt: "ARA",
+  ru: "RUSV",
+  cs: "B21",
+  ar: "ERV-AR",
+  zh: "CUV",
+  ja: "JLB",
+  ko: "KLB",
+  tl: "ASND"
 };
 
 function syncGatewayVersionWithLang() {
-    const bibleLangSelect = document.getElementById("bibleLangSelect");
-    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
-    if (!bibleLangSelect || !gatewayVersionSelect) return;
+  const bibleLangSelect = document.getElementById("bibleLangSelect");
+  const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
+  if (!bibleLangSelect || !gatewayVersionSelect) return;
 
-    const mappedVersion = GATEWAY_LANG_DEFAULTS[bibleLangSelect.value];
-    if (mappedVersion) {
-        gatewayVersionSelect.value = mappedVersion;
-    }
+  const mappedVersion = GATEWAY_LANG_DEFAULTS[bibleLangSelect.value];
+  if (mappedVersion) {
+    gatewayVersionSelect.value = mappedVersion;
+  }
 }
 
 function normalizeVerses(data) {
-    if (!data) return [];
-    if (Array.isArray(data)) {
-        return data.map((item, idx) => ({
-            verse: item.verse ?? item.verseNumber ?? idx + 1,
-            text: (item.text ?? item.value ?? "").trim()
-        })).filter(v => v.text);
-    }
-    if (Array.isArray(data.verses)) {
-        return data.verses.map((item, idx) => ({
-            verse: item.verse ?? item.verse_number ?? idx + 1,
-            text: (item.text ?? "").trim()
-        })).filter(v => v.text);
-    }
-    if (typeof data === "object") {
-        return Object.entries(data)
-            .filter(([key, val]) => !Number.isNaN(Number(key)) && val)
-            .map(([key, val]) => typeof val === "string"
-                ? { verse: key, text: val.trim() }
-                : { verse: val.verse ?? key, text: (val.text ?? val.content ?? "").trim() }
-            ).filter(v => v.text);
-    }
-    return [];
+  if (!data) return [];
+  if (Array.isArray(data)) {
+    return data.map((item, idx) => ({
+      verse: item.verse ?? item.verseNumber ?? idx + 1,
+      text: (item.text ?? item.value ?? "").trim()
+    })).filter(v => v.text);
+  }
+  if (Array.isArray(data.verses)) {
+    return data.verses.map((item, idx) => ({
+      verse: item.verse ?? item.verse_number ?? idx + 1,
+      text: (item.text ?? "").trim()
+    })).filter(v => v.text);
+  }
+  if (typeof data === "object") {
+    return Object.entries(data)
+      .filter(([key, val]) => !Number.isNaN(Number(key)) && val)
+      .map(([key, val]) => typeof val === "string"
+        ? { verse: key, text: val.trim() }
+        : { verse: val.verse ?? key, text: (val.text ?? val.content ?? "").trim() }
+      ).filter(v => v.text);
+  }
+  return [];
 }
 
 async function fetchFromJsDelivr(version, book, chapter) {
-    const res = await fetch(`https://cdn.jsdelivr.net/gh/wldeh/bible-api/bibles/${version}/books/${book}/chapters/${chapter}.json`);
-    if (!res.ok) return [];
-    return normalizeVerses(await res.json());
+  const res = await fetch(`https://cdn.jsdelivr.net/gh/wldeh/bible-api/bibles/${version}/books/${book}/chapters/${chapter}.json`);
+  if (!res.ok) return [];
+  return normalizeVerses(await res.json());
 }
 
 async function fetchFromBibleApiCom(bookName, chapter, translation = "kjv") {
-    const query = encodeURIComponent(`${bookName} ${chapter}`);
-    const res = await fetch(`https://bible-api.com/${query}?translation=${translation}&single_chapter_book_matching=indifferent`);
-    if (!res.ok) return [];
-    return normalizeVerses(await res.json());
+  const query = encodeURIComponent(`${bookName} ${chapter}`);
+  const res = await fetch(`https://bible-api.com/${query}?translation=${translation}&single_chapter_book_matching=indifferent`);
+  if (!res.ok) return [];
+  return normalizeVerses(await res.json());
 }
 
 function renderVersesList(container, verses, noteText = "") {
-    const note = noteText ? `<p style="margin-bottom: 12px;"><small>${escapeHtml(noteText)}</small></p>` : "";
-    container.innerHTML = note + verses.map(v =>
-        `<p style="margin-bottom: 10px;"><strong>${escapeHtml(v.verse)}.</strong> ${escapeHtml(v.text)}</p>`
-    ).join("");
+  const note = noteText ? `<p style="margin-bottom: 12px;"><small>${escapeHtml(noteText)}</small></p>` : "";
+  container.innerHTML = note + verses.map(v =>
+    `<p style="margin-bottom: 10px;"><strong>${escapeHtml(v.verse)}.</strong> ${escapeHtml(v.text)}</p>`
+  ).join("");
 }
 
 function updateBibleGatewayLink() {
-    const bookSelect = document.getElementById("bookSelect");
-    const chapterSelect = document.getElementById("chapterSelect");
-    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
-    const linkEl = document.getElementById("bibleGatewayLink");
-    if (!bookSelect || !chapterSelect || !linkEl) return;
+  const bookSelect = document.getElementById("bookSelect");
+  const chapterSelect = document.getElementById("chapterSelect");
+  const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
+  const linkEl = document.getElementById("bibleGatewayLink");
+  if (!bookSelect || !chapterSelect || !linkEl) return;
 
-    const bookName = bookSelect.selectedOptions[0]?.dataset.name || "Genesis";
-    const chapter = chapterSelect.value || "1";
-    const fallbackVersion = (getBibleVersionCode().split("-")[1] || "kjv").toUpperCase();
-    const versionCode = (gatewayVersionSelect?.value || fallbackVersion).toUpperCase();
+  const bookName = bookSelect.selectedOptions[0]?.dataset.name || "Genesis";
+  const chapter = chapterSelect.value || "1";
+  const fallbackVersion = (getBibleVersionCode().split("-")[1] || "kjv").toUpperCase();
+  const versionCode = (gatewayVersionSelect?.value || fallbackVersion).toUpperCase();
 
-    linkEl.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${bookName} ${chapter}`)}&version=${encodeURIComponent(versionCode)}`;
-    linkEl.textContent = "Read on Bible Gateway ↗";
-}
-
-async function translateTextWithAI(text, targetLang, endpointUrl = "/api/translate") {
-    const clean = String(text || "").trim();
-    if (!clean || !targetLang || targetLang === "en") return clean;
-
-    try {
-        const res = await fetch(endpointUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: clean, targetLang })
-        });
-        if (!res.ok) throw new Error("Translation request failed");
-        const data = await res.json();
-        return data.translatedText || clean;
-    } catch {
-        return clean;
-    }
+  linkEl.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${bookName} ${chapter}`)}&version=${encodeURIComponent(versionCode)}`;
+  linkEl.textContent = "Read on Bible Gateway ↗";
 }
 
 function initBibleReader() {
-    const bookSelect = document.getElementById("bookSelect");
-    const chapterSelect = document.getElementById("chapterSelect");
-    const bibleLangSelect = document.getElementById("bibleLangSelect");
-    const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
-    const chapterContent = document.getElementById("chapterContent");
-    if (!bookSelect || !chapterSelect || !chapterContent) return;
+  const bookSelect = document.getElementById("bookSelect");
+  const chapterSelect = document.getElementById("chapterSelect");
+  const bibleLangSelect = document.getElementById("bibleLangSelect");
+  const gatewayVersionSelect = document.getElementById("bibleGatewayVersionSelect");
+  const chapterContent = document.getElementById("chapterContent");
+  if (!bookSelect || !chapterSelect || !chapterContent) return;
 
-    bookSelect.innerHTML = BIBLE_BOOKS.map(b =>
-        `<option value="${b.id}" data-name="${b.name}" data-chapters="${b.chapters}">${b.name}</option>`
+  bookSelect.innerHTML = BIBLE_BOOKS.map(b =>
+    `<option value="${b.id}" data-name="${b.name}" data-chapters="${b.chapters}">${b.name}</option>`
+  ).join("");
+
+  async function loadChapter() {
+    const preferredVersion = getBibleVersionCode();
+    const book = bookSelect.value;
+    const bookName = bookSelect.selectedOptions[0]?.dataset.name || book;
+    const chapter = chapterSelect.value;
+    chapterContent.innerHTML = "<p>Loading chapter...</p>";
+
+    try {
+      let verses = await fetchFromJsDelivr(preferredVersion, book, chapter);
+      if (verses.length) return renderVersesList(chapterContent, verses);
+
+      if (preferredVersion !== "en-kjv") {
+        verses = await fetchFromJsDelivr("en-kjv", book, chapter);
+        if (verses.length) return renderVersesList(chapterContent, verses, "Showing KJV fallback for this chapter.");
+      }
+
+      const fallbackTranslation = preferredVersion === "en-kjv" ? "kjv" : "web";
+      verses = await fetchFromBibleApiCom(bookName, chapter, fallbackTranslation);
+      if (verses.length) return renderVersesList(chapterContent, verses, `Loaded via fallback (${fallbackTranslation.toUpperCase()}).`);
+
+      chapterContent.innerHTML = "<p>No verses found for this chapter right now.</p>";
+    } catch {
+      chapterContent.innerHTML = "<p>Could not load this chapter right now.</p>";
+    }
+  }
+
+  function populateChapters() {
+    const count = Number(bookSelect.selectedOptions[0]?.dataset.chapters || 1);
+    chapterSelect.innerHTML = Array.from({ length: count }, (_, i) =>
+      `<option value="${i + 1}">Chapter ${i + 1}</option>`
     ).join("");
+    updateBibleGatewayLink();
+    loadChapter();
+  }
 
-    async function loadChapter() {
-        const preferredVersion = getBibleVersionCode();
-        const book = bookSelect.value;
-        const bookName = bookSelect.selectedOptions[0]?.dataset.name || book;
-        const chapter = chapterSelect.value;
-        chapterContent.innerHTML = "<p>Loading chapter...</p>";
+  bookSelect.addEventListener("change", populateChapters);
+  chapterSelect.addEventListener("change", () => {
+    loadChapter();
+    updateBibleGatewayLink();
+  });
+  bibleLangSelect?.addEventListener("change", () => {
+    syncGatewayVersionWithLang();
+    loadChapter();
+    updateBibleGatewayLink();
+  });
+  gatewayVersionSelect?.addEventListener("change", updateBibleGatewayLink);
 
-        try {
-            let verses = await fetchFromJsDelivr(preferredVersion, book, chapter);
-            if (verses.length) return renderVersesList(chapterContent, verses);
-
-            if (preferredVersion !== "en-kjv") {
-                verses = await fetchFromJsDelivr("en-kjv", book, chapter);
-                if (verses.length) return renderVersesList(chapterContent, verses, "Showing KJV fallback for this chapter.");
-            }
-
-            const fallbackTranslation = preferredVersion === "en-kjv" ? "kjv" : "web";
-            verses = await fetchFromBibleApiCom(bookName, chapter, fallbackTranslation);
-            if (verses.length) return renderVersesList(chapterContent, verses, `Loaded via fallback (${fallbackTranslation.toUpperCase()}).`);
-
-            chapterContent.innerHTML = "<p>No verses found for this chapter right now.</p>";
-        } catch {
-            chapterContent.innerHTML = "<p>Could not load this chapter right now.</p>";
-        }
-    }
-
-    function populateChapters() {
-        const count = Number(bookSelect.selectedOptions[0]?.dataset.chapters || 1);
-        chapterSelect.innerHTML = Array.from({ length: count }, (_, i) =>
-            `<option value="${i + 1}">Chapter ${i + 1}</option>`
-        ).join("");
-        updateBibleGatewayLink();
-        loadChapter();
-    }
-
-    bookSelect.addEventListener("change", populateChapters);
-    chapterSelect.addEventListener("change", () => {
-        loadChapter();
-        updateBibleGatewayLink();
-    });
-    bibleLangSelect?.addEventListener("change", () => {
-        syncGatewayVersionWithLang();
-        loadChapter();
-        updateBibleGatewayLink();
-    });
-    gatewayVersionSelect?.addEventListener("change", updateBibleGatewayLink);
-
-    populateChapters();
+  populateChapters();
 }
 
 function initSanctuaryPanels() {
-    const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
-    const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
+  const PRIVATE_PRAYER_KEY = "sanctuary_private_prayers";
+  const PUBLIC_TESTIMONY_KEY = "sanctuary_public_testimonies_v2";
+  const APPOINTMENTS_KEY = "sanctuary_appointments";
 
-    const prayerForm = document.getElementById("prayer-form");
-    const prayerList = document.getElementById("prayer-list");
-    const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
-    const prayerDrawer = document.getElementById("prayer-drawer");
-    const prayerCountBadge = document.getElementById("prayer-count-badge");
+  // Appointments form & list
+  const apptForm = document.getElementById("appointment-form");
+  const apptList = document.getElementById("appointment-list");
+  const apptStatus = document.getElementById("appointment-status");
 
-    let prayers = [];
-    try {
-        const parsed = JSON.parse(localStorage.getItem(PRIVATE_PRAYER_KEY));
-        if (Array.isArray(parsed)) {
-            prayers = parsed;
-        } else {
-            prayers = [
-                { id: 1, name: "Private Request", text: "Praying for guidance, strength, and peace for my household.", count: 1 }
-            ];
-            localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-        }
-    } catch {
-        prayers = [];
+  let appointments = [];
+  try {
+    const savedAppts = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY));
+    if (Array.isArray(savedAppts)) appointments = savedAppts;
+  } catch {}
+
+  function renderAppointments() {
+    if (!apptList) return;
+    if (!appointments.length) {
+      apptList.innerHTML = `<p class="panel-subtitle">No appointment requests submitted yet.</p>`;
+      return;
     }
+    apptList.innerHTML = appointments.map(a => `
+      <div class="feed-card">
+        <div class="feed-card-header">
+          <strong>${escapeHtml(a.requesterName || "Requester")}</strong>
+          <span>${escapeHtml(a.status || "pending")}</span>
+        </div>
+        <p class="feed-card-body">Slot: <strong>${escapeHtml(a.requestedStart || "Not set")}</strong></p>
+      </div>
+    `).join("");
+  }
 
-    function setPrayerDrawerOpen(open) {
-        if (!prayerDrawer || !togglePrayersBtn) return;
-        prayerDrawer.hidden = !open;
-        togglePrayersBtn.setAttribute("aria-expanded", String(open));
-        const labelSpan = togglePrayersBtn.querySelector("span:first-child");
-        if (labelSpan) {
-            labelSpan.textContent = open ? "Hide Saved Prayers" : "View Saved Prayers";
+  if (apptForm) {
+    apptForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const requesterName = document.getElementById("appt-name")?.value.trim() || "";
+      const requesterEmail = document.getElementById("appt-email")?.value.trim() || "";
+      const requestedStart = document.getElementById("appt-slot")?.value.trim() || "";
+      const timeZone = document.getElementById("appt-tz")?.value.trim() || "";
+
+      if (!requesterName || !requestedStart) return;
+
+      const record = {
+        requesterName,
+        requesterEmail,
+        requestedStart,
+        timeZone,
+        status: "pending",
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        await addDoc(collection(db, "appointments"), record);
+        appointments.unshift({ ...record, createdAt: Date.now() });
+        localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
+        apptForm.reset();
+        renderAppointments();
+        if (apptStatus) {
+          apptStatus.hidden = false;
+          apptStatus.textContent = "Appointment request sent to Pastor Mission Control.";
         }
-    }
+      } catch (err) {
+        console.error("Appointment save error:", err);
+        if (apptStatus) {
+          apptStatus.hidden = false;
+          apptStatus.textContent = "Could not send appointment request.";
+        }
+      }
+    });
+    renderAppointments();
+  }
 
-    if (togglePrayersBtn && prayerDrawer) {
-        togglePrayersBtn.addEventListener("click", () => {
-            const isOpen = !prayerDrawer.hidden;
-            setPrayerDrawerOpen(!isOpen);
+  // General Request form (supports both general and sermon requests)
+  const generalReqForm = document.getElementById("general-request-form");
+  const generalReqStatus = document.getElementById("general-request-status");
+
+  if (generalReqForm) {
+    generalReqForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const requesterName = document.getElementById("general-req-name")?.value.trim() || "Member";
+      const contact = document.getElementById("general-req-contact")?.value.trim() || "";
+      const requestType = document.getElementById("general-req-type")?.value || "general";
+      const message = document.getElementById("general-req-message")?.value.trim() || "";
+
+      if (!message) return;
+
+      try {
+        await addDoc(collection(db, "generalRequests"), {
+          requesterName,
+          contact,
+          requestType, // "sermon" or "general"
+          message,
+          status: "new",
+          createdAt: serverTimestamp()
         });
-    }
-
-    function renderPrayers() {
-        if (prayerCountBadge) {
-            prayerCountBadge.textContent = String(prayers.length);
+        generalReqForm.reset();
+        if (generalReqStatus) {
+          generalReqStatus.hidden = false;
+          generalReqStatus.textContent =
+            requestType === "sermon"
+              ? "Sermon request sent to Pastor Mission Control."
+              : "General request sent to Pastor Mission Control.";
         }
-        if (!prayerList) return;
-
-        if (!prayers.length) {
-            prayerList.innerHTML = `<p class="panel-subtitle" style="margin-bottom: 0;">No private prayer requests saved yet. Submit one above to view it here.</p>`;
-            return;
+      } catch (err) {
+        console.error("General request save error:", err);
+        if (generalReqStatus) {
+          generalReqStatus.hidden = false;
+          generalReqStatus.textContent = "Could not send request. Please try again.";
         }
+      }
+    });
+  }
 
-        prayerList.innerHTML = prayers.map((item, idx) => `
-            <div class="feed-card">
-                <div class="feed-card-header">
-                    <strong>${escapeHtml(item.name || "Anonymous")}</strong>
-                    <span>Private · This Device</span>
-                </div>
-                <p class="feed-card-body">${escapeHtml(item.text)}</p>
-                <div class="card-actions">
-                    <button type="button" class="pray-count-btn" data-index="${idx}">🙏 Prayed (${Number(item.count) || 1})</button>
-                    <button type="button" class="remove-item-btn" data-remove-index="${idx}">Remove</button>
-                </div>
-            </div>
-        `).join("");
+  // Prayer list
+  const prayerForm = document.getElementById("prayer-form");
+  const prayerList = document.getElementById("prayer-list");
+  const togglePrayersBtn = document.getElementById("toggle-prayers-btn");
+  const prayerDrawer = document.getElementById("prayer-drawer");
+  const prayerCountBadge = document.getElementById("prayer-count-badge");
 
-        prayerList.querySelectorAll(".pray-count-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const i = Number(btn.getAttribute("data-index"));
-                if (prayers[i]) {
-                    prayers[i].count = (Number(prayers[i].count) || 0) + 1;
-                    localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-                    renderPrayers();
-                }
-            });
-        });
+  let prayers = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PRIVATE_PRAYER_KEY));
+    if (Array.isArray(parsed)) {
+      prayers = parsed;
+    } else {
+      prayers = [
+        { id: 1, name: "Private Request", text: "Praying for guidance, strength, and peace for my household.", count: 1 }
+      ];
+      localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
+    }
+  } catch {
+    prayers = [];
+  }
 
-        prayerList.querySelectorAll(".remove-item-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const i = Number(btn.getAttribute("data-remove-index"));
-                if (i >= 0 && i < prayers.length) {
-                    prayers.splice(i, 1);
-                    localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-                    renderPrayers();
-                }
-            });
-        });
+  function setPrayerDrawerOpen(open) {
+    if (!prayerDrawer || !togglePrayersBtn) return;
+    prayerDrawer.hidden = !open;
+    togglePrayersBtn.setAttribute("aria-expanded", String(open));
+    const labelSpan = togglePrayersBtn.querySelector("span:first-child");
+    if (labelSpan) {
+      labelSpan.textContent = open ? "Hide Saved Prayers" : "View Saved Prayers";
+    }
+  }
+
+  if (togglePrayersBtn && prayerDrawer) {
+    togglePrayersBtn.addEventListener("click", () => {
+      const isOpen = !prayerDrawer.hidden;
+      setPrayerDrawerOpen(!isOpen);
+    });
+  }
+
+  function renderPrayers() {
+    if (prayerCountBadge) {
+      prayerCountBadge.textContent = String(prayers.length);
+    }
+    if (!prayerList) return;
+
+    if (!prayers.length) {
+      prayerList.innerHTML = `<p class="panel-subtitle" style="margin-bottom: 0;">No private prayer requests saved yet. Submit one above to view it here.</p>`;
+      return;
     }
 
-    if (prayerForm) {
-        prayerForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const nameInput = document.getElementById("prayer-name");
-            const textInput = document.getElementById("prayer-text");
-            const name = nameInput?.value.trim() || "Anonymous";
-            const text = textInput?.value.trim() || "";
-            if (!text) return;
+    prayerList.innerHTML = prayers.map((item, idx) => `
+      <div class="feed-card">
+        <div class="feed-card-header">
+          <strong>${escapeHtml(item.name || "Anonymous")}</strong>
+          <span>Private · This Device</span>
+        </div>
+        <p class="feed-card-body">${escapeHtml(item.text)}</p>
+        <div class="card-actions">
+          <button type="button" class="pray-count-btn" data-index="${idx}">🙏 Prayed (${Number(item.count) || 1})</button>
+          <button type="button" class="remove-item-btn" data-remove-index="${idx}">Remove</button>
+        </div>
+      </div>
+    `).join("");
 
-            prayers.unshift({ id: Date.now(), name, text, count: 1 });
-            localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
-            prayerForm.reset();
-            renderPrayers();
-            setPrayerDrawerOpen(true);
-            prayerDrawer?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-        renderPrayers();
-    }
-
-    const testimonyForm = document.getElementById("testimony-form");
-    const testimonyList = document.getElementById("testimony-list");
-    const testimonyCountBadge = document.getElementById("testimony-count-badge");
-
-    const starterTestimonies = [
-        {
-            name: "David O.",
-            title: "Restored Health & Strength",
-            date: "Dec 5, 2026",
-            time: "9:42 AM",
-            text: "After weeks of steadfast prayer and standing on Psalm 107:20, my medical report came back completely clear. Thank You Jesus for total restoration!"
-        },
-        {
-            name: "Grace O.",
-            title: "Peace & Provision in Transition",
-            date: "Dec 2, 2026",
-            time: "4:15 PM",
-            text: "God provided safe shelter, peace of mind, and timely help right when our household needed a fresh start."
-        },
-        {
-            name: "Samuel M.",
-            title: "Answered Prayer for Family",
-            date: "Nov 28, 2026",
-            time: "7:20 PM",
-            text: "What seemed impossible for months turned around in a single week as we trusted the Word of God together."
+    prayerList.querySelectorAll(".pray-count-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-index"));
+        if (prayers[i]) {
+          prayers[i].count = (Number(prayers[i].count) || 0) + 1;
+          localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
+          renderPrayers();
         }
-    ];
+      });
+    });
 
-    let testimonies = [];
-    try {
-        const parsed = JSON.parse(localStorage.getItem(PUBLIC_TESTIMONY_KEY));
-        testimonies = Array.isArray(parsed) && parsed.length ? parsed : starterTestimonies;
-    } catch {
-        testimonies = starterTestimonies;
-    }
-
-    function renderTestimonies() {
-        if (testimonyCountBadge) {
-            testimonyCountBadge.textContent = String(testimonies.length);
+    prayerList.querySelectorAll(".remove-item-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-remove-index"));
+        if (i >= 0 && i < prayers.length) {
+          prayers.splice(i, 1);
+          localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
+          renderPrayers();
         }
-        if (!testimonyList) return;
+      });
+    });
+  }
 
-        testimonyList.innerHTML = testimonies.map(item => `
-            <article class="testimony-glass-card">
-                <div class="testimony-card-top">
-                    <h3 class="testimony-card-title">${escapeHtml(item.title)}</h3>
-                </div>
-                <div class="testimony-meta-row">
-                    <span class="meta-pill">👤 ${escapeHtml(item.name)}</span>
-                    <span class="meta-pill meta-pill-blue">📅 ${escapeHtml(item.date || "Dec 5, 2026")}</span>
-                    <span class="meta-pill meta-pill-blue">⏰ ${escapeHtml(item.time || "12:00 PM")}</span>
-                </div>
-                <div class="testimony-glass-scroll">${escapeHtml(item.text)}</div>
-            </article>
-        `).join("");
+  if (prayerForm) {
+    prayerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("prayer-name");
+      const textInput = document.getElementById("prayer-text");
+      const name = nameInput?.value.trim() || "Anonymous";
+      const text = textInput?.value.trim() || "";
+      if (!text) return;
+
+      prayers.unshift({ id: Date.now(), name, text, count: 1 });
+      localStorage.setItem(PRIVATE_PRAYER_KEY, JSON.stringify(prayers));
+      renderPrayers();
+      setPrayerDrawerOpen(true);
+      prayerDrawer?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    renderPrayers();
+  }
+
+  // Testimonies
+  const testimonyForm = document.getElementById("testimony-form");
+  const testimonyList = document.getElementById("testimony-list");
+  const testimonyCountBadge = document.getElementById("testimony-count-badge");
+
+  const starterTestimonies = [
+    {
+      name: "David O.",
+      title: "Restored Health & Strength",
+      date: "Dec 5, 2026",
+      time: "9:42 AM",
+      text: "After weeks of steadfast prayer and standing on Psalm 107:20, my medical report came back completely clear. Thank You Jesus for total restoration!"
+    },
+    {
+      name: "Grace O.",
+      title: "Peace & Provision in Transition",
+      date: "Dec 2, 2026",
+      time: "4:15 PM",
+      text: "God provided safe shelter, peace of mind, and timely help right when our household needed a fresh start."
+    },
+    {
+      name: "Samuel M.",
+      title: "Answered Prayer for Family",
+      date: "Nov 28, 2026",
+      time: "7:20 PM",
+      text: "What seemed impossible for months turned around in a single week as we trusted the Word of God together."
     }
+  ];
 
-    if (testimonyForm) {
-        testimonyForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const nameInput = document.getElementById("testimony-name");
-            const titleInput = document.getElementById("testimony-title");
-            const textInput = document.getElementById("testimony-text");
-            const name = nameInput?.value.trim() || "";
-            const title = titleInput?.value.trim() || "";
-            const text = textInput?.value.trim() || "";
-            if (!name || !title || !text) return;
+  let testimonies = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PUBLIC_TESTIMONY_KEY));
+    testimonies = Array.isArray(parsed) && parsed.length ? parsed : starterTestimonies;
+  } catch {
+    testimonies = starterTestimonies;
+  }
 
-            const { date, time } = getCurrentDateTimeStamp();
-            testimonies.unshift({ name, title, date, time, text });
-            localStorage.setItem(PUBLIC_TESTIMONY_KEY, JSON.stringify(testimonies));
-            testimonyForm.reset();
-            renderTestimonies();
-        });
-        renderTestimonies();
+  function renderTestimonies() {
+    if (testimonyCountBadge) {
+      testimonyCountBadge.textContent = String(testimonies.length);
     }
+    if (!testimonyList) return;
+
+    testimonyList.innerHTML = testimonies.map(item => `
+      <article class="testimony-glass-card">
+        <div class="testimony-card-top">
+          <h3 class="testimony-card-title">${escapeHtml(item.title)}</h3>
+        </div>
+        <div class="testimony-meta-row">
+          <span class="meta-pill">👤 ${escapeHtml(item.name)}</span>
+          <span class="meta-pill meta-pill-blue">📅 ${escapeHtml(item.date || "Dec 5, 2026")}</span>
+          <span class="meta-pill meta-pill-blue">⏰ ${escapeHtml(item.time || "12:00 PM")}</span>
+        </div>
+        <div class="testimony-glass-scroll">${escapeHtml(item.text)}</div>
+      </article>
+    `).join("");
+  }
+
+  if (testimonyForm) {
+    testimonyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("testimony-name");
+      const titleInput = document.getElementById("testimony-title");
+      const textInput = document.getElementById("testimony-text");
+      const name = nameInput?.value.trim() || "";
+      const title = titleInput?.value.trim() || "";
+      const text = textInput?.value.trim() || "";
+      if (!name || !title || !text) return;
+
+      const { date, time } = getCurrentDateTimeStamp();
+      testimonies.unshift({ name, title, date, time, text });
+      localStorage.setItem(PUBLIC_TESTIMONY_KEY, JSON.stringify(testimonies));
+      testimonyForm.reset();
+      renderTestimonies();
+    });
+    renderTestimonies();
+  }
 }
 
 async function initApp() {
-    syncPanelGoldTitles();
+  syncPanelGoldTitles();
 
-    const wordsPanel = document.getElementById("wordsPanel");
-    if (wordsPanel) {
-        wordsPanel.classList.add("active");
-        wordsPanel.removeAttribute("hidden");
+  const wordsPanel = document.getElementById("wordsPanel");
+  if (wordsPanel) {
+    wordsPanel.classList.add("active");
+    wordsPanel.removeAttribute("hidden");
+  }
+
+  const mainMenuBtn = document.getElementById("mainMenuBtn");
+  const mainNavMenu = document.getElementById("mainNavMenu");
+
+  mainMenuBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = mainNavMenu?.classList.contains("open");
+    setMenuOpen(!isOpen);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".menu-anchor")) {
+      setMenuOpen(false);
     }
+  });
 
-    const mainMenuBtn = document.getElementById("mainMenuBtn");
-    const mainNavMenu = document.getElementById("mainNavMenu");
+  document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
+    btn.addEventListener("click", () => selectMainPanel(btn.dataset.panel));
+  });
 
-    mainMenuBtn?.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isOpen = mainNavMenu?.classList.contains("open");
-        setMenuOpen(!isOpen);
-    });
+  document.querySelectorAll(".sub-tab[data-word-tab]").forEach(btn => {
+    btn.addEventListener("click", () => selectWordTab(btn.dataset.wordTab));
+  });
 
-    document.addEventListener("click", (e) => {
-        if (!e.target.closest(".menu-anchor")) {
-            setMenuOpen(false);
-        }
-    });
+  document.getElementById("prevNavBtn")?.addEventListener("click", () => stepWordTab(-1));
+  document.getElementById("nextNavBtn")?.addEventListener("click", () => stepWordTab(1));
 
-    document.querySelectorAll(".menu-choice[data-panel]").forEach(btn => {
-        btn.addEventListener("click", () => selectMainPanel(btn.dataset.panel));
-    });
-
-    document.querySelectorAll(".sub-tab[data-word-tab]").forEach(btn => {
-        btn.addEventListener("click", () => selectWordTab(btn.dataset.wordTab));
-    });
-
-    document.getElementById("prevNavBtn")?.addEventListener("click", () => stepWordTab(-1));
-    document.getElementById("nextNavBtn")?.addEventListener("click", () => stepWordTab(1));
-
-    document.getElementById("langSelect")?.addEventListener("change", () => {
-        renderReflection();
-        const bibleLang = document.getElementById("bibleLangSelect");
-        const globalLang = document.getElementById("langSelect");
-        if (bibleLang && globalLang) {
-            bibleLang.value = globalLang.value;
-            bibleLang.dispatchEvent(new Event("change"));
-        }
-    });
-
-    initBibleReader();
-    initSanctuaryPanels();
-
-    try {
-        const res = await fetch("data.json");
-        if (res.ok) {
-            appData = await res.json();
-        }
-    } catch {
-        // Fallback reflections used automatically
-    }
-
+  document.getElementById("langSelect")?.addEventListener("change", () => {
     renderReflection();
+    const bibleLang = document.getElementById("bibleLangSelect");
+    const globalLang = document.getElementById("langSelect");
+    if (bibleLang && globalLang) {
+      bibleLang.value = globalLang.value;
+      bibleLang.dispatchEvent(new Event("change"));
+    }
+  });
+
+  initBibleReader();
+  initSanctuaryPanels();
+
+  try {
+    const res = await fetch("data.json");
+    if (res.ok) {
+      appData = await res.json();
+    }
+  } catch {
+    // Fallback reflections used automatically
+  }
+
+  renderReflection();
+  renderSermonsList();
+  startSermonsWatcher();
 }
 
 initApp();

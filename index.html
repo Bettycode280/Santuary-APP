@@ -45,6 +45,7 @@
                     <button type="button" class="menu-choice" data-panel="panel-testimonies">Testimonies</button>
                     <button type="button" class="menu-choice" data-panel="panel-donations">Global Evangelism</button>
                     <button type="button" class="menu-choice" data-panel="panel-kids-corner">Kids Corner</button>
+                    <button type="button" class="menu-choice" data-panel="panel-general-request">General Request</button>
 
                     <div class="menu-section-title">Global Language</div>
                     <select id="langSelect" class="menu-select" aria-label="Global Language">
@@ -223,7 +224,33 @@
                 </div>
             </div>
         </section>
+<div class="panels-layout">
+  <!-- Existing panels such as #wordsPanel, #panel-prayer-request, #sermonsPanel ... -->
 
+  <section id="panel-prayer-request" class="glass-panel" hidden>
+    ...
+  </section>
+
+  <!-- Place General Request right here inside .panels-layout -->
+  <section id="panel-general-request" class="glass-panel" hidden>
+    <div class="panel-header">
+      <h2>General Request</h2>
+    </div>
+    <form id="general-request-form">
+      <input id="general-req-name" type="text" placeholder="Your name" />
+      <input id="general-req-contact" type="text" placeholder="Email or phone (optional)" />
+      <select id="general-req-type">
+        <option value="general">General Request</option>
+        <option value="sermon">Sermon Request</option>
+      </select>
+      <textarea id="general-req-message" rows="3" placeholder="Write your general or sermon request..." required></textarea>
+      <button type="submit">Send Request</button>
+    </form>
+    <p id="general-request-status" hidden></p>
+  </section>
+
+  <!-- Remaining .glass-panel sections (#panel-testimonies, #panel-donations, etc.) -->
+</div>
         <!-- 5. GLOBAL EVANGELISM -->
         <section class="glass-panel sanctuary-panel" id="panel-donations" aria-label="Global Evangelism" hidden>
             <div class="panel-header panel-header-stacked">
