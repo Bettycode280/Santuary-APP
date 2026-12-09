@@ -71,6 +71,7 @@
             </div>
         </div>
     </header>
+
     <main class="panels-layout">
         <!-- 1. WORDS & BIBLE -->
         <section id="wordsPanel" class="glass-panel active">
@@ -166,7 +167,6 @@
                 <h3>Pastor Prayer Inbox</h3>
                 <div id="leader-prayer-list"></div>
             </div>
-        </section>
 
             <div class="panel-drawer-bar">
                 <button type="button" id="toggle-prayers-btn" class="drawer-toggle-btn" aria-expanded="false" aria-controls="prayer-drawer">
@@ -422,13 +422,16 @@
 
             <button type="submit" id="authSubmitBtn" class="btn-gold">Log In</button>
         </form>
-        <button id="mc-forgot-btn" type="button" style="margin-top: 8px; width: 100%;">Forgot Password? Send Reset Email</button>
+
+        <button type="button" id="authForgotPasswordBtn" class="auth-guest-link">
+            Forgot Password? Send Reset Email
+        </button>
 
         <button type="button" id="authGuestBtn" class="auth-guest-link">
             Continue as Guest
         </button>
     </div>
 </div>
-<script type="module" src="./app.js?v=9"></script>
+<script type="module" src="./app.js?v=10"></script>
 </body>
 </html>
