@@ -6,11 +6,12 @@
     --blue-edge: #1e59c2;
     --blue-muted: #1d3666;
     --gold-light: #fff3bd;
+    --gold-shimmer: linear-gradient(120deg, #2b1e06 0%, #6e4d0e 24%, #d4af37 46%, #fff4b8 51%, #966b14 74%, #231805 100%);
     --silver-glass: rgba(244, 248, 255, 0.28);
     --silver-glass-strong: rgba(248, 251, 255, 0.42);
     --silver-border: rgba(255, 255, 255, 0.72);
     --glass-card: rgba(255, 253, 244, 0.26);
-    --glass-menu: rgba(247, 250, 255, 0.88);
+    --glass-menu: rgba(247, 250, 255, 0.92);
     --glass-shine: rgba(255, 255, 255, 0.85);
 }
 
@@ -41,7 +42,8 @@ body {
 .evangelism-view[hidden],
 .auth-backdrop[hidden],
 .auth-field-wrap[hidden],
-.auth-feedback[hidden] {
+.auth-feedback[hidden],
+[hidden] {
     display: none !important;
 }
 
@@ -141,26 +143,34 @@ body {
     position: relative;
 }
 
+/* Single Scrollable Dropdown Menu */
 .dropdown-menu {
     display: none;
     position: absolute;
     right: 0;
-    top: 48px;
-    width: 248px;
+    top: calc(100% + 8px);
+    width: 256px;
+    max-height: min(68vh, 320px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--glass-menu);
     backdrop-filter: blur(18px) saturate(150%);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
-    border: 1.5px solid var(--silver-border);
+    border: 1.5px solid #e6c15a;
     border-radius: 18px;
-    padding: 12px;
+    padding: 10px 12px;
     box-shadow:
-        0 18px 36px rgba(9, 30, 71, 0.22),
+        0 18px 36px rgba(9, 30, 71, 0.24),
         inset 0 1px 0 var(--glass-shine);
     z-index: 200;
     -webkit-transform: translateZ(0);
     transform: translateZ(0);
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(150, 107, 20, 0.7) rgba(255, 243, 189, 0.35);
 }
 
 .dropdown-menu.open {
@@ -174,10 +184,12 @@ body {
     letter-spacing: 0.7px;
     color: var(--blue-royal);
     padding: 6px 8px 2px;
+    flex-shrink: 0;
 }
 
 .menu-choice {
     width: 100%;
+    flex-shrink: 0;
     text-align: left;
     padding: 9px 12px;
     border-radius: 12px;
@@ -188,10 +200,12 @@ body {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.18s ease;
+    text-decoration: none;
+    display: block;
 }
 
 .menu-choice:hover {
-    background: rgba(30, 89, 194, 0.14);
+    background: rgba(212, 175, 55, 0.2);
 }
 
 .menu-choice.active {
@@ -210,6 +224,7 @@ body {
     background: var(--silver-glass-strong);
     border: 1.5px solid var(--silver-border);
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 .menu-select {
@@ -274,15 +289,7 @@ body {
     letter-spacing: 0.02em;
     color: #fff3bd !important;
     -webkit-text-fill-color: #fff3bd !important;
-    background: linear-gradient(
-        120deg,
-        #2b1e06 0%,
-        #6e4d0e 24%,
-        #d4af37 46%,
-        #fff4b8 51%,
-        #966b14 74%,
-        #231805 100%
-    ) !important;
+    background: var(--gold-shimmer) !important;
     border: 1.5px solid #e6c15a;
     border-left: 4px solid #fff3bd;
     border-radius: 12px;
@@ -294,6 +301,7 @@ body {
     text-shadow: 0 1px 3px rgba(18, 12, 2, 0.75);
     filter: none !important;
 }
+
 #wordsPanel .panel-header {
     padding-bottom: 14px;
     margin-bottom: 18px;
@@ -360,6 +368,7 @@ body {
     text-transform: uppercase;
     color: var(--blue-royal);
 }
+
 .bible-toolbar {
     display: flex;
     align-items: center;
@@ -428,27 +437,7 @@ body {
     margin-bottom: 0.25rem;
     color: var(--blue-deep);
 }
-/* Scrollable Glass-Blue Navigation Dropdown */
-.dropdown-menu.glass-blue-scroll-nav {
-    max-height: 290px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-    background: linear-gradient(155deg, rgba(16, 48, 102, 0.76), rgba(8, 25, 58, 0.72));
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    border: 1px solid rgba(147, 197, 253, 0.36);
-    border-radius: 16px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(147, 197, 253, 0.55) rgba(6, 20, 46, 0.35);
-}
 
-/* Ensure [hidden] panels stay hidden even when .sanctuary-panel sets display: block */
-.glass-panel[hidden],
-.sanctuary-panel[hidden],
-[hidden] {
-    display: none !important;
-}
 .badge-blue {
     font-size: 0.72rem;
     text-transform: uppercase;
@@ -476,7 +465,8 @@ body {
 }
 
 .sanctuary-form input,
-.sanctuary-form textarea {
+.sanctuary-form textarea,
+.sanctuary-form select {
     width: 100%;
     background: rgba(255, 255, 255, 0.45);
     border: 1.5px solid rgba(255, 255, 255, 0.78);
@@ -494,7 +484,8 @@ body {
 }
 
 .sanctuary-form input:focus,
-.sanctuary-form textarea:focus {
+.sanctuary-form textarea:focus,
+.sanctuary-form select:focus {
     outline: none;
     background: rgba(255, 255, 255, 0.65);
     border-color: var(--blue-royal);
