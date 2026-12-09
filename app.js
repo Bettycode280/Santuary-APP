@@ -60,8 +60,7 @@ fbPrayerForm?.addEventListener("submit", async (e) => {
     }
   }
 });
-
-// 2. Wire Account Modal (#authForm in index.html) safely
+// 2. Wire Account Modal (#authForm + Forgot Password in index.html)
 const fbAuthForm = document.getElementById("authForm");
 const fbAuthEmail = document.getElementById("authEmailInput");
 const fbAuthPassword = document.getElementById("authPasswordInput");
@@ -69,16 +68,25 @@ const fbAuthFeedback = document.getElementById("authFeedback");
 const fbOpenAuthBtn = document.getElementById("openAuthMenuBtn");
 const fbForgotBtn = document.getElementById("authForgotPasswordBtn");
 
+function setAuthStatus(msg, isError = false) {
+  if (!fbAuthFeedback) return;
+  fbAuthFeedback.hidden = false;
+  fbAuthFeedback.textContent = msg;
+  fbAuthFeedback.style.color = isError ? "#fca5a5" : "#a7f3d0";
+}
+
 fbAuthForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = fbAuthEmail?.value.trim();
+  const email = fbAuthEmail?.value.trim() || "";
   const password = fbAuthPassword?.value || "";
   const isSignup = document.getElementById("tabSignupBtn")?.classList.contains("active");
 
-  if (fbAuthFeedback) {
-    fbAuthFeedback.hidden = false;
-    fbAuthFeedback.textContent = isSignup ? "Creating account..." : "Signing in...";
+  if (!email || !password) {
+    setAuthStatus("Please enter both email and password.", true);
+    return;
   }
+
+  setAuthStatus(isSignup ? "Creating account..." : "Signing in...");
 
   try {
     if (isSignup) {
@@ -86,39 +94,40 @@ fbAuthForm?.addEventListener("submit", async (e) => {
     } else {
       await signInWithEmailAndPassword(auth, email, password);
     }
-    if (fbAuthFeedback) fbAuthFeedback.textContent = "Signed in!";
+    setAuthStatus("Signed in!");
   } catch (err) {
-    if (fbAuthFeedback) fbAuthFeedback.textContent = err.message;
+    console.error("Auth submit error:", err);
+    setAuthStatus(err.message || "Authentication failed.", true);
   }
 });
 
-fbForgotBtn?.addEventListener("click", async () => {
+fbForgotBtn?.addEventListener("click", async (e) => {
+  e.preventDefault();
   const email = fbAuthEmail?.value.trim() || "";
+
   if (!email) {
-    if (fbAuthFeedback) {
-      fbAuthFeedback.hidden = false;
-      fbAuthFeedback.textContent = "Enter your email address above first, then click Forgot Password.";
-    }
+    setAuthStatus("Enter your email address above first, then click Forgot Password.", true);
     fbAuthEmail?.focus();
     return;
   }
 
   fbForgotBtn.disabled = true;
+  setAuthStatus("Sending password reset email...");
+
   try {
     await sendPasswordResetEmail(auth, email);
-    if (fbAuthFeedback) {
-      fbAuthFeedback.hidden = false;
-      fbAuthFeedback.textContent = `Password reset email sent to ${email}. Check your inbox or spam folder.`;
-    }
+    setAuthStatus(`Password reset email sent to ${email}. Check your inbox and spam folder.`);
   } catch (err) {
-    console.error("Password reset error:", err);
-    if (fbAuthFeedback) {
-      fbAuthFeedback.hidden = false;
-      fbAuthFeedback.textContent =
-        err.code === "auth/user-not-found"
-          ? "No account found with that email address."
-          : err.message || "Could not send password reset email.";
-    }
+    console.error("Forgot password error:", err);
+    const friendly =
+      err.code === "auth/invalid-email"
+        ? "That email address format does not look valid."
+        : err.code === "auth/user-not-found"
+        ? "No account was found for that email address."
+        : err.code === "auth/too-many-requests"
+        ? "Too many reset requests. Please wait a few minutes and try again."
+        : err.message || "Could not send password reset email.";
+    setAuthStatus(friendly, true);
   } finally {
     fbForgotBtn.disabled = false;
   }
