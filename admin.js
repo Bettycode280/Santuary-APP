@@ -27,11 +27,6 @@ const firebaseConfig = {
   appId: "1:237324961926:web:e842c4d073d5b682722907",
   measurementId: "G-HR49HZJH4P"
 };
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
 // DOM elements
 const loginBox = document.getElementById("mc-login-box");
 const dashboardBox = document.getElementById("mc-dashboard");
