@@ -304,6 +304,134 @@ const FALLBACK_REFLECTIONS = [
   }
 ];
 
+const FALLBACK_SERMONS = [
+  {
+    id: "sermon-anchor-holds",
+    title: "The Anchor That Holds When the Floor Drops",
+    scripture: "Hebrews 6:19",
+    date: "2026-12-09",
+    speaker: "Pastor · Glorywheel",
+    summary:
+      "Hope anchored in God is not wishful thinking; it stays firm when plans or seasons shift beneath you.",
+    illustration:
+      "A ship moored in rising water still feels the tide, but the anchor keeps it from drifting onto the rocks—steady hope keeps the soul anchored in rough weather."
+  },
+  {
+    id: "sermon-one-candle",
+    title: "One Candle in a Heavy Room",
+    scripture: "John 1:5",
+    date: "2026-12-02",
+    speaker: "Pastor · Glorywheel",
+    summary:
+      "Heavy seasons do not get the final word; bringing truth, prayer, and encouragement pushes back darkness.",
+    illustration:
+      "In a dark room at night, you do not push darkness out with your hands—you light one flame and the whole space shifts. Small acts of faith bring real light."
+  },
+  {
+    id: "sermon-fire-refines",
+    title: "Fire That Refines, Not Fire That Ruins",
+    scripture: "1 Peter 1:6–7",
+    date: "2026-11-25",
+    speaker: "Pastor · Glorywheel",
+    summary:
+      "Hard seasons test and strengthen authentic faith, stripping away what weighs us down so we grow resilient.",
+    illustration:
+      "A refiner applies heat to draw out dross so the gold shines brighter—not to ruin the metal. Difficult seasons can forge deeper endurance when placed in God's hands."
+  },
+  {
+    id: "sermon-open-hands",
+    title: "Open Hands Receive More Than Clenched Fists",
+    scripture: "Proverbs 11:24–25",
+    date: "2026-11-18",
+    speaker: "Pastor · Glorywheel",
+    summary:
+      "Releasing control, resentment, and fear makes room for renewal, peace, and generous blessing.",
+    illustration:
+      "A clenched fist blocks what you try to hold, while an open hand can both receive and give. Surrendering control opens space for what God wants to bring next."
+  }
+];
+
+let sermonIndex = 0;
+
+function getMergedContent() {
+  let customReflections = [];
+  let customSongs = [];
+  let customSermons = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("sanctuaryAdminData") || "{}");
+    if (Array.isArray(saved.reflections)) customReflections = saved.reflections;
+    if (Array.isArray(saved.songs)) customSongs = saved.songs;
+    if (Array.isArray(saved.sermons)) customSermons = saved.sermons;
+  } catch {}
+
+  const baseReflections =
+    Array.isArray(appData.reflections) && appData.reflections.length
+      ? appData.reflections
+      : FALLBACK_REFLECTIONS;
+
+  const baseSermons =
+    Array.isArray(appData.sermons) && appData.sermons.length
+      ? appData.sermons
+      : FALLBACK_SERMONS;
+
+  return {
+    reflections: [...baseReflections, ...customReflections],
+    songs: [...(appData.songs || []), ...customSongs],
+    sermons: liveSermons.length ? liveSermons : [...baseSermons, ...customSermons]
+  };
+}
+
+function renderSermonsList() {
+  const listEl = document.getElementById("sermon-list") || document.getElementById("sermons-list");
+  if (!listEl) return;
+
+  const { sermons } = getMergedContent();
+  if (!sermons.length) {
+    listEl.innerHTML = `<p class="panel-subtitle">No sermons available yet.</p>`;
+    return;
+  }
+
+  if (sermonIndex >= sermons.length) sermonIndex = 0;
+  if (sermonIndex < 0) sermonIndex = sermons.length - 1;
+
+  const s = sermons[sermonIndex];
+  const title = s.title || s.name || "Untitled Sermon";
+  const dateStr = formatSermonDate(s.date || s.sermonDate || s.createdAt);
+  const scripture = s.scripture || "";
+  const summary = s.summary || s.speaker || "";
+  const illustration = s.illustration || "";
+  const url = s.url || s.videoUrl || s.audioUrl || "";
+
+  listEl.innerHTML = `
+    <article class="feed-card">
+      <div class="feed-card-header">
+        <strong>${escapeHtml(title)}</strong>
+        <span>${escapeHtml(dateStr)}</span>
+      </div>
+      ${scripture ? `<p class="feed-card-body"><strong>Scripture:</strong> ${escapeHtml(scripture)}</p>` : ""}
+      ${summary ? `<p class="feed-card-body">${escapeHtml(summary)}</p>` : ""}
+      ${illustration ? `<p class="feed-card-body"><strong>Illustration:</strong> ${escapeHtml(illustration)}</p>` : ""}
+      ${url ? `<div class="card-actions"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open Sermon</a></div>` : ""}
+    </article>
+    <div class="card-actions" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+      <button type="button" id="prev-sermon-btn">Previous</button>
+      <span class="panel-subtitle">Sermon ${sermonIndex + 1} of ${sermons.length}</span>
+      <button type="button" id="next-sermon-btn">Next</button>
+    </div>
+  `;
+
+  document.getElementById("prev-sermon-btn")?.addEventListener("click", () => {
+    sermonIndex = (sermonIndex - 1 + sermons.length) % sermons.length;
+    renderSermonsList();
+  });
+
+  document.getElementById("next-sermon-btn")?.addEventListener("click", () => {
+    sermonIndex = (sermonIndex + 1) % sermons.length;
+    renderSermonsList();
+  });
+}
+
 const PANEL_TITLES = {
   wordsPanel: "Words & Bible",
   "panel-prayer-request": "Prayer Request",
@@ -363,31 +491,6 @@ function setStatusMessage(el, message, isError = false) {
   el.hidden = false;
   el.textContent = message;
   el.style.color = isError ? "#991b1b" : "#166534";
-}
-
-function getMergedContent() {
-  let customReflections = [];
-  let customSongs = [];
-  let customSermons = [];
-
-  try {
-    const saved = JSON.parse(localStorage.getItem("sanctuaryAdminData") || "{}");
-    if (Array.isArray(saved.reflections)) customReflections = saved.reflections;
-    if (Array.isArray(saved.songs)) customSongs = saved.songs;
-    if (Array.isArray(saved.sermons)) customSermons = saved.sermons;
-  } catch {}
-
-  const baseReflections = Array.isArray(appData.reflections) && appData.reflections.length
-    ? appData.reflections
-    : FALLBACK_REFLECTIONS;
-
-  const baseSermons = Array.isArray(appData.sermons) ? appData.sermons : [];
-
-  return {
-    reflections: [...baseReflections, ...customReflections],
-    songs: [...(appData.songs || []), ...customSongs],
-    sermons: liveSermons.length ? liveSermons : [...baseSermons, ...customSermons]
-  };
 }
 
 function setMenuOpen(open) {
@@ -514,38 +617,6 @@ function showNewSermonPopup(sermon) {
   document.getElementById("close-new-sermon-popup")?.addEventListener("click", () => {
     popup.hidden = true;
   });
-}
-
-function renderSermonsList() {
-  const listEl = document.getElementById("sermon-list") || document.getElementById("sermons-list");
-  if (!listEl) return;
-
-  listEl.style.maxHeight = "320px";
-  listEl.style.overflowY = "auto";
-
-  const { sermons } = getMergedContent();
-  if (!sermons.length) {
-    listEl.innerHTML = `<p class="panel-subtitle">No sermons available yet.</p>`;
-    return;
-  }
-
-  listEl.innerHTML = sermons.map(s => {
-    const title = s.title || s.name || "Untitled Sermon";
-    const dateStr = formatSermonDate(s.date || s.sermonDate || s.createdAt);
-    const notes = s.speaker || s.summary || "";
-    const url = s.url || s.videoUrl || s.audioUrl || "";
-
-    return `
-      <article class="feed-card" style="margin-bottom:10px;">
-        <div class="feed-card-header">
-          <strong>${escapeHtml(title)}</strong>
-          <span>📅 ${escapeHtml(dateStr)}</span>
-        </div>
-        ${notes ? `<p class="feed-card-body">${escapeHtml(notes)}</p>` : ""}
-        ${url ? `<div class="card-actions"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open Sermon ↗</a></div>` : ""}
-      </article>
-    `;
-  }).join("");
 }
 
 function startSermonsWatcher() {
@@ -730,9 +801,9 @@ function initBibleReader() {
   });
   gatewayVersionSelect?.addEventListener("change", updateBibleGatewayLink);
 
+  syncGatewayVersionWithLang();
   populateChapters();
 }
-
 function initSanctuaryPanels() {
   const APPOINTMENTS_KEY = "sanctuary_appointments";
 
