@@ -7,12 +7,12 @@
     --gold-bright: #fff4bd;
     --gold-metallic: linear-gradient(125deg, #2b1e06 0%, #7a5510 25%, #d4af37 50%, #fff3b0 55%, #8c6212 80%, #241905 100%);
     --gold-btn: linear-gradient(135deg, #fff5c4 0%, #e8c252 52%, #c5911b 100%);
-    --champagne-glass: linear-gradient(155deg, rgba(255, 250, 232, 0.56), rgba(246, 228, 168, 0.42));
-    --champagne-strong: rgba(255, 252, 240, 0.72);
-    --gold-border: rgba(255, 245, 196, 0.85);
-    --gold-edge: rgba(168, 121, 24, 0.38);
+    --champagne-glass: linear-gradient(155deg, rgba(255, 250, 232, 0.58), rgba(246, 228, 168, 0.44));
+    --champagne-strong: rgba(255, 252, 240, 0.76);
+    --gold-border: rgba(255, 245, 196, 0.88);
+    --gold-edge: rgba(168, 121, 24, 0.36);
     --glass-menu: rgba(255, 250, 232, 0.96);
-    --glass-shine: rgba(255, 255, 255, 0.9);
+    --glass-shine: rgba(255, 255, 255, 0.92);
 }
 
 *,
@@ -23,16 +23,19 @@
     padding: 0;
 }
 
+/* Sleek Presidential Gold Background */
 body {
     min-height: 100vh;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     color: var(--ink-espresso);
-    background:
-        radial-gradient(circle at 14% 12%, rgba(255, 251, 224, 0.92) 0%, transparent 42%),
-        radial-gradient(circle at 86% 20%, rgba(255, 240, 178, 0.78) 0%, transparent 44%),
-        linear-gradient(135deg, #faea9f 0%, #e6bc44 40%, #c8921e 74%, #f5da7b 100%);
+    background-color: #d8a82e;
+    background-image:
+        radial-gradient(ellipse 85% 55% at 50% -6%, rgba(255, 251, 224, 0.92) 0%, rgba(255, 242, 184, 0.38) 52%, transparent 76%),
+        radial-gradient(circle at 12% 24%, rgba(255, 245, 194, 0.65) 0%, transparent 40%),
+        radial-gradient(circle at 88% 28%, rgba(255, 243, 188, 0.58) 0%, transparent 42%),
+        linear-gradient(180deg, #f5d876 0%, #e2b53b 32%, #cfa025 68%, #b68416 100%);
     background-attachment: fixed;
-    padding: 20px 14px 48px;
+    padding: 20px 14px 96px;
 }
 
 .panels-layout > .glass-panel[hidden],
@@ -68,7 +71,7 @@ body {
     border-radius: 20px;
     padding: 14px 18px;
     box-shadow:
-        0 12px 30px rgba(66, 45, 7, 0.14),
+        0 14px 32px rgba(58, 39, 5, 0.16),
         inset 0 1px 0 var(--glass-shine);
     position: relative;
     z-index: 120;
@@ -96,6 +99,47 @@ body {
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+}
+
+/* Hamburger Line Navigation Button */
+.hamburger-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--champagne-strong);
+    border: 1.5px solid var(--gold-border);
+    box-shadow: 0 4px 12px rgba(66, 45, 7, 0.12), inset 0 1px 0 var(--glass-shine);
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.hamburger-btn:hover {
+    background: var(--gold-metallic);
+    border-color: #e6c15a;
+}
+
+.hamburger-lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 18px;
+}
+
+.hamburger-lines span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    border-radius: 999px;
+    background: var(--ink-espresso);
+    transition: background 0.18s ease;
+}
+
+.hamburger-btn:hover .hamburger-lines span {
+    background: var(--gold-bright);
 }
 
 .nav-icon-btn,
@@ -150,7 +194,7 @@ body {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1.5px solid var(--gold-border);
-    box-shadow: 0 8px 22px rgba(66, 45, 7, 0.1);
+    box-shadow: 0 8px 22px rgba(66, 45, 7, 0.12);
     scrollbar-width: thin;
     scrollbar-color: rgba(168, 121, 24, 0.65) transparent;
 }
@@ -294,7 +338,7 @@ body {
     border-radius: 22px;
     padding: 20px;
     box-shadow:
-        0 16px 36px rgba(66, 45, 7, 0.14),
+        0 16px 36px rgba(66, 45, 7, 0.16),
         inset 0 1px 0 var(--glass-shine);
     color: var(--ink-espresso);
 }
@@ -1167,6 +1211,58 @@ body {
     color: var(--gold-bright);
 }
 
+/* Single Bottom Bar: Home, Media, Give, Follow us on TikTok, Sign In */
+.bottom-gold-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    width: min(96%, 760px);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.55fr 1.1fr;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 22px;
+    background: var(--champagne-glass);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1.5px solid var(--gold-border);
+    box-shadow:
+        0 14px 32px rgba(43, 30, 6, 0.25),
+        inset 0 1px 0 var(--glass-shine);
+    z-index: 250;
+}
+
+.bottom-bar-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 6px 8px;
+    border-radius: 15px;
+    border: 1px solid var(--gold-edge);
+    background: var(--champagne-strong);
+    color: var(--ink-espresso);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    line-height: 1.15;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.bottom-bar-item:hover {
+    background: rgba(255, 246, 206, 0.96);
+}
+
+.bottom-bar-item.active {
+    background: var(--gold-metallic);
+    color: var(--gold-bright);
+    border-color: #e6c15a;
+}
+
 /* Champagne Gold Glass Account Modal */
 .auth-backdrop {
     position: fixed;
@@ -1176,7 +1272,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 1rem;
-    background: rgba(43, 30, 6, 0.36);
+    background: rgba(43, 30, 6, 0.38);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
@@ -1288,6 +1384,7 @@ body {
 }
 
 /* Mobile Touch & Hit-Testing */
+.hamburger-btn,
 .nav-icon-btn,
 .menu-trigger,
 .menu-choice,
@@ -1302,6 +1399,7 @@ body {
 .kids-link-chip,
 .pray-count-btn,
 .remove-item-btn,
+.bottom-bar-item,
 .auth-mode-btn,
 .auth-close-btn,
 .auth-guest-link {
@@ -1326,5 +1424,22 @@ body {
 
     .sermon-stage {
         max-height: 360px;
+    }
+}
+
+@media (max-width: 560px) {
+    .bottom-gold-bar {
+        width: calc(100% - 14px);
+        bottom: 8px;
+        gap: 4px;
+        padding: 6px;
+        border-radius: 18px;
+        grid-template-columns: 0.9fr 0.95fr 0.85fr 1.5fr 1fr;
+    }
+
+    .bottom-bar-item {
+        font-size: 0.7rem;
+        padding: 5px 4px;
+        border-radius: 12px;
     }
 }
