@@ -7,28 +7,36 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #090b10;
-      --panel: rgba(255, 255, 255, 0.04);
-      --panel-strong: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.11);
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.14);
+      --bg-base: #0f172a;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.13);
+      --glass-input: rgba(15, 23, 42, 0.45);
+      --border: rgba(255, 255, 255, 0.18);
+      --border-soft: rgba(255, 255, 255, 0.11);
+      --gold: #f5c451;
+      --gold-soft: rgba(245, 196, 81, 0.18);
+      --accent: #38bdf8;
       --ok: #34d399;
       --warn: #fbbf24;
       --danger: #f87171;
-      --text: #f5f7fa;
-      --muted: rgba(245, 247, 250, 0.68);
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, 0.72);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.08), transparent 45%), var(--bg);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(245, 196, 81, 0.2), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.22), transparent 48%),
+        linear-gradient(145deg, #0b1120 0%, #162038 50%, #0e172a 100%);
       color: var(--text);
       padding: 24px 16px 56px;
     }
     .mc-wrap {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
     }
     .mc-header {
@@ -37,39 +45,79 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      padding: 16px 20px;
+      border-radius: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
     }
     .mc-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       background: var(--gold-soft);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      border: 1px solid rgba(245, 196, 81, 0.42);
       color: var(--gold);
       margin-bottom: 6px;
     }
-    .mc-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
+
+    /* Unified Scrollable Counters & Live Alert Strip */
+    .unified-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 12px 16px;
       margin-bottom: 18px;
-    }
-    .stat-card {
-      background: var(--panel);
+      border-radius: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.28);
+      scrollbar-width: thin;
     }
-    .stat-label { font-size: 0.8rem; color: var(--muted); }
-    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .strip-metric {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .strip-metric .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .strip-metric .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .alert-banner {
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(245, 196, 81, 0.16);
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      font-size: 0.86rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .mc-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.18fr 0.82fr;
       gap: 16px;
       align-items: start;
     }
@@ -77,54 +125,74 @@
       .mc-grid { grid-template-columns: 1fr; }
     }
     .mc-card {
-      background: var(--panel);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 20px;
       padding: 18px;
       margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.3);
     }
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
     }
     .card-title { margin: 0; font-size: 1.05rem; }
-    .alert-banner {
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: var(--gold-soft);
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      margin-bottom: 12px;
-      font-size: 0.9rem;
+
+    /* Scrollable Feed & Lists */
+    .scroll-box {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
     }
+    .scroll-box[hidden] {
+      display: none;
+    }
+
     .feed-item, .appt-item, .member-item {
-      background: var(--panel-strong);
-      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      border: 1px solid var(--border-soft);
       border-radius: 14px;
       padding: 13px 14px;
       margin-top: 10px;
+    }
+    .feed-item.archived {
+      opacity: 0.62;
     }
     .item-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       font-size: 0.83rem;
       color: var(--muted);
       margin-bottom: 6px;
     }
+    .item-date {
+      font-size: 0.77rem;
+      color: rgba(248, 250, 252, 0.6);
+      margin-top: 4px;
+    }
     .pill {
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
+      text-transform: capitalize;
       border: 1px solid var(--border);
     }
-    .pill-new { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); }
-    .pill-ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
-    .pill-no { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.1); }
+    .pill-new, .pill-pending { color: var(--warn); border-color: rgba(251, 191, 36, 0.42); background: rgba(251, 191, 36, 0.14); }
+    .pill-ok, .pill-accepted, .pill-prayed { color: var(--ok); border-color: rgba(52, 211, 153, 0.42); background: rgba(52, 211, 153, 0.14); }
+    .pill-rescheduled { color: var(--accent); border-color: rgba(56, 189, 248, 0.42); background: rgba(56, 189, 248, 0.14); }
+    .pill-no, .pill-rejected { color: var(--danger); border-color: rgba(248, 113, 113, 0.42); background: rgba(248, 113, 113, 0.14); }
+
     .slot-row {
       display: flex;
       flex-wrap: wrap;
@@ -136,60 +204,86 @@
       border-radius: 999px;
       font-size: 0.78rem;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       cursor: pointer;
     }
     .slot-chip.active {
       background: var(--gold);
-      color: #120f05;
+      color: #141106;
       border-color: var(--gold);
       font-weight: 600;
     }
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 10px;
     }
     button, a.btn-link {
       font: inherit;
-      font-size: 0.86rem;
+      font-size: 0.83rem;
       cursor: pointer;
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 7px 11px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.09);
       color: var(--text);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    button.primary {
+    button:hover, a.btn-link:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    button.primary, button.is-active-ok {
       background: var(--gold);
       color: #141106;
       border-color: var(--gold);
       font-weight: 600;
     }
+    button.accept-btn.is-selected {
+      background: rgba(52, 211, 153, 0.25);
+      border-color: var(--ok);
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+    button.reschedule-btn.is-selected {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+    button.pending-btn.is-selected {
+      background: rgba(251, 191, 36, 0.24);
+      border-color: var(--warn);
+      color: #fde68a;
+      font-weight: 600;
+    }
     button.danger {
-      border-color: rgba(248, 113, 113, 0.4);
-      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
     }
     input, textarea, select {
       width: 100%;
       padding: 9px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.28);
+      background: var(--glass-input);
       color: var(--text);
       font: inherit;
       font-size: 0.9rem;
     }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
     .field-stack { display: grid; gap: 9px; }
     .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .search-row input { flex: 1; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -221,22 +315,22 @@
 
     <!-- Unlocked Mission Control -->
     <div id="mc-dashboard" hidden>
-      <section class="mc-stats">
-        <div class="stat-card">
-          <div class="stat-label">Appointment Alerts</div>
-          <div id="stat-appts" class="stat-value">0</div>
+      <!-- Single Unified Scrollable Counter & Alert Bar -->
+      <section class="unified-strip" aria-label="Mission Summary and Live Alerts">
+        <div class="strip-metric">
+          <span class="stat-label">Appointment Alerts</span>
+          <span id="stat-appts" class="stat-value">0</span>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Prayer Requests</div>
-          <div id="stat-prayers" class="stat-value">0</div>
+        <div class="strip-metric">
+          <span class="stat-label">Prayer Requests</span>
+          <span id="stat-prayers" class="stat-value">0</span>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Members</div>
-          <div id="stat-members" class="stat-value">0</div>
+        <div class="strip-metric">
+          <span class="stat-label">Members</span>
+          <span id="stat-members" class="stat-value">0</span>
         </div>
+        <div id="mc-alert-banner" class="alert-banner" role="status" aria-live="polite" hidden></div>
       </section>
-
-      <div id="mc-alert-banner" class="alert-banner" role="status" aria-live="polite" hidden></div>
 
       <div class="mc-grid">
         <!-- Left Column: Live Feed + Appointment Triage -->
@@ -244,20 +338,23 @@
           <section class="mc-card">
             <div class="card-head">
               <h2 class="card-title">Live Feed (Appointments &amp; Prayers)</h2>
-              <span class="muted">Real-time</span>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <button id="mc-toggle-archived-btn" type="button">Show Archived (0)</button>
+                <button id="mc-toggle-feed-btn" type="button" aria-expanded="true">Hide Feed</button>
+              </div>
             </div>
-            <div id="mc-live-feed"></div>
+            <div id="mc-live-feed" class="scroll-box"></div>
           </section>
 
           <section class="mc-card">
             <div class="card-head">
               <h2 class="card-title">Appointment Alerts &amp; Rescheduling</h2>
-              <span class="muted">Receive · Reject · Reschedule</span>
+              <span class="muted">Accept · Reschedule · Pending</span>
             </div>
 
             <div class="muted" style="margin-bottom: 6px;">Quick Sleek Days &amp; Times</div>
             <div id="mc-quick-slots" class="slot-row">
-              <button type="button" class="slot-chip" data-slot="Tue · 10:00 AM">Tue · 10:00 AM</button>
+              <button type="button" class="slot-chip active" data-slot="Tue · 10:00 AM">Tue · 10:00 AM</button>
               <button type="button" class="slot-chip" data-slot="Tue · 2:30 PM">Tue · 2:30 PM</button>
               <button type="button" class="slot-chip" data-slot="Thu · 11:00 AM">Thu · 11:00 AM</button>
               <button type="button" class="slot-chip" data-slot="Thu · 4:00 PM">Thu · 4:00 PM</button>
@@ -269,7 +366,7 @@
               <span id="mc-selected-slot-label" class="muted" style="align-self: center;">Selected: Tue · 10:00 AM</span>
             </div>
 
-            <div id="mc-appointment-list"></div>
+            <div id="mc-appointment-list" class="scroll-box" style="margin-top: 8px;"></div>
           </section>
         </div>
 
@@ -304,7 +401,7 @@
               <textarea id="mc-message-box" rows="2" placeholder="Type message to send to a member via WhatsApp or Email..."></textarea>
             </div>
 
-            <div id="mc-member-list"></div>
+            <div id="mc-member-list" class="scroll-box"></div>
           </section>
         </div>
       </div>

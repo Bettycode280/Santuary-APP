@@ -19,20 +19,19 @@ import {
 
 // Paste your FULL Sanctuary-App Web config from Firebase Console -> Project Settings
 const firebaseConfig = {
-  apiKey: "AIzaSyA2UkQFOBFBa40L2WjrCgCYcIt2TYACJs4",
-  authDomain: "santuary-app.firebaseapp.com",
+  apiKey: "YOUR_FULL_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
   projectId: "santuary-app",
-  storageBucket: "santuary-app.firebasestorage.app",
-  messagingSenderId: "237324961926",
-  appId: "1:237324961926:web:e842c4d073d5b682722907",
-  measurementId: "G-HR49HZJH4P"
+  storageBucket: "YOUR_PROJECT.firebasestorage.app",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_FULL_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// DOM elements matched to admin.html
+// DOM elements
 const loginBox = document.getElementById("mc-login-box");
 const dashboardBox = document.getElementById("mc-dashboard");
 const loginForm = document.getElementById("mc-login-form");
@@ -47,6 +46,9 @@ const statMembersEl = document.getElementById("stat-members");
 const alertBannerEl = document.getElementById("mc-alert-banner");
 
 const liveFeedEl = document.getElementById("mc-live-feed");
+const toggleFeedBtn = document.getElementById("mc-toggle-feed-btn");
+const toggleArchivedBtn = document.getElementById("mc-toggle-archived-btn");
+
 const appointmentListEl = document.getElementById("mc-appointment-list");
 const quickSlotsEl = document.getElementById("mc-quick-slots");
 const customDayEl = document.getElementById("mc-custom-day");
@@ -65,6 +67,8 @@ let allPrayers = [];
 let allAppointments = [];
 let allMembers = [];
 let selectedSlot = "Tue · 10:00 AM";
+let showArchived = false;
+let feedCollapsed = false;
 
 function withTimeout(promise, ms = 12000) {
   return Promise.race([
@@ -90,6 +94,19 @@ function toMillis(ts) {
   if (typeof ts.seconds === "number") return ts.seconds * 1000;
   const parsed = Date.parse(ts);
   return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function formatDateTime(ts, fallbackText = "") {
+  const ms = toMillis(ts);
+  if (!ms) return fallbackText || "Date/time not recorded";
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date(ms));
 }
 
 function unsubscribeAllFeeds() {
@@ -118,12 +135,26 @@ function showDashboard(email = "") {
   if (authStatus) authStatus.textContent = email ? `Signed in as ${email}` : "";
 }
 
+// Feed Hide/Show & Archive filter controls
+toggleFeedBtn?.addEventListener("click", () => {
+  feedCollapsed = !feedCollapsed;
+  if (liveFeedEl) liveFeedEl.hidden = feedCollapsed;
+  toggleFeedBtn.textContent = feedCollapsed ? "Show Feed" : "Hide Feed";
+  toggleFeedBtn.setAttribute("aria-expanded", String(!feedCollapsed));
+});
+
+toggleArchivedBtn?.addEventListener("click", () => {
+  showArchived = !showArchived;
+  renderCombinedLiveFeed();
+});
+
 // Slot selection for appointment rescheduling
 function setSelectedSlot(slotText) {
   selectedSlot = slotText;
   if (selectedSlotLabelEl) {
     selectedSlotLabelEl.textContent = `Selected: ${slotText}`;
   }
+  renderAppointments();
 }
 
 quickSlotsEl?.addEventListener("click", (e) => {
@@ -218,17 +249,30 @@ function startAllFeeds() {
 }
 
 function updateStatsAndBanner() {
-  if (statPrayersEl) statPrayersEl.textContent = String(allPrayers.length);
+  const activePrayers = allPrayers.filter((p) => !p.archived);
+  if (statPrayersEl) statPrayersEl.textContent = String(activePrayers.length);
   if (statApptsEl) statApptsEl.textContent = String(allAppointments.length);
   if (statMembersEl) statMembersEl.textContent = String(allMembers.length);
 
-  const newPrayers = allPrayers.filter((p) => (p.status || "new") === "new").length;
-  const pendingAppts = allAppointments.filter((a) => (a.status || "pending") === "pending").length;
+  const newPrayers = activePrayers.filter((p) => (p.status || "new") === "new");
+  const pendingAppts = allAppointments.filter((a) => (a.status || "pending") === "pending");
 
   if (alertBannerEl) {
-    if (newPrayers > 0 || pendingAppts > 0) {
+    const parts = [];
+    if (newPrayers.length > 0) {
+      const latestPrayer = newPrayers[0];
+      const who = latestPrayer.requesterName || latestPrayer.name || "Member";
+      parts.push(`${newPrayers.length} New Prayer (${who})`);
+    }
+    if (pendingAppts.length > 0) {
+      const latestAppt = pendingAppts[0];
+      const who = latestAppt.requesterName || "Requester";
+      parts.push(`${pendingAppts.length} Pending Appointment (${who})`);
+    }
+
+    if (parts.length > 0) {
       alertBannerEl.hidden = false;
-      alertBannerEl.textContent = `Live Alerts: ${pendingAppts} pending appointment(s) and ${newPrayers} new prayer request(s).`;
+      alertBannerEl.textContent = `Live Alert: ${parts.join("  •  ")}`;
     } else {
       alertBannerEl.hidden = true;
     }
@@ -240,8 +284,19 @@ function updateStatsAndBanner() {
 function renderCombinedLiveFeed() {
   if (!liveFeedEl) return;
 
+  const archivedCount = allPrayers.filter((p) => Boolean(p.archived)).length;
+  if (toggleArchivedBtn) {
+    toggleArchivedBtn.textContent = showArchived
+      ? `Hide Archived (${archivedCount})`
+      : `Show Archived (${archivedCount})`;
+  }
+
+  const visiblePrayers = showArchived
+    ? allPrayers
+    : allPrayers.filter((p) => !p.archived);
+
   const combined = [
-    ...allPrayers.map((p) => ({
+    ...visiblePrayers.map((p) => ({
       kind: "Prayer",
       sortTime: toMillis(p.createdAt || p.CreateAt),
       data: p
@@ -265,15 +320,25 @@ function renderCombinedLiveFeed() {
         const name = p.requesterName || p.name || "Anonymous";
         const text = p.requestText || p.request || p.message || "";
         const status = p.status || "new";
-        const pillClass = status === "new" ? "pill pill-new" : "pill pill-ok";
+        const isArchived = Boolean(p.archived);
+        const pillClass = status === "new" ? "pill pill-new" : "pill pill-prayed";
+        const when = formatDateTime(p.createdAt || p.CreateAt);
+        const id = escapeHtml(p.id);
+
         return (
-          '<article class="feed-item">' +
-          '<div class="item-top"><span>Prayer · <strong>' + escapeHtml(name) + '</strong></span>' +
-          '<span class="' + pillClass + '">' + escapeHtml(status) + "</span></div>" +
+          '<article class="feed-item' + (isArchived ? " archived" : "") + '">' +
+          '<div class="item-top">' +
+          '<span>Prayer · <strong>' + escapeHtml(name) + "</strong></span>" +
+          '<span class="' + pillClass + '">' + escapeHtml(isArchived ? `${status} · archived` : status) + "</span>" +
+          "</div>" +
           "<div>" + escapeHtml(text) + "</div>" +
-          (p.isPrivate ? '<div class="muted" style="margin-top:4px;">Private request</div>' : "") +
+          '<div class="item-date">Received: ' + escapeHtml(when) + (p.isPrivate ? " · Private" : "") + "</div>" +
           '<div class="btn-row">' +
-          '<button type="button" data-prayer-status="prayed" data-id="' + escapeHtml(p.id) + '">Mark Prayed</button>' +
+          '<button type="button" data-prayer-action="prayed" data-id="' + id + '">Mark Prayed</button>' +
+          '<button type="button" data-prayer-action="' + (isArchived ? "unarchive" : "archive") + '" data-id="' + id + '">' +
+          (isArchived ? "Unarchive" : "Archive") +
+          "</button>" +
+          '<button class="danger" type="button" data-prayer-action="delete" data-id="' + id + '">Delete</button>' +
           "</div>" +
           "</article>"
         );
@@ -282,32 +347,65 @@ function renderCombinedLiveFeed() {
       const a = entry.data;
       const status = a.status || "pending";
       const pillClass =
-        status === "rejected" ? "pill pill-no" : status === "received" ? "pill pill-ok" : "pill pill-new";
+        status === "accepted" || status === "received"
+          ? "pill pill-accepted"
+          : status === "rescheduled"
+          ? "pill pill-rescheduled"
+          : "pill pill-pending";
+      const submittedWhen = formatDateTime(a.createdAt || a.CreateAt, a.requestedStart || "");
+      const id = escapeHtml(a.id);
+
       return (
         '<article class="feed-item">' +
-        '<div class="item-top"><span>Appointment · <strong>' + escapeHtml(a.requesterName || "Requester") + '</strong></span>' +
-        '<span class="' + pillClass + '">' + escapeHtml(status) + "</span></div>" +
-        '<div class="muted">' + escapeHtml(a.requestedStart || "") + "</div>" +
+        '<div class="item-top">' +
+        '<span>Appointment · <strong>' + escapeHtml(a.requesterName || "Requester") + "</strong></span>" +
+        '<span class="' + pillClass + '">' + escapeHtml(status) + "</span>" +
+        "</div>" +
+        '<div>Slot: <strong>' + escapeHtml(a.requestedStart || "Not specified") + "</strong></div>" +
+        '<div class="item-date">Logged: ' + escapeHtml(submittedWhen) + "</div>" +
+        '<div class="btn-row">' +
+        '<button class="accept-btn' + (status === "accepted" ? " is-selected" : "") + '" type="button" data-appt-feed-action="accepted" data-id="' + id + '">Accept</button>' +
+        '<button class="reschedule-btn' + (status === "rescheduled" ? " is-selected" : "") + '" type="button" data-appt-feed-action="rescheduled" data-id="' + id + '">Reschedule</button>' +
+        '<button class="pending-btn' + (status === "pending" ? " is-selected" : "") + '" type="button" data-appt-feed-action="pending" data-id="' + id + '">Pending</button>' +
+        "</div>" +
         "</article>"
       );
     })
     .join("");
 }
 
+// Handle Prayer actions (Mark Prayed, Archive, Unarchive, Delete) + Appointment quick actions in Live Feed
 liveFeedEl?.addEventListener("click", async (e) => {
-  const btn = e.target.closest("button[data-prayer-status][data-id]");
-  if (!btn) return;
-  const id = btn.getAttribute("data-id");
-  const status = btn.getAttribute("data-prayer-status");
-  if (!id || !status) return;
+  const prayerBtn = e.target.closest("button[data-prayer-action][data-id]");
+  if (prayerBtn) {
+    const id = prayerBtn.getAttribute("data-id");
+    const action = prayerBtn.getAttribute("data-prayer-action");
+    if (!id || !action) return;
 
-  try {
-    await updateDoc(doc(db, "prayerRequests", id), {
-      status,
-      updatedAt: serverTimestamp()
-    });
-  } catch (err) {
-    console.error("Prayer status update failed:", err);
+    try {
+      const prayerRef = doc(db, "prayerRequests", id);
+      if (action === "delete") {
+        await deleteDoc(prayerRef);
+      } else if (action === "archive") {
+        await updateDoc(prayerRef, { archived: true, updatedAt: serverTimestamp() });
+      } else if (action === "unarchive") {
+        await updateDoc(prayerRef, { archived: false, updatedAt: serverTimestamp() });
+      } else if (action === "prayed") {
+        await updateDoc(prayerRef, { status: "prayed", updatedAt: serverTimestamp() });
+      }
+    } catch (err) {
+      console.error("Prayer action failed:", err);
+    }
+    return;
+  }
+
+  const apptBtn = e.target.closest("button[data-appt-feed-action][data-id]");
+  if (apptBtn) {
+    const id = apptBtn.getAttribute("data-id");
+    const action = apptBtn.getAttribute("data-appt-feed-action");
+    if (id && action) {
+      await updateAppointmentStatus(id, action);
+    }
   }
 });
 
@@ -360,19 +458,28 @@ function renderAppointments() {
       const status = appt.status || "pending";
       const id = escapeHtml(appt.id);
       const pillClass =
-        status === "rejected" ? "pill pill-no" : status === "received" ? "pill pill-ok" : "pill pill-new";
+        status === "accepted" || status === "received"
+          ? "pill pill-accepted"
+          : status === "rescheduled"
+          ? "pill pill-rescheduled"
+          : "pill pill-pending";
+      const createdText = formatDateTime(appt.createdAt || appt.CreateAt);
 
       return (
         '<article class="appt-item" data-appt-id="' + id + '">' +
-        '<div class="item-top"><strong>' + escapeHtml(appt.requesterName || "Requester") + "</strong>" +
-        '<span class="' + pillClass + '">' + escapeHtml(status) + "</span></div>" +
+        '<div class="item-top">' +
+        "<strong>" + escapeHtml(appt.requesterName || "Requester") + "</strong>" +
+        '<span class="' + pillClass + '">' + escapeHtml(status) + "</span>" +
+        "</div>" +
         '<div class="muted">' + escapeHtml(appt.requesterEmail || "") + "</div>" +
-        "<div>Requested: " + escapeHtml(appt.requestedStart || "") +
+        "<div>Requested Slot: <strong>" + escapeHtml(appt.requestedStart || "Not set") + "</strong>" +
         (appt.timeZone ? " (" + escapeHtml(appt.timeZone) + ")" : "") + "</div>" +
+        '<div class="item-date">Submitted: ' + escapeHtml(createdText) + "</div>" +
         '<div class="btn-row">' +
-        '<button class="primary" type="button" data-action="received" data-id="' + id + '">Receive</button>' +
-        '<button type="button" data-action="rescheduled" data-id="' + id + '">Reschedule (' + escapeHtml(selectedSlot) + ")</button>" +
-        '<button class="danger" type="button" data-action="rejected" data-id="' + id + '">Reject</button>' +
+        '<button class="accept-btn' + (status === "accepted" ? " is-selected" : "") + '" type="button" data-action="accepted" data-id="' + id + '">Accept</button>' +
+        '<button class="reschedule-btn' + (status === "rescheduled" ? " is-selected" : "") + '" type="button" data-action="rescheduled" data-id="' + id + '">Reschedule (' + escapeHtml(selectedSlot) + ")</button>" +
+        '<button class="pending-btn' + (status === "pending" ? " is-selected" : "") + '" type="button" data-action="pending" data-id="' + id + '">Pending</button>' +
+        '<button class="danger" type="button" data-action="delete" data-id="' + id + '">Delete</button>' +
         "</div>" +
         "</article>"
       );
@@ -380,23 +487,19 @@ function renderAppointments() {
     .join("");
 }
 
-appointmentListEl?.addEventListener("click", async (e) => {
-  const btn = e.target.closest("button[data-action][data-id]");
-  if (!btn) return;
-
-  const id = btn.getAttribute("data-id");
-  const action = btn.getAttribute("data-action");
-  if (!id || !action) return;
-
+async function updateAppointmentStatus(id, action) {
   try {
-    if (action === "rescheduled") {
-      await updateDoc(doc(db, "appointments", id), {
+    const apptRef = doc(db, "appointments", id);
+    if (action === "delete") {
+      await deleteDoc(apptRef);
+    } else if (action === "rescheduled") {
+      await updateDoc(apptRef, {
         status: "rescheduled",
         requestedStart: selectedSlot,
         updatedAt: serverTimestamp()
       });
     } else {
-      await updateDoc(doc(db, "appointments", id), {
+      await updateDoc(apptRef, {
         status: action,
         updatedAt: serverTimestamp()
       });
@@ -404,6 +507,15 @@ appointmentListEl?.addEventListener("click", async (e) => {
   } catch (err) {
     console.error("Appointment update failed:", err);
   }
+}
+
+appointmentListEl?.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-action][data-id]");
+  if (!btn) return;
+  const id = btn.getAttribute("data-id");
+  const action = btn.getAttribute("data-action");
+  if (!id || !action) return;
+  await updateAppointmentStatus(id, action);
 });
 
 // Live members feed, add, search, WhatsApp/Email outreach, and remove
@@ -415,7 +527,7 @@ function startMembersFeed() {
     (snapshot) => {
       allMembers = snapshot.docs
         .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        .sort((a, b) => (a.name || a.fullName || "").localeCompare(b.name || b.fullName || ""));
       updateStatsAndBanner();
       renderMembers(memberSearchEl?.value || "");
     },
@@ -433,15 +545,25 @@ function renderMembers(filterText = "") {
 
   const filtered = allMembers.filter((m) => {
     if (!needle) return true;
-    return (
-      (m.name || "").toLowerCase().includes(needle) ||
-      (m.email || "").toLowerCase().includes(needle) ||
-      (m.phone || "").toLowerCase().includes(needle)
-    );
+    const haystack = [
+      m.name,
+      m.fullName,
+      m.email,
+      m.phone,
+      m.tiktok,
+      m.facebook
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(needle);
   });
 
   if (filtered.length === 0) {
-    memberListEl.innerHTML = '<p class="muted">No matching members found.</p>';
+    memberListEl.innerHTML =
+      allMembers.length === 0
+        ? '<p class="muted">No members added yet.</p>'
+        : '<p class="muted">No matching members found for "' + escapeHtml(filterText) + '".</p>';
     return;
   }
 
@@ -449,6 +571,7 @@ function renderMembers(filterText = "") {
 
   memberListEl.innerHTML = filtered
     .map((m) => {
+      const displayName = m.name || m.fullName || "Unnamed Member";
       const cleanPhone = String(m.phone || "").replace(/[^\d]/g, "");
       const waHref = cleanPhone
         ? "https://wa.me/" + cleanPhone + (customMsg ? "?text=" + encodeURIComponent(customMsg) : "")
@@ -456,11 +579,20 @@ function renderMembers(filterText = "") {
       const mailHref = m.email
         ? "mailto:" + encodeURIComponent(m.email) + (customMsg ? "?body=" + encodeURIComponent(customMsg) : "")
         : "";
+      const addedDate = formatDateTime(m.createdAt || m.CreateAt);
 
       return (
         '<article class="member-item">' +
-        "<div><strong>" + escapeHtml(m.name || "Member") + "</strong></div>" +
+        "<div><strong>" + escapeHtml(displayName) + "</strong></div>" +
         '<div class="muted">' + escapeHtml(m.email || "") + (m.phone ? " · " + escapeHtml(m.phone) : "") + "</div>" +
+        (m.tiktok || m.facebook
+          ? '<div class="muted" style="font-size:0.78rem; margin-top:3px;">' +
+            [m.tiktok ? `TikTok: ${escapeHtml(m.tiktok)}` : "", m.facebook ? `Facebook: ${escapeHtml(m.facebook)}` : ""]
+              .filter(Boolean)
+              .join(" · ") +
+            "</div>"
+          : "") +
+        '<div class="item-date">Added: ' + escapeHtml(addedDate) + "</div>" +
         '<div class="btn-row">' +
         (mailHref ? '<a class="btn-link" href="' + mailHref + '">Email</a>' : "") +
         (waHref ? '<a class="btn-link" href="' + waHref + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : "") +
@@ -473,21 +605,31 @@ function renderMembers(filterText = "") {
 }
 
 memberSearchEl?.addEventListener("input", (e) => renderMembers(e.target.value));
+memberSearchEl?.addEventListener("keyup", (e) => renderMembers(e.target.value));
 memberSearchBtn?.addEventListener("click", () => renderMembers(memberSearchEl?.value || ""));
 messageBoxEl?.addEventListener("input", () => renderMembers(memberSearchEl?.value || ""));
 
 memberForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const saveBtn = memberForm.querySelector('button[type="submit"]');
   const name = document.getElementById("member-name")?.value.trim() || "";
   const phone = document.getElementById("member-phone")?.value.trim() || "";
   const email = document.getElementById("member-email")?.value.trim() || "";
   const tiktok = document.getElementById("member-tiktok")?.value.trim() || "";
   const facebook = document.getElementById("member-facebook")?.value.trim() || "";
-  if (!name) return;
+
+  if (!name) {
+    if (memberStatusEl) memberStatusEl.textContent = "Please enter the member's full name.";
+    return;
+  }
+
+  if (saveBtn) saveBtn.disabled = true;
+  if (memberStatusEl) memberStatusEl.textContent = "Saving member...";
 
   try {
     await addDoc(collection(db, "members"), {
       name,
+      fullName: name,
       phone,
       email,
       tiktok,
@@ -495,10 +637,13 @@ memberForm?.addEventListener("submit", async (e) => {
       createdAt: serverTimestamp()
     });
     memberForm.reset();
-    if (memberStatusEl) memberStatusEl.textContent = "Member saved.";
+    if (memberSearchEl) memberSearchEl.value = "";
+    if (memberStatusEl) memberStatusEl.textContent = `Saved ${name} to members.`;
   } catch (err) {
     console.error("Add member failed:", err);
     if (memberStatusEl) memberStatusEl.textContent = `Save failed: ${err.message}`;
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
   }
 });
 
